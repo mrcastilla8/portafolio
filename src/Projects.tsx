@@ -43,6 +43,14 @@ function Capture({
     setOpen(true);
     viewer.current.showModal();
   }
+  const actions = (
+    <div className="stage-actions">
+      {stage.live || stage.mode ? (
+        <button onClick={original}>Ver captura original</button>
+      ) : null}
+      {stage.toggle}
+    </div>
+  );
   return (
     <figure
       className="exhibit"
@@ -123,14 +131,10 @@ function Capture({
           </div>
         )}
       </div>
-      {stage.controls}
-      <div className="stage-actions">
-        {stage.live || stage.mode ? (
-          <button onClick={original}>Ver captura original</button>
-        ) : null}
-        {stage.toggle}
-      </div>
+      {!stage.inspect && actions}
       {stage.spots}
+      {stage.controls}
+      {stage.inspect && actions}
       <dialog
         className="viewer"
         ref={viewer}

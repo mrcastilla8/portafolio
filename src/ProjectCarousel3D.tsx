@@ -91,7 +91,7 @@ function Screens({
     };
   }, [motion, invalidate, canvas]);
   useFrame(({ size, camera, setDpr }, delta) => {
-    if (canvas.hidden) return;
+    if (canvas.hidden || !canvas.isConnected) return;
     // Contar solo cuadros consecutivos de una animación, nunca la pausa en reposo.
     if (canvas.dataset.moving === "true" && slow.current >= 0) {
       slow.current =
@@ -387,8 +387,8 @@ export default function ProjectCarousel3D({
       t.colorSpace = SRGBColorSpace;
     });
     function resize() {
-      const { clientWidth: width, clientHeight: height } =
-        canvas.parentElement!;
+      if (disposed || !canvas.parentElement) return;
+      const { clientWidth: width, clientHeight: height } = canvas.parentElement;
       if (!width || !height) return;
       root
         .configure({

@@ -202,7 +202,8 @@ export function useStage(project: Project, shared?: Motion) {
   }, [project, m, live, mode]);
   useEffect(() => {
     if (!inspect) return;
-    close.current?.focus({ preventScroll: true });
+    if (!frame.current?.parentElement?.querySelector(".spots :focus"))
+      close.current?.focus({ preventScroll: true });
     frame.current?.scrollIntoView({ block: "start", behavior: "smooth" });
     function escape(e: KeyboardEvent) {
       if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
@@ -327,6 +328,11 @@ export function useStage(project: Project, shared?: Motion) {
                 setInspect(true);
               }
               orient(0, 0, 1.8, i);
+              if (live && inspect)
+                frame.current?.scrollIntoView({
+                  block: "start",
+                  behavior: "smooth",
+                });
             }}
           >
             {i + 1} · {name}
