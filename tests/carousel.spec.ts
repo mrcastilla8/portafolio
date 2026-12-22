@@ -41,8 +41,20 @@ test("Carrusel 2D circular, teclado, sesión y arrastre", async ({ page }) => {
     "href",
     casePath(projects[2]),
   );
+  await page.addInitScript(() =>
+    window.addEventListener("pagereveal", () => {
+      const frame = Array.from(document.querySelectorAll(".capture")).find(
+        (e) => e.getClientRects().length,
+      );
+      if (frame)
+        document.documentElement.dataset.shot =
+          getComputedStyle(frame).viewTransitionName;
+    }),
+  );
   await page.locator(".collection .btn").click();
+  await expect(page.locator("html")).toHaveAttribute("data-shot", "foto-sgpi");
   await page.goBack();
+  await expect(page.locator("html")).toHaveAttribute("data-shot", "foto-sgpi");
   await expect(page.locator(".editorial h3")).toHaveText(projects[2].name);
 });
 test("Deslizamiento táctil y ampliación al 200 %", async ({ browser }) => {
