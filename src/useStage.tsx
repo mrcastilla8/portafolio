@@ -258,7 +258,17 @@ export function useStage(project: Project, shared?: Motion) {
   const perspectives = solo && enhanced && (
     <div className="perspectives">
       {["Interfaz", "Arquitectura", "Mi contribución"].map((name, i) => (
-        <button key={name} aria-pressed={mode === i} onClick={() => setMode(i)}>
+        <button
+          key={name}
+          aria-pressed={mode === i}
+          onClick={(event) => {
+            setMode(i);
+            event.currentTarget.parentElement?.scrollIntoView({
+              block: "start",
+              behavior: "instant",
+            });
+          }}
+        >
           {name}
         </button>
       ))}
