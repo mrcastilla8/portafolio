@@ -50,6 +50,11 @@ for (const [width, height, name] of [
         await expect(shot).toHaveAttribute("loading", "lazy");
         await shot.scrollIntoViewIfNeeded();
         await shot.evaluate((img) => (img as HTMLImageElement).decode());
+        if (width === 390) {
+          expect(
+            await shot.evaluate((img) => (img as HTMLImageElement).currentSrc),
+          ).toMatch(/-800\.webp$/);
+        }
       }
       await page.evaluate(() =>
         window.scrollTo({ top: 0, behavior: "instant" }),
@@ -194,6 +199,10 @@ for (const project of projects) {
     await expect(page.locator("img")).toHaveJSProperty(
       "naturalWidth",
       project.image.width,
+    );
+    await expect(page.locator("img")).toHaveJSProperty(
+      "naturalHeight",
+      project.image.height,
     );
     await page.goBack();
     await page.locator(".back").click();
