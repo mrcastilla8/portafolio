@@ -372,70 +372,70 @@ export const projects: Project[] = [
     summary:
       "Centraliza la gestión del catálogo, precios, promociones e inventario y coordina importaciones masivas entre los servicios de comercio electrónico.",
     highlight:
-      "Lideré el módulo G6 y trabajé en la trazabilidad de operaciones entre microservicios y en la observabilidad en Azure.",
+      "Lideré G6 y desarrollé la carga masiva y la gestión de combos, desde el modelo de datos hasta la integración entre servicios.",
     technologies: ["React", "NestJS", "Azure"],
-    role: "Lideré G6 y coordiné la revisión técnica y documental. Tuve a cargo la carga y exportación masiva (Bulk) y los combos.",
-    team: "El equipo desarrolló el panel y los microservicios. La asignación inicial de componentes se amplió con tareas transversales en el hito H6.",
+    role: "Como líder de G6 coordiné entregas, trazabilidad y revisión técnica. También trabajé en el diseño y la implementación de dos funcionalidades del módulo, las importaciones y exportaciones masivas (Bulk) y los combos.",
+    team: "El equipo construyó el panel y los microservicios. En el sexto hito (H6), mi responsabilidad principal pasó a ser auditar el código y revisar correcciones. También asumí la observabilidad y las alertas en Azure.",
     contributions: [
       {
-        title: "Coordinación y revisión",
+        title: "De los requisitos al modelo de datos",
         detail:
-          "Coordiné la trazabilidad de entregas y la revisión transversal de correcciones. Revisé y aprobé la propuesta de un compañero sobre edición de productos y taxonomía.",
+          "Especifiqué los flujos de Bulk y Combos, preparé prototipos y diseñé sus modelos lógicos y físicos con scripts SQL de validación. Inicié el repositorio compartido de NestJS y su integración continua.",
         evidence: [
-          [
-            "Roles y componentes",
-            g6 +
-              "docs/blob/97999060072f5fe357c54f48d85ef85cac4736ce/EQUIPO_Y_RESPONSABILIDADES.md",
-          ],
-          [
-            "Reparto H6",
-            g6 +
-              "docs/blob/97999060072f5fe357c54f48d85ef85cac4736ce/hitos/h6/REPARTO_TRABAJO_H6.md",
-          ],
+          ["Requisitos", g6 + "docs/pull/1"],
+          ["Prototipo de carga", g6 + "docs/pull/22"],
+          ["Modelos y SQL", g6 + "docs/pull/80"],
+          ["Base de NestJS", backend + "/pull/2"],
+        ],
+      },
+      {
+        title: "Carga y exportación masiva",
+        detail:
+          "Desarrollé las pantallas de carga y seguimiento y las conecté a la API. En el servidor implementé la persistencia de lotes, la exportación de archivos y la reanudación selectiva para recuperar filas fallidas sin repetir las ya procesadas.",
+        evidence: [
+          ["Panel de carga", g6 + "frontend/pull/27"],
+          ["Conexión HTTP", g6 + "frontend/pull/64"],
+          ["Importación y exportación", backend + "/pull/199"],
+          ["Reintentos", backend + "/pull/252"],
+        ],
+      },
+      {
+        title: "Gestión de combos",
+        detail:
+          "Trabajé en las reglas de selección de componentes del panel e implementé operaciones transaccionales con validaciones de catálogo y precios. Integré eventos de Azure Service Bus para reflejar bajas de productos y cambios de stock.",
+        evidence: [
+          ["Reglas del panel", g6 + "frontend/pull/43"],
+          ["Servicio de combos", backend + "/pull/197"],
+          ["Eventos de catálogo e inventario", backend + "/pull/288"],
+        ],
+      },
+      {
+        title: "Contratos y pruebas entre servicios",
+        detail:
+          "Trabajé en los contratos HTTP y de mensajería, ajusté las rutas del Gateway y las políticas de API Management. Preparé pruebas de importación desde el navegador y simulé una interrupción de PostgreSQL para verificar la recuperación.",
+        evidence: [
+          ["OpenAPI y AsyncAPI", g6 + "docs/pull/126"],
+          ["Gateway", backend + "/pull/291"],
+          ["API Management", backend + "/pull/292"],
+          ["Pruebas de extremo a extremo", backend + "/pull/283"],
+          ["Fallo de conexión", backend + "/pull/287"],
+        ],
+      },
+      {
+        title: "Auditoría y operación en Azure",
+        detail:
+          "Revisé cambios de otros integrantes, preparé un entorno local de pruebas e integré trazas, métricas y alertas. Ajusté el despliegue con OpenTelemetry y corregí la confirmación de altas con stock cero entre Bulk e Inventario.",
+        evidence: [
           ["Revisión de catálogo", g6 + "frontend/pull/84"],
-        ],
-      },
-      {
-        title: "Importaciones e inventario",
-        detail:
-          "Corregí la confirmación de altas con stock cero entre Bulk e Inventario y adapté las pruebas de integración. En el panel ajusté el tipo de plantilla y la presentación de errores de la API.",
-        evidence: [
-          ["Bulk e Inventario", backend + "/pull/368"],
-          ["Panel de importación", g6 + "frontend/pull/129"],
-        ],
-      },
-      {
-        title: "Observabilidad y operación",
-        detail:
-          "Integré trazas distribuidas, métricas HTTP y alertas. Ajusté el despliegue de imágenes con OpenTelemetry y las comprobaciones de diagnóstico en Azure.",
-        evidence: [
+          ["Entorno local", g6 + "docs/pull/164"],
           ["Observabilidad", backend + "/pull/345"],
-          ["Trazas W3C", backend + "/pull/365"],
           ["Despliegue", backend + "/pull/354"],
-          ["Diagnóstico", backend + "/pull/366"],
-        ],
-      },
-      {
-        title: "Estabilidad y rendimiento",
-        detail:
-          "Corregí la retención de transacciones en el servicio de precios y agrupé consultas de precios para calcular recomendaciones de promociones.",
-        evidence: [
-          ["Conexiones PostgreSQL", backend + "/pull/360"],
-          ["Precios por lotes", backend + "/pull/361"],
-        ],
-      },
-      {
-        title: "Entrada a los servicios",
-        detail:
-          "Integré cambios de contratos y resiliencia en el API Gateway y trabajé en el manifiesto y las políticas de Azure API Management.",
-        evidence: [
-          ["API Gateway", backend + "/pull/291"],
-          ["Políticas APIM", backend + "/pull/292"],
+          ["Stock cero", backend + "/pull/368"],
         ],
       },
     ],
     result:
-      "Los PR de importación del panel y del servidor se integraron. El PR de Bulk e Inventario documenta pruebas con PostgreSQL para la confirmación de altas. La incorporación de políticas de API Management al repositorio no demuestra su despliegue.",
+      "Las pruebas de H5 recorrieron la importación desde el navegador hasta Catálogo y verificaron la exportación de archivos CSV y XLSX en un entorno aislado. En H6, el equipo registró telemetría de los nueve componentes desplegados en Azure Chile. En ese corte quedó pendiente confirmar la recepción de una alerta real.",
     flow: ["Panel", "API Gateway", "Catálogo e inventario"],
     image: {
       width: 1440,
@@ -444,16 +444,33 @@ export const projects: Project[] = [
       caption: "Catálogo de G6 con datos de demostración oficiales.",
     },
     context:
-      "El equipo construyó un panel para quienes administran el catálogo. Taxonomía clasifica los productos y Catálogo gestiona variantes. Precios conserva su historial de cambios, Promociones aplica ofertas y cupones, e Inventario controla las existencias. Combos agrupa productos para su venta.",
+      "Quienes administran el catálogo necesitan actualizar muchos productos en una sola operación y comprobar qué artículos pueden venderse juntos. El panel reúne variantes, precios, promociones, cupones y existencias.",
     architecture:
       "El API Gateway recibe peticiones HTTP del panel y reúne lecturas de los microservicios. Los contratos OpenAPI describen las operaciones y AsyncAPI documenta los mensajes internos. Azure Service Bus comunica servicios de G6 durante las importaciones. La integración con otros módulos, como Ventas (G5), usa HTTP y la identidad corresponde a G7.",
     decision:
       "Cada fila de una carga masiva se vincula a su código de producto (SKU) y a un identificador de correlación. Así, cuando Inventario confirma el alta, el servicio de carga puede identificar la fila pendiente incluso si los mensajes llegan en otro orden. Un alta con stock positivo requiere además la confirmación del ajuste.",
     challenge:
-      "Si una importación falla en otro servicio, el mensaje de error del panel no basta para ubicar la causa. Propagué el contexto de trazas W3C y trabajé en consultas KQL para seguir la misma operación entre servicios.",
+      "Un error en el panel podía originarse en otro servicio. Propagué el contexto de trazas W3C y ajusté consultas KQL para seguir las operaciones. En Precios corregí transacciones que retenían conexiones a PostgreSQL y en Promociones agrupé consultas de precios para las recomendaciones.",
     sources: [
       ["Código del servidor", backend],
       ["Arquitectura y contratos", g6 + "docs"],
+      [
+        "Responsabilidades",
+        g6 +
+          "docs/blob/97999060072f5fe357c54f48d85ef85cac4736ce/EQUIPO_Y_RESPONSABILIDADES.md",
+      ],
+      [
+        "Reparto H6",
+        g6 +
+          "docs/blob/97999060072f5fe357c54f48d85ef85cac4736ce/hitos/h6/REPARTO_TRABAJO_H6.md",
+      ],
+      ["Pruebas de Bulk", g6 + "docs/pull/147"],
+      ["Cierre de Gateway y APIM", g6 + "docs/pull/148"],
+      ["Trazas W3C", backend + "/pull/365"],
+      ["Consultas KQL", backend + "/pull/373"],
+      ["Conexiones PostgreSQL", backend + "/pull/360"],
+      ["Precios por lotes", backend + "/pull/361"],
+      ["Evidencias de Azure Chile", g6 + "docs/pull/168"],
     ],
   },
 ];
