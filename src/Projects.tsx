@@ -1,3 +1,4 @@
+import { Carousel } from "./Carousel";
 import { Fragment, useRef, useState } from "react";
 import {
   X,
@@ -11,9 +12,11 @@ import { casePath, projects, type Project } from "./content";
 function Capture({
   project,
   large = false,
+  children,
 }: {
   project: Project;
   large?: boolean;
+  children?: React.ReactNode;
 }) {
   const { slug, image } = project;
   const viewer = useRef<HTMLDialogElement>(null);
@@ -72,6 +75,7 @@ function Capture({
             height={image.height}
             alt={image.alt}
           />
+          {children}
         </span>
         <span className="legend">
           {image.caption}
@@ -284,31 +288,33 @@ export function Projects() {
     <section tabIndex={-1} id="proyectos">
       <small>Trabajo seleccionado</small>
       <h2>Proyectos destacados</h2>
-      <div className="collection">
-        {projects.map((project) => (
-          <article key={project.slug}>
-            <Capture project={project} />
-            <small>{project.category}</small>
-            <h3>{project.name}</h3>
-            <p>{project.summary}</p>
-            <p>
-              <strong>Mi aporte. </strong>
-              {project.highlight}
-            </p>
-            <code>{project.technologies.join(" · ")}</code>
-            <div className="actions">
-              <a
-                className="btn"
-                href={casePath(project)}
-                aria-label={"Ver caso de " + project.name}
-              >
-                Ver caso <ArrowRight />
-              </a>
-              <CodeLink project={project} />
+      <Carousel
+        card={(project, scene) => (
+          <>
+            <Capture project={project}>{scene}</Capture>
+            <div className="editorial">
+              <small>{project.category}</small>
+              <h3>{project.name}</h3>
+              <p>{project.summary}</p>
+              <p>
+                <strong>Mi aporte. </strong>
+                {project.highlight}
+              </p>
+              <code>{project.technologies.join(" · ")}</code>
+              <div className="actions">
+                <a
+                  className="btn"
+                  href={casePath(project)}
+                  aria-label={"Explorar proyecto de " + project.name}
+                >
+                  Explorar proyecto <ArrowRight />
+                </a>
+                <CodeLink project={project} />
+              </div>
             </div>
-          </article>
-        ))}
-      </div>
+          </>
+        )}
+      />
     </section>
   );
 }
