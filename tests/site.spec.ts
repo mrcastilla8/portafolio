@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { projects, casePath } from "../src/content";
 for (const [width, height, name] of [
   [320, 640, "compacto"],
   [390, 844, "movil"],
@@ -43,6 +44,16 @@ for (const [width, height, name] of [
         await page
           .locator("aside")
           .screenshot({ path: "evidencias/esquema.png" });
+      const shots = page.locator(".collection img");
+      await expect(shots).toHaveCount(4);
+      for (const shot of await shots.all()) {
+        await expect(shot).toHaveAttribute("loading", "lazy");
+        await shot.scrollIntoViewIfNeeded();
+        await shot.evaluate((img) => (img as HTMLImageElement).decode());
+      }
+      await page.evaluate(() =>
+        window.scrollTo({ top: 0, behavior: "instant" }),
+      );
       await page.screenshot({
         path: "evidencias/" + name + "-" + mode + ".png",
         fullPage: true,
@@ -108,7 +119,86 @@ for (const [width, height, name] of [
 test("contenido sin JavaScript", async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto("/");
-  await expect(page.locator(".row")).toHaveCount(3);
+  await expect(page.locator(".collection article")).toHaveCount(4);
   await expect(page.locator(".pipeline li")).toHaveCount(4);
+  for (const p of projects) {
+    await page.goto(casePath(p));
+    await expect(page.locator("h1")).toHaveText(p.name);
+    await expect(page.locator(".reading")).toContainText(p.role);
+  }
   await page.close();
 });
+
+for (const project of projects) {
+  test("Caso y captura · " + project.name, async ({ browser }) => {
+    const context = await browser.newContext({
+      colorScheme: "light",
+      reducedMotion: "reduce",
+    });
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+    await page.goto("/");
+    const link = page.getByRole("link", {
+      name: "Ver caso de " + project.name,
+      exact: true,
+    });
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(casePath(project));
+    await page.reload();
+    await expect(page.locator("h1")).toHaveText(project.name);
+    await expect(page.locator(".study .source")).toHaveAttribute(
+      "href",
+      project.repo,
+    );
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".back")).toBeFocused();
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 850 });
+      if (width === 390 || width === 1440) await page.locator(".theme").click();
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-tema",
+        width === 390 || width === 768 ? "oscuro" : "claro",
+      );
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      if (width === 390 || width === 1440) {
+        await page
+          .locator(".photo img")
+          .evaluate((img) => (img as HTMLImageElement).decode());
+        await page.screenshot({
+          path: "evidencias/casos/" + project.slug + "-" + width + ".png",
+          fullPage: true,
+        });
+      }
+      if (width === 320 || width === 768) {
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations.map((v) => v.id)).toEqual([]);
+      }
+    }
+    const image = page.getByAltText(project.image.alt);
+    await image.evaluate((img) => (img as HTMLImageElement).decode());
+    await page.locator(".photo").focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL("/proyectos/" + project.slug + ".webp");
+    await expect(page.locator("img")).toHaveJSProperty(
+      "naturalWidth",
+      project.image.width,
+    );
+    await page.goBack();
+    await page.locator(".back").click();
+    await expect(page).toHaveURL("/#proyectos");
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+}
