@@ -10,9 +10,10 @@ import {
   Mail,
 } from "lucide-react";
 import Signal from "./Signal";
-import { projects, profile } from "./content";
+import { Projects, Study } from "./Projects";
+import { type Project, profile } from "./content";
 
-function Header() {
+function Header({ home }: { home: string }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   function change() {
@@ -42,7 +43,7 @@ function Header() {
           if ((e.target as Element).closest("a")) setOpen(false);
         }}
       >
-        <a className="brand" href="#inicio">
+        <a className="brand" href={home + "#inicio"}>
           <b>MC.</b> Marco Castilla
         </a>
         <button className="theme" onClick={change}>
@@ -66,9 +67,9 @@ function Header() {
           {open ? <X /> : <Menu />}
         </button>
         <nav id="nav" className={open ? "open" : ""}>
-          <a href="#proyectos">Proyectos</a>
-          <a href="#enfoque">Enfoque</a>
-          <a href="#contacto">Contacto</a>
+          <a href={home + "#proyectos"}>Proyectos</a>
+          <a href={home + "#enfoque"}>Enfoque</a>
+          <a href={home + "#contacto"}>Contacto</a>
         </nav>
         <a className="btn talk" href={"mailto:" + profile.email}>
           Hablemos <ArrowUpRight />
@@ -77,85 +78,76 @@ function Header() {
     </header>
   );
 }
-export default function App() {
+export default function App({ project }: { project?: Project }) {
   return (
     <>
       <a className="skip" href="#contenido">
         Saltar al contenido
       </a>
-      <Header />
+      <Header home={project ? "/" : ""} />
       <main tabIndex={-1} id="contenido" className="wrap">
-        <section className="hero">
-          <div>
-            <small>Hola, soy Marco Castilla</small>
-            <h1>
-              Construyo
-              <br />
-              software que
-              <br />
-              <u>resuelve</u>
-              <br />
-              <em>problemas reales.</em>
-            </h1>
-            <p>
-              Soy estudiante de{" "}
-              <strong>Ingeniería de Software en la UNMSM</strong>. Desarrollo
-              aplicaciones web y sistemas que combinan datos e inteligencia
-              artificial.
-            </p>
-            <div className="actions">
-              <a className="btn" href="#proyectos">
-                Explorar proyectos <ArrowDown />
-              </a>
-              <a className="btn outline" href="#contacto">
-                Contactar <Mail />
-              </a>
-            </div>
-          </div>
-          <Signal />
-        </section>
-        <section tabIndex={-1} id="proyectos">
-          <small>Trabajo seleccionado</small>
-          <h2>Proyectos destacados</h2>
-          {projects.map(({ name, repo, summary, stack }) => (
-            <a className="row" key={repo} href={profile.github + "/" + repo}>
+        {project ? (
+          <Study project={project} />
+        ) : (
+          <>
+            <section className="hero">
               <div>
-                <h3>{name}</h3>
-                <code>{stack}</code>
+                <small>Hola, soy Marco Castilla</small>
+                <h1>
+                  Construyo
+                  <br />
+                  software que
+                  <br />
+                  <u>resuelve</u>
+                  <br />
+                  <em>problemas reales.</em>
+                </h1>
+                <p>
+                  Soy estudiante de{" "}
+                  <strong>Ingeniería de Software en la UNMSM</strong>.
+                  Desarrollo aplicaciones web y sistemas que combinan datos e
+                  inteligencia artificial.
+                </p>
+                <div className="actions">
+                  <a className="btn" href="#proyectos">
+                    Explorar proyectos <ArrowDown />
+                  </a>
+                  <a className="btn outline" href="#contacto">
+                    Contactar <Mail />
+                  </a>
+                </div>
               </div>
-              <p>{summary}</p>
-              <span>
-                Código <ArrowUpRight />
-              </span>
-            </a>
-          ))}
-        </section>
-        <section tabIndex={-1} id="enfoque">
-          <small>Mi enfoque</small>
-          <h2>Cómo trabajo</h2>
-          <p>
-            Empiezo por lo que necesita hacer una persona. Para interpretar una
-            llamada, por ejemplo, necesito escuchar solo esa conversación. En
-            Live Whisper trabajé en un flujo que aísla el audio de una
-            aplicación y lo transcribe en el propio equipo.
-          </p>
-        </section>
-        <section tabIndex={-1} id="contacto">
-          <small>Contacto</small>
-          <h2>Hablemos</h2>
-          <div className="actions">
-            <a className="btn" href={"mailto:" + profile.email}>
-              {profile.email}
-              <Mail />
-            </a>
-            <a href={profile.github}>
-              GitHub <ArrowUpRight />
-            </a>
-            <a href={profile.linkedin}>
-              LinkedIn <ArrowUpRight />
-            </a>
-          </div>
-        </section>
+              <Signal />
+            </section>
+            <Projects />
+            <section tabIndex={-1} id="enfoque">
+              <small>Mi enfoque</small>
+              <h2>Cómo trabajo</h2>
+              <p>
+                Empiezo por lo que necesita hacer una persona. Para interpretar
+                una llamada, por ejemplo, necesito escuchar solo esa
+                conversación. En Live Whisper trabajé en un flujo que aísla el
+                audio de una aplicación y lo transcribe en el propio equipo.
+              </p>
+            </section>
+            <section tabIndex={-1} id="contacto">
+              <small>Contacto</small>
+              <h2>Hablemos</h2>
+              <div className="actions">
+                <a className="btn" href={"mailto:" + profile.email}>
+                  {profile.email}
+                  <Mail />
+                </a>
+                <a href={profile.github}>
+                  GitHub <ArrowUpRight />
+                </a>
+                <a href={profile.linkedin}>
+                  LinkedIn <ArrowUpRight />
+                </a>
+              </div>
+            </section>
+          </>
+        )}
       </main>
       <footer className="wrap">
         © 2026 Marco Castilla
