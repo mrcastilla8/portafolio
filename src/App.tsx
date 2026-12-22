@@ -84,7 +84,7 @@ export default function App() {
         Saltar al contenido
       </a>
       <Header />
-      <main id="contenido" className="wrap">
+      <main tabIndex={-1} id="contenido" className="wrap">
         <section className="hero">
           <div>
             <small>Hola, soy Marco Castilla</small>
@@ -114,7 +114,7 @@ export default function App() {
           </div>
           <Signal />
         </section>
-        <section id="proyectos">
+        <section tabIndex={-1} id="proyectos">
           <small>Trabajo seleccionado</small>
           <h2>Proyectos destacados</h2>
           {projects.map(({ name, repo, summary, stack }) => (
@@ -130,17 +130,17 @@ export default function App() {
             </a>
           ))}
         </section>
-        <section id="enfoque">
+        <section tabIndex={-1} id="enfoque">
           <small>Mi enfoque</small>
           <h2>Cómo trabajo</h2>
           <p>
             Empiezo por lo que necesita hacer una persona. Para interpretar una
             llamada, por ejemplo, necesito escuchar solo esa conversación. En
-            Live Whisper diseñé un flujo que aísla el audio de una aplicación y
-            lo transcribe en el propio equipo.
+            Live Whisper trabajé en un flujo que aísla el audio de una
+            aplicación y lo transcribe en el propio equipo.
           </p>
         </section>
-        <section id="contacto">
+        <section tabIndex={-1} id="contacto">
           <small>Contacto</small>
           <h2>Hablemos</h2>
           <div className="actions">

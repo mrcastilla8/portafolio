@@ -1,11 +1,23 @@
-import { AudioLines, ArrowUpRight } from "lucide-react";
+import {
+  AudioLines,
+  ArrowUpRight,
+  AppWindow,
+  SlidersHorizontal,
+  Cpu,
+  Captions,
+} from "lucide-react";
 import { profile, projects } from "./content";
 
 function Wave() {
   return (
-    <svg className="wave" aria-hidden="true" viewBox="0 0 500 220">
-      {Array.from({ length: 125 }, (_, i) => {
-        const x = i * 4 + 2;
+    <svg
+      className="wave"
+      aria-hidden="true"
+      preserveAspectRatio="none"
+      viewBox="0 0 500 220"
+    >
+      {Array.from({ length: 100 }, (_, i) => {
+        const x = i * 5 + 2;
         const peak = (c: number, w: number) => Math.exp(-(((x - c) / w) ** 2));
         const h =
           3 +
@@ -49,14 +61,28 @@ export default function Signal() {
       <div className="grid">
         <Wave />
       </div>
-      <div className="caption">
-        <code>Audio de la aplicación → Texto</code>
-        <h2>Del audio a los subtítulos</h2>
-        <p>
-          WASAPI captura el sonido de una aplicación. Python filtra la señal y
-          Whisper convierte la voz en texto localmente.
-        </p>
-      </div>
+      <ol className="pipeline" aria-label="Del audio a los subtítulos">
+        <li>
+          <AppWindow />
+          <strong>Captura</strong>
+          <span>Audio por aplicación</span>
+        </li>
+        <li>
+          <SlidersHorizontal />
+          <strong>Proceso</strong>
+          <span>Filtros DSP en Python</span>
+        </li>
+        <li>
+          <Cpu />
+          <strong>Inferencia</strong>
+          <span>Voz a texto con Whisper</span>
+        </li>
+        <li>
+          <Captions />
+          <strong>Salida</strong>
+          <span>Subtítulos en pantalla</span>
+        </li>
+      </ol>
     </aside>
   );
 }

@@ -16,13 +16,13 @@ export const projects = [
     repo: "Marketing-CRM",
     stack: "Spring Boot · React · MySQL",
     summary:
-      "Plataforma de campañas y seguimiento de clientes potenciales. Participé en el desarrollo de la interfaz y del servidor.",
+      "Plataforma de campañas y seguimiento de clientes potenciales. Trabajé en la interfaz de llamadas y en la reproducción de grabaciones.",
   },
   {
     name: "SGPI · FISI-UNMSM",
     repo: "JP-SAC",
     stack: "Python · FastAPI · PostgreSQL",
     summary:
-      "Sistema que reúne y concilia información sobre investigadores, publicaciones y proyectos académicos.",
+      "Sistema de investigación académica. Contribuí a integrar datos de proyectos y a verificar hitos mediante Cybertesis.",
   },
 ];
