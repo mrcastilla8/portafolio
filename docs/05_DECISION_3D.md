@@ -1,6 +1,12 @@
-# 05 — ADR 3D: concepto en evaluación, NO decisión de producción
+# 05 — ADR 3D · Carrusel e inspección técnica
 
-## Estado: PROPUESTA NO APROBADA
+## Decisión de fase 4.1
+
+El propietario aprueba expresamente Three.js para explorar los cuatro proyectos destacados de la portada y sus cuatro casos individuales. La ampliación autoriza inspeccionar la interfaz auténtica, situar puntos explicativos y representar en profundidad los componentes del diagrama existente y sus aportes. La escena representa las capturas verificadas como pantallas, con un solo lienzo y controles HTML. React Three Fiber 9 integra Three.js con React 19. No se requiere Drei. El mismo lienzo se conserva al inspeccionar y al cambiar de perspectiva. Cada documento tiene como máximo un contexto. La vista original ampliable, la selección de componentes y los enlaces permanecen en HTML. La versión 2D es la base funcional. La decisión no autoriza desplegar ni añadir 3D a otras secciones.
+
+Véanse [implementación, medición y límites](FASE_4.md).
+
+## Hero · propuesta pendiente de aprobación
 
 La primera maqueta usaba una escultura genérica, rechazada por carecer de vínculo personal y función. La segunda presenta una arquitectura isométrica/WebGL del pipeline de Live Whisper con etapas seleccionables. Al propietario le gusta el concepto general V2, pero **el 3D aún no convence al 100%**. Está prohibido presentar el 3D del hero como requisito cerrado.
 

@@ -34,13 +34,16 @@ for (const reduced of [true, false]) {
       .evaluateAll((els) =>
         els.map((el) => getComputedStyle(el).viewTransitionName),
       );
-    expect(new Set(names).size).toBe(reduced ? 1 : 4);
+    expect(names).toEqual([reduced ? "none" : "foto-live-whisper"]);
     await page.locator(".collection .btn").first().click();
     await expect(page).toHaveURL(casePath(projects[0]));
     await expect(page.locator(".capture")).toHaveCSS(
       "view-transition-name",
       names[0],
     );
+    await page
+      .getByRole("button", { name: "Arquitectura", exact: true })
+      .click();
     const radios = page.getByRole("radio");
     await radios.first().focus();
     for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowDown");

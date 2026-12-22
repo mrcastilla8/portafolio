@@ -72,6 +72,11 @@
   </head>
   <body id="inicio">
     <div id="root"></div>
+    <script>
+      // Restaurar la ficha antes de que el navegador capture el regreso.
+      const slide = document.querySelectorAll(".manual input")[history.state?.proyecto];
+      if (slide) slide.checked = true;
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
