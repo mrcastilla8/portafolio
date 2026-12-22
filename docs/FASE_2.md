@@ -8,14 +8,71 @@ Las imágenes muestran interfaces de los repositorios originales ejecutadas en c
 
 | Archivo y tamaño completo | Fuente fijada | Procedimiento |
 | --- | --- | --- |
-| [live-whisper.webp](../public/proyectos/live-whisper.webp) · 1600 × 975 | [main.py](https://github.com/mrcastilla8/Live-Whisper-Assistant/blob/cc24d5244770d4e1f02a9377eb9568480b0662fd/main.py) · `cc24d5244770d4e1f02a9377eb9568480b0662fd` | Se instanció InterpreterApp en PyQt6 con el estilo Fusion de la aplicación, ventana de 1280 × 780 a escala 125 %. Se aisló el trabajador de audio y se devolvió una lista vacía de procesos. Se pasaron cuatro frases de prueba y tiempos sintéticos a _on_transcribed. Captura directa mediante QWidget.grab(). Sin reconocimiento real ni carga de la DLL o el modelo. |
-| [marketing-crm.webp](../public/proyectos/marketing-crm.webp) · 1440 × 900 | [frontend/src/app/hub/HubPage.tsx](https://github.com/mrcastilla8/Marketing-CRM/blob/67ce868cb1c0eb119d4e6141bd775f80ba68e9ea/frontend/src/app/hub/HubPage.tsx) · `67ce868cb1c0eb119d4e6141bd775f80ba68e9ea` | Vite en localhost, ruta raíz, captura completa en Chrome mediante Playwright. El [portal externo](https://marketing-crm-pearl.vercel.app/) mostró los mismos módulos y Marketing condujo a /login con contraseña. No se inició sesión. El portal es la entrada real, no representa una campaña abierta. |
-| [sgpi.webp](../public/proyectos/sgpi.webp) · 1440 × 900 | [Desarrollo/SGPI/Despliegue/frontend/src/app/(authenticated)/SGPI-CFB/page.tsx](https://github.com/mrcastilla8/JP-SAC/blob/08bba01c2204b847320cd274e6992b98f6b87252/Desarrollo/SGPI/Despliegue/frontend/src/app/%28authenticated%29/SGPI-CFB/page.tsx) · `08bba01c2204b847320cd274e6992b98f6b87252` | Next.js en localhost. Se montó la página original de búsqueda en una ruta local de prueba con el proveedor de contexto de solo lectura «Vista de prueba». Se bloquearon las peticiones de API y externas en Playwright. Sin usuarios reales ni búsquedas. El archivo de bloqueo de esa copia no admitió npm ci. Solo en la copia temporal se resolvieron dependencias con npm install --ignore-scripts. |
+| [live-whisper.webp](../public/proyectos/live-whisper.webp) · 1400 × 956 | [main.py](https://github.com/mrcastilla8/Live-Whisper-Assistant/blob/47d5f1856cfc60bc96ad3e9c0b92c058807b2987/main.py) · `47d5f1856cfc60bc96ad3e9c0b92c058807b2987` | [PR independiente hacia main](https://github.com/mrcastilla8/Live-Whisper-Assistant/pull/1), aún en revisión. Ventana PyQt6 real en tema claro, seis intervenciones ficticias, sin audio ni inferencia durante la captura. |
+| [marketing-crm.webp](../public/proyectos/marketing-crm.webp) · 1440 × 1045 | [RecordingsPage.tsx](https://github.com/mrcastilla8/Marketing-CRM/blob/67ce868cb1c0eb119d4e6141bd775f80ba68e9ea/frontend/src/modules/marketing/campa%C3%B1as/telefonicas/pages/RecordingsPage.tsx) · `67ce868cb1c0eb119d4e6141bd775f80ba68e9ea` | Ruta React /marketing/campanas/telefonicas/grabaciones. Campaña Órbita, agente Demo Aurora y siete llamadas ficticias. Sin teléfonos, archivos de audio ni credenciales reales. |
+| [sgpi.webp](../public/proyectos/sgpi.webp) · 1440 × 1025 | [SGPI-CFB/page.tsx](https://github.com/mrcastilla8/JP-SAC/blob/08bba01c2204b847320cd274e6992b98f6b87252/Desarrollo/SGPI/Despliegue/frontend/src/app/%28authenticated%29/SGPI-CFB/page.tsx) · `08bba01c2204b847320cd274e6992b98f6b87252` | Búsqueda Global Unificada de Next.js. La consulta «agua» devuelve cuatro coincidencias entre seis entradas ficticias. Los nombres Demo Nébula y Demo Prisma, códigos, procedencia, categoría y estados son de prueba. Ninguna consulta a fuentes institucionales. |
 | [productos-ofertas.webp](../public/proyectos/productos-ofertas.webp) · 1440 × 1066 | [frontend, ruta /productos](https://github.com/Taller-SW-Web/G6-Productos-Ofertas-frontend/tree/7cf09e82d77f6923e86fa57fd4c0d4a6e06bd191/src/features/catalog) · `7cf09e82d77f6923e86fa57fd4c0d4a6e06bd191` | Servidor de desarrollo Vite con VITE_DATA_MODE=mock según el README. Captura de página completa en Playwright con los productos de prueba del repositorio y sin red externa. Node 24 emitió un aviso por la preferencia de Node 22 de G6. No se usaron credenciales de G7 ni servicios productivos. |
 
 Para G6 se compararon [la vista del 12 de octubre](https://github.com/Taller-SW-Web/G6-Productos-Ofertas-frontend/blob/70444077b6577c0f0474e50265192743cac357a5/docs/evidencias/mk003-s01-productos-1440.png) y [la comparativa de temas del 11 de diciembre](https://github.com/Taller-SW-Web/G6-Productos-Ofertas-frontend/blob/5c22abb4ca6c523b2df5850d4f4dbeb11873cc50/docs/h6/evidencias-ui-ux/extension/E05-claro-oscuro/007-productos-lista.png). Se prefirió una vista individual actual que incluye el menú actualizado y las acciones de exportación.
 
-Conversión local mediante Sharp a WebP, calidad 94 y smartSubsample. Las versiones de 800 px conservan la proporción y usan el sufijo -800. No hay recortes. El enlace de cada imagen abre el archivo de resolución completa. El navegador selecciona con srcset y sizes. Solo la portada difiere la carga. Las dimensiones explícitas reservan espacio. El icono ICO deriva de mc.svg para atender las solicitudes de Chrome al abrir imágenes independientes.
+## Reproducir la renovación de las tres capturas
+
+Usar copias temporales de los SHA de la tabla, sin archivos de entorno personales ni conexión a servicios de producción. Los datos se definen en [capturas-demo.mjs](../scripts/capturas-demo.mjs). Playwright inicia perfiles efímeros de Chrome, permite la interfaz local y sus fuentes de Google, intercepta la API de prueba en 127.0.0.1:5999 y aborta el resto. No hace falta iniciar ningún servidor en 5999. El valor demo-local de CRM solo identifica la sesión ficticia en ese contexto. No se escriben datos en bases de datos ni se publican cambios en CRM o SGPI.
+
+1. En Live Whisper ejecutar `py -3.13 demo_ui.py` con PyQt6 6.10.2 y Windows al 125 %. El [programa de captura](https://github.com/mrcastilla8/Live-Whisper-Assistant/blob/47d5f1856cfc60bc96ad3e9c0b92c058807b2987/demo_ui.py) usa InterpreterApp, QSettings temporal, _on_transcribed y QWidget.grab a 1120 × 765 píxeles lógicos. También se puede tomar [claro.png](https://github.com/mrcastilla8/Live-Whisper-Assistant/blob/47d5f1856cfc60bc96ad3e9c0b92c058807b2987/evidencias/claro.png) de ese mismo commit.
+2. En la copia de CRM abrir PowerShell en `frontend` y mantener activo el servidor.
+
+```powershell
+npm ci --ignore-scripts
+$env:VITE_API_URL='http://127.0.0.1:5999/api/v1'
+npm run dev -- --host 127.0.0.1 --port 5191 --strictPort
+```
+
+3. En otra terminal, en una copia desechable de `Desarrollo/SGPI/Despliegue/frontend`, montar el componente de búsqueda original en la raíz de pruebas. En `src/SGPI-CFU/lib/hooks/useAuth.ts` sustituir únicamente la función AuthProvider de esa copia por el proveedor local siguiente. Conservar los tipos, el contexto, las importaciones y useAuth. No se altera el componente de búsqueda ni el middleware.
+
+```tsx
+export function AuthProvider({children}: {children: React.ReactNode}) {
+  const value = {
+    ...initialState, isLoading: false, isAuthenticated: true,
+    user: {name: 'Datos de demostración', role: 'readonly', isActive: true,
+           email: '', id: '', lastLogin: ''},
+    canDo: (action: PermissionAction) => canDo('readonly', action)
+  } as AuthContextType
+  return React.createElement(AuthContext.Provider, {value}, children)
+}
+```
+
+```powershell
+"export {default} from './(authenticated)/SGPI-CFB/page'" | Set-Content src/app/page.tsx
+npm install --ignore-scripts
+$env:NEXT_TELEMETRY_DISABLED='1'
+$env:NEXT_PUBLIC_API_URL='http://127.0.0.1:5999'
+npm run dev -- --hostname 127.0.0.1 --port 5192
+```
+
+Se usó npm install en la copia de SGPI porque su archivo de bloqueo no admite npm ci con el entorno local. No subir esa copia.
+
+4. Desde el portafolio, con Chrome y las dependencias del proyecto instaladas, ejecutar los comandos siguientes. El directorio private queda fuera de Git y del paquete web. Ajustar la ruta local de Live Whisper si está en otra carpeta.
+
+```powershell
+node scripts/capturas-demo.mjs
+Copy-Item ../Live-Whisper-Assistant/evidencias/claro.png private/demo/live-whisper.png
+npm install --prefix private/demo --no-audit --no-fund sharp@0.35.6
+node scripts/optimizar-demo.mjs
+```
+
+5. Detener los dos servidores de prueba. Revisar las imágenes a tamaño completo antes de confirmar cambios. El [conversor](../scripts/optimizar-demo.mjs) comprueba igualdad de píxeles RGB entre PNG y WebP completo, y que cada versión de 800 px se reproduce a partir del original. Se usa WebP sin pérdida en las tres imágenes completas y calidad 85 con smartSubsample en las pequeñas. G6 mantiene sus archivos anteriores. Ninguna imagen se recorta.
+
+## Comparación con la fase 2 anterior
+
+| Vista | Antes | Actual |
+| --- | --- | --- |
+| movil-claro | [7dc704d](https://github.com/mrcastilla8/portafolio/blob/7dc704dff5614404f34308bc45c1a7a456a141a6/evidencias/movil-claro.png) | [Captura](../evidencias/movil-claro.png) |
+| movil-oscuro | [7dc704d](https://github.com/mrcastilla8/portafolio/blob/7dc704dff5614404f34308bc45c1a7a456a141a6/evidencias/movil-oscuro.png) | [Captura](../evidencias/movil-oscuro.png) |
+| escritorio-claro | [7dc704d](https://github.com/mrcastilla8/portafolio/blob/7dc704dff5614404f34308bc45c1a7a456a141a6/evidencias/escritorio-claro.png) | [Captura](../evidencias/escritorio-claro.png) |
+| escritorio-oscuro | [7dc704d](https://github.com/mrcastilla8/portafolio/blob/7dc704dff5614404f34308bc45c1a7a456a141a6/evidencias/escritorio-oscuro.png) | [Captura](../evidencias/escritorio-oscuro.png) |
+
+Las seis imágenes pasaron de 276 484 a 202 984 bytes. Las tres versiones de 800 px suman 77 796 bytes frente a 80 142. Se mantienen srcset, sizes, dimensiones reservadas, carga diferida en portada y ampliación por enlace local. Estas medidas corresponden a archivos, no a métricas de usuarios reales.
 
 ## Alcance de las atribuciones
 
