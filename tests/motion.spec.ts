@@ -82,10 +82,24 @@ for (const reduced of [false, true]) {
       expect(await page.evaluate(() => scrollY)).toBe(before);
       await expect(theme).toBeFocused();
       const photo = page.locator(".collection .photo").first();
-      await photo.scrollIntoViewIfNeeded();
+      await page.evaluate(async () => {
+        await Promise.allSettled(
+          document.getAnimations().map((a) => a.finished),
+        );
+      });
+      await photo.evaluate((el) =>
+        el.scrollIntoView({ block: "center", behavior: "instant" }),
+      );
       const frame = photo.locator(".capture");
-      const bounds = await frame.boundingBox();
+      // Las coordenadas de ventana cambian si Playwright desplaza la página.
+      const geometry = () =>
+        frame.evaluate((el) => {
+          const { x, y, width, height } = el.getBoundingClientRect();
+          return { x: x + scrollX, y: y + scrollY, width, height };
+        });
+      const bounds = await geometry();
       await photo.hover();
+      expect(await geometry()).toEqual(bounds);
       await expect(frame).not.toHaveCSS("box-shadow", "none");
       await expect(photo.locator(".enlarge")).toHaveCSS(
         "text-decoration-line",
@@ -94,7 +108,7 @@ for (const reduced of [false, true]) {
       await page.mouse.down();
       await expect(photo).toHaveCSS("transform", "none");
       await expect(photo).toHaveCSS("outline-width", "2px");
-      expect(await frame.boundingBox()).toEqual(bounds);
+      expect(await geometry()).toEqual(bounds);
       await page.mouse.move(1, 1);
       await page.mouse.up();
       await photo.focus();
@@ -190,4 +204,36 @@ test("Portada y caso con movimiento normal y enlace nativo", async ({
   await expect(page).toHaveURL(/#proyectos$/);
   await expect(page.locator("#proyectos h2")).toBeInViewport();
   await page.close();
+});
+
+test.describe("Alternativa táctil", () => {
+  test.use({
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+    colorScheme: "light",
+  });
+  test("Tema sin almacenamiento ni View Transitions", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(document, "startViewTransition", {
+        value: undefined,
+      });
+      for (const name of ["localStorage", "sessionStorage"]) {
+        Object.defineProperty(window, name, {
+          get() {
+            throw new Error("Bloqueado");
+          },
+        });
+      }
+    });
+    await page.goto("/");
+    await expect(page.locator("nav")).toHaveJSProperty("inert", true);
+    await page.evaluate(() => scrollTo({ top: 650, behavior: "instant" }));
+    const theme = page.locator(".theme");
+    for (const mode of ["oscuro", "claro"]) {
+      const box = (await theme.boundingBox())!;
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(page.locator("html")).toHaveAttribute("data-tema", mode);
+      expect(await page.evaluate(() => scrollY)).toBe(650);
+    }
+  });
 });
