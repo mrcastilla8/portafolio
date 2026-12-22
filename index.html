@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Marco Castilla · Ingeniería de Software</title>
+    <meta
+      name="description"
+      content="Proyectos de Marco Castilla, estudiante de Ingeniería de Software en la UNMSM. Transcripción local, desarrollo web y datos."
+    />
+    <script>
+      let theme = matchMedia("(prefers-color-scheme: dark)").matches
+        ? "oscuro"
+        : "claro";
+      try {
+        theme = localStorage.getItem("tema") || theme;
+      } catch {}
+      document.documentElement.dataset.tema = theme;
+    </script>
+    <noscript
+      ><style>
+        button {
+          display: none !important;
+        }
+        header {
+          position: static;
+        }
+        .bar {
+          height: auto;
+          flex-wrap: wrap;
+          padding-block: 14px;
+        }
+        nav {
+          display: flex !important;
+          position: static;
+          flex-direction: row;
+          gap: 12px;
+          padding: 0;
+        }
+      </style></noscript
+    >
+  </head>
+  <body id="inicio">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
