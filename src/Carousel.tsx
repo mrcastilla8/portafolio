@@ -133,8 +133,9 @@ export function Carousel({ card }: { card: Card }) {
     const d = drag.current;
     if (d && d.id === e.pointerId) {
       const dx = e.clientX - d.x;
-      if (!moved.current && Math.abs(dx) < 7) return;
+      if (!moved.current && Math.hypot(dx, e.clientY - d.y) < 7) return;
       if (!moved.current && Math.abs(dx) < Math.abs(e.clientY - d.y)) {
+        moved.current = true;
         reset();
         return;
       }

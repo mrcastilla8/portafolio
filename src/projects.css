@@ -893,7 +893,7 @@ html:has(.viewer[open]) {
 }
 @media (max-width: 960px) {
   .spark {
-    left: 76%;
+    left: min(76%, 100% - 112px);
     top: 5%;
   }
 }
