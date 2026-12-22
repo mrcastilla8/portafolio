@@ -33,8 +33,8 @@ function Capture({
         </span>
         <span className="legend">
           {image.caption}
-          <span>
-            <Maximize2 />
+          <span className="enlarge">
+            <Maximize2 aria-hidden="true" />
             Ampliar
           </span>
         </span>

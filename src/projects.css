@@ -108,13 +108,72 @@ figure,
 .sources a {
   min-height: 44px;
 }
-.photo:hover .legend span,
-.source:hover,
-.back:hover,
-.next:hover,
-.sources a:hover {
+.photo {
+  cursor: zoom-in;
+}
+.capture {
+  transition:
+    border-color var(--control),
+    box-shadow var(--control);
+}
+.photo:is(:focus-visible, :active) .capture {
+  border-color: var(--highlight);
+  box-shadow: 0 0 0 2px var(--highlight);
+}
+.photo:active,
+.source:active {
+  transform: none;
+}
+.photo:is(:focus-visible, :active) .enlarge,
+.source:is(:focus-visible, :active) {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.collection .btn:active {
+  background-color: var(--hover);
+  transform: translateY(1px);
+}
+@media (hover: hover) {
+  .photo:hover .capture {
+    border-color: var(--highlight);
+    box-shadow:
+      0 0 0 1px var(--highlight),
+      0 8px 18px #05163418;
+  }
+  .photo:hover .enlarge,
+  .source:hover,
+  .back:hover,
+  .next:hover,
+  .sources a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .source:hover {
+    color: var(--highlight);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .collection .btn svg,
+  .source svg,
+  .enlarge svg {
+    transition: transform var(--control) var(--ease);
+  }
+  @media (hover: hover) {
+    .collection .btn:hover svg {
+      transform: translateX(3px);
+    }
+    .source:hover svg {
+      transform: translate(2px, -2px);
+    }
+    .photo:hover .enlarge svg {
+      transform: scale(1.15);
+    }
+  }
+  .collection .btn:active svg,
+  .source:active svg,
+  .photo:active .enlarge svg {
+    transform: none;
+  }
 }
 .study {
   max-width: 1000px;

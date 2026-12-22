@@ -4,6 +4,27 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="/mc.svg" />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource-variable/sora/files/sora-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <title>Marco Castilla · Ingeniería de Software</title>
     <meta
       name="description"
@@ -15,6 +36,9 @@
         : "claro";
       try {
         theme = localStorage.getItem("tema") || theme;
+      } catch {}
+      try {
+        theme = sessionStorage.getItem("tema") || theme;
       } catch {}
       document.documentElement.dataset.tema = theme;
     </script>

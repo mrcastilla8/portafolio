@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -16,13 +16,47 @@ import { type Project, profile } from "./content";
 function Header({ home }: { home: string }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const query = matchMedia("(max-width: 900px)");
+    function sync() {
+      setCompact(query.matches);
+      setOpen(false);
+    }
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+
   function change() {
     const el = document.documentElement;
-    el.dataset.tema = el.dataset.tema === "oscuro" ? "claro" : "oscuro";
+    const next = el.dataset.tema === "oscuro" ? "claro" : "oscuro";
+    function update() {
+      el.dataset.tema = next;
+    }
+    if (
+      document.startViewTransition &&
+      CSS.supports("selector(:active-view-transition-type(tema))") &&
+      matchMedia("(prefers-reduced-motion: no-preference)").matches
+    ) {
+      document.startViewTransition({ update, types: ["tema"] });
+    } else {
+      update();
+    }
     try {
-      localStorage.setItem("tema", el.dataset.tema);
+      localStorage.setItem("tema", next);
     } catch {
-      /* El tema sigue activo en la página */
+      try {
+        sessionStorage.setItem("tema", next);
+      } catch {
+        /* Con ambos almacenes bloqueados se conserva el tema del documento. */
+      }
+      return;
+    }
+    try {
+      sessionStorage.removeItem("tema");
+    } catch {
+      /* La preferencia ya está guardada en el almacenamiento local. */
     }
   }
   return (
@@ -62,11 +96,11 @@ function Header({ home }: { home: string }) {
           aria-label="Menú"
           aria-expanded={open}
           aria-controls="nav"
-          onClick={() => setOpen(!open)}
+          onClick={() => setOpen((visible) => !visible)}
         >
           {open ? <X /> : <Menu />}
         </button>
-        <nav id="nav" className={open ? "open" : ""}>
+        <nav id="nav" inert={compact && !open} className={open ? "open" : ""}>
           <a href={home + "#proyectos"}>Proyectos</a>
           <a href={home + "#enfoque"}>Enfoque</a>
           <a href={home + "#contacto"}>Contacto</a>
