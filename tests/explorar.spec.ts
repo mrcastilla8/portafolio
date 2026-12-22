@@ -41,6 +41,9 @@ for (const reduced of [true, false]) {
       "view-transition-name",
       names[0],
     );
+    await page
+      .getByRole("button", { name: "Arquitectura", exact: true })
+      .click();
     const radios = page.getByRole("radio");
     await radios.first().focus();
     for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowDown");

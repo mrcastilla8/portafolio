@@ -193,6 +193,9 @@ for (const project of projects) {
         "data-tema",
         width === 390 || width === 768 ? "oscuro" : "claro",
       );
+      await page
+        .getByRole("button", { name: "Arquitectura", exact: true })
+        .click();
       const map = page.getByRole("radiogroup");
       const nodes = map.getByRole("radio");
       await nodes.first().check();
@@ -208,6 +211,7 @@ for (const project of projects) {
         ).toHaveAttribute("href", /^https:\/\/github.com\//);
         await expect(panel).toHaveCSS("animation-name", "none");
       }
+      await page.getByRole("button", { name: "Interfaz", exact: true }).click();
       await page.evaluate(() => document.fonts.ready);
       expect(
         await page.evaluate(

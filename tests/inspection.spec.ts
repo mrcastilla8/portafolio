@@ -1,0 +1,138 @@
+import { test, expect, chromium } from "@playwright/test";
+import { projects, casePath } from "../src/content";
+
+test("La ficha sigue al escenario en cinco anchos", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 960 });
+    const frame = (await page.locator(".capture").boundingBox())!;
+    const editor = (await page.locator(".editorial").boundingBox())!;
+    expect(editor.y).toBeGreaterThanOrEqual(frame.y + frame.height);
+    expect(frame.width).toBeGreaterThan(width * 0.8);
+    if (width >= 1024) {
+      expect(frame.height).toBeGreaterThanOrEqual(500);
+      expect(frame.height).toBeLessThanOrEqual(620);
+    }
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+});
+
+test("Una escena persistente en la portada y en cada explorador", async ({
+  baseURL,
+}) => {
+  test.setTimeout(150000);
+  const browser = await chromium.launch({
+    channel: process.env.CI ? "chromium" : "chrome",
+    args: ["--enable-unsafe-swiftshader"],
+  });
+  try {
+    const page = await browser.newPage({
+      baseURL,
+      viewport: { width: 1440, height: 960 },
+    });
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (e) => {
+      if (e.type() === "error") errors.push(e.text());
+    });
+    for (const project of [null, ...projects]) {
+      await page.goto(project ? casePath(project) : "/");
+      await page
+        .locator(".stage")
+        .evaluate((e) =>
+          e.scrollIntoView({ block: "center", behavior: "instant" }),
+        );
+      const canvas = page.locator("canvas");
+      await expect(canvas).toHaveAttribute("data-ready", "true", {
+        timeout: 15000,
+      });
+      const context = await canvas.evaluateHandle((el) =>
+        (el as HTMLCanvasElement).getContext("webgl2")!,
+      );
+      const photo = page.locator(".photo");
+      await photo.press("Enter");
+      await expect(page.getByText("Cerrar inspección")).toBeFocused();
+      await expect(page.locator("dialog[open]")).toHaveCount(0);
+      await page.getByLabel("Acercar", { exact: true }).click();
+      await expect(page.locator(".inspect-controls output")).toHaveText(
+        "130 %",
+      );
+      await page.getByLabel("Girar a la izquierda").click();
+      await page.getByLabel("Inclinar hacia arriba").click();
+      await page.getByText("Restablecer vista").click();
+      await expect(page.locator(".inspect-controls output")).toHaveText(
+        "100 %",
+      );
+      await page.getByRole("button", { name: "Ver captura original" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".inspect-controls")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(photo).toBeFocused();
+      if (project) {
+        await page.locator(".spots button").first().click();
+        await expect(page.locator(".spots button").first()).toHaveAttribute(
+          "aria-pressed",
+          "true",
+        );
+        await page.locator(".perspectives button").nth(1).click();
+        await expect(page.locator(".inspect-controls")).toHaveCount(0);
+        await page.getByRole("radio").first().press("ArrowDown");
+        await page.locator(".perspectives button").last().click();
+        await expect(page.locator(".explanation:visible")).toContainText(
+          project.diagram.flat()[1].work,
+        );
+        await expect(page.locator(".explanation:visible a")).toHaveAttribute(
+          "href",
+          /^https:\/\/github.com\//,
+        );
+        await expect(canvas).toBeVisible();
+        await page.locator(".perspectives button").first().click();
+      }
+      await expect(canvas).toHaveCount(1);
+      expect(
+        await canvas.evaluate(
+          (el, gl) =>
+            gl === (el as HTMLCanvasElement).getContext("webgl2") &&
+            !gl.isContextLost(),
+          context,
+        ),
+      ).toBe(true);
+      await page.locator(".switch3d").click();
+      await expect(canvas).toBeHidden();
+      await page.locator(".switch3d").click();
+      await expect(canvas).toBeVisible();
+      if (!project) {
+        await page.evaluate(() => {
+          Object.defineProperty(document, "hidden", {
+            configurable: true,
+            value: true,
+          });
+          document.dispatchEvent(new Event("visibilitychange"));
+        });
+        await expect(canvas).toBeHidden();
+        await page.evaluate(() => {
+          Reflect.deleteProperty(document, "hidden");
+          document.dispatchEvent(new Event("visibilitychange"));
+        });
+        await expect(canvas).toBeVisible();
+        await photo.press("Enter");
+        await expect(page.locator(".inspect-controls")).toBeVisible();
+        await context.evaluate((gl) =>
+          gl.getExtension("WEBGL_lose_context")!.loseContext(),
+        );
+        await expect(page.locator(".inspect-controls")).toHaveCount(0);
+        await expect(page.locator(".capture img")).toHaveCSS("opacity", "1");
+        await expect(photo).toBeFocused();
+      }
+      await context.dispose();
+    }
+    expect(errors).toEqual([]);
+  } finally {
+    await browser.close();
+  }
+});
