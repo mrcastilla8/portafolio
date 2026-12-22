@@ -46,7 +46,7 @@ for (const [width, height, name] of [
           .screenshot({ path: "evidencias/esquema.png" });
       const cards = page.locator(".collection article");
       await expect(cards).toHaveCount(4);
-      await expect(cards.locator(".flow")).toHaveCount(0);
+      await expect(cards.locator(".blueprint")).toHaveCount(0);
       for (const [i, p] of projects.entries()) {
         await expect(cards.nth(i).locator("h3")).toHaveText(p.name);
         await expect(cards.nth(i)).toContainText(p.highlight);
@@ -137,6 +137,10 @@ test("contenido sin JavaScript", async ({ browser }) => {
     await page.goto(casePath(p));
     await expect(page.locator("h1")).toHaveText(p.name);
     await expect(page.locator(".study")).toContainText(p.role);
+    await page.getByRole("radio").last().check();
+    await expect(page.locator(".explanation:visible")).toContainText(
+      p.diagram.flat().at(-1)!.work,
+    );
     await expect(page.locator(".contribution")).toHaveCount(
       p.contributions.length,
     );
@@ -181,6 +185,21 @@ for (const project of projects) {
         "data-tema",
         width === 390 || width === 768 ? "oscuro" : "claro",
       );
+      const map = page.getByRole("radiogroup");
+      const nodes = map.getByRole("radio");
+      await nodes.first().check();
+      await nodes.first().focus();
+      const panel = map.locator(".explanation:visible");
+      for (const [index, node] of project.diagram.flat().entries()) {
+        if (index) await page.keyboard.press("ArrowDown");
+        await expect(nodes.nth(index)).toBeChecked();
+        await expect(panel).toContainText(node.connection);
+        await expect(panel).toContainText(node.work);
+        await expect(
+          panel.getByRole("link", { name: node.proof }),
+        ).toHaveAttribute("href", /^https:\/\/github.com\//);
+        await expect(panel).toHaveCSS("animation-name", "none");
+      }
       await page.evaluate(() => document.fonts.ready);
       expect(
         await page.evaluate(
@@ -281,4 +300,22 @@ test("Ampliar en portada, leer a tamaño real y recuperar la posición", async (
   }
   expect(errors).toEqual([]);
   await context.close();
+});
+
+test("Diagrama táctil con movimiento y altura estable", async ({ browser }) => {
+  const page = await browser.newPage({
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "no-preference",
+  });
+  await page.goto(casePath(projects[2]) + "#arquitectura");
+  await page.evaluate(() => document.fonts.ready);
+  const map = page.getByRole("radiogroup");
+  const height = await map.evaluate((el) => el.clientHeight);
+  await map.locator("label").nth(1).tap();
+  await expect(map.getByRole("radio").nth(1)).toBeChecked();
+  const panel = map.locator(".explanation:visible");
+  await expect(panel).toHaveCSS("animation-name", "reveal-node");
+  expect(await map.evaluate((el) => el.clientHeight)).toBe(height);
+  await page.close();
 });

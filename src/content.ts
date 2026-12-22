@@ -5,6 +5,14 @@ export const profile = {
 };
 
 type Link = [label: string, url: string];
+type ComponentNode = {
+  name: string;
+  tech: string;
+  connection: string;
+  work: string;
+  proof: string;
+};
+type DiagramTier = ComponentNode | [ComponentNode, ComponentNode];
 export interface Project {
   slug: string;
   name: string;
@@ -25,7 +33,7 @@ export interface Project {
   }[];
   result?: string;
   context: string;
-  flow: [string, string, string];
+  diagram: [DiagramTier, ...DiagramTier[]];
   architecture: string;
   decision: string;
   challenge: string;
@@ -104,7 +112,40 @@ export const projects: Project[] = [
     ],
     result:
       "Las pruebas de interfaz verifican el historial, la copia y el cambio de tema con un motor simulado. En otra prueba local, CUDA transcribió voz sintética. La captura de esta página usa texto ficticio y la captura completa por proceso sigue pendiente de verificación.",
-    flow: ["WASAPI", "Detección de voz", "Subtítulos"],
+    diagram: [
+      {
+        name: "Captura",
+        tech: "WASAPI · C++",
+        connection:
+          "La biblioteca nativa aísla el audio del proceso elegido y entrega muestras a Python.",
+        work: "Implementé la captura por proceso y conecté la DLL con Python mediante ctypes.",
+        proof: "Captura en C++",
+      },
+      {
+        name: "Señal",
+        tech: "Python · DSP",
+        connection:
+          "Convierte las muestras a mono a 16 kHz y agrupa la voz para enviarla al motor.",
+        work: "Separé el procesamiento de audio en un hilo de trabajo para mantener la ventana disponible.",
+        proof: "Hilo de audio",
+      },
+      {
+        name: "Inferencia",
+        tech: "faster-whisper",
+        connection:
+          "El motor local convierte los fragmentos de voz en texto. El hilo envía cada resultado a la interfaz.",
+        work: "Integré el motor y distinguí las transcripciones parciales de las definitivas.",
+        proof: "Motor de inferencia",
+      },
+      {
+        name: "Subtítulos",
+        tech: "PyQt6",
+        connection:
+          "El historial recibe las señales del hilo y actualiza el segmento en curso hasta que llega el texto final.",
+        work: "Construí la vista de transcripción y añadí temas persistentes sin reiniciar la sesión.",
+        proof: "Temas y pruebas",
+      },
+    ],
     image: {
       width: 1400,
       height: 956,
@@ -259,7 +300,42 @@ export const projects: Project[] = [
     ],
     result:
       "La pantalla de grabaciones muestra siete llamadas de prueba con duración, resultado y estado. La demostración usa respuestas locales y no reproduce conversaciones reales.",
-    flow: ["Campaña", "Cola de llamadas", "Historial"],
+    diagram: [
+      {
+        name: "Telemarketing",
+        tech: "React",
+        connection:
+          "El agente elige una campaña y consulta la cola y el guion a través de la API.",
+        work: "Conecté los estados de campaña con la pantalla de llamadas e implementé la gestión de guiones.",
+        proof: "Guiones",
+      },
+      {
+        name: "API telefónica",
+        tech: "Spring Boot",
+        connection:
+          "Gestiona contactos y llamadas en MySQL. Los servicios de grabaciones e informes cubren dos consultas distintas del agente.",
+        work: "Implementé la selección de la siguiente llamada y la consulta del historial sobre las campañas del equipo.",
+        proof: "Cola de llamadas",
+      },
+      [
+        {
+          name: "Grabaciones",
+          tech: "Firebase",
+          connection:
+            "La API guarda el audio en Firebase y solicita a Gemini el texto que se muestra junto al reproductor.",
+          work: "Integré almacenamiento, transcripción y reproducción con acceso según el rol del agente.",
+          proof: "Servicio de grabaciones",
+        },
+        {
+          name: "Informes",
+          tech: "PDF",
+          connection:
+            "El servidor reúne resultados de llamadas por campaña y devuelve un informe con los filtros solicitados.",
+          work: "Implementé los informes filtrados y corregí diferencias de fecha en las métricas.",
+          proof: "Informes filtrados",
+        },
+      ],
+    ],
     image: {
       width: 1440,
       height: 1045,
@@ -413,7 +489,50 @@ export const projects: Project[] = [
     ],
     result:
       "En la interfaz de demostración, la consulta «agua» devuelve dos proyectos, una investigadora y una publicación de prueba. El código documenta los demás componentes por separado. Su operación conjunta en producción no está verificada.",
-    flow: ["Documentos y registros", "Extracción y validación", "Buscador"],
+    diagram: [
+      [
+        {
+          name: "Perfiles",
+          tech: "RENACYT",
+          connection:
+            "El conector consulta perfiles académicos para contrastar los nombres que procesa la importación.",
+          work: "Desarrollé el cliente de consulta en Python y lo integré en SGPI.",
+          proof: "Módulo independiente",
+        },
+        {
+          name: "Proyectos",
+          tech: "VRIP",
+          connection:
+            "El conector extrae convocatorias del sitio del VRIP y prepara datos de proyectos para la importación.",
+          work: "Escribí el extractor con BeautifulSoup y clasifiqué las alertas según sus fechas.",
+          proof: "VRIP y alertas",
+        },
+      ],
+      {
+        name: "Integración",
+        tech: "ETL · Redis",
+        connection:
+          "La importación normaliza los datos, reutiliza consultas en Redis y valida registros antes de guardarlos en PostgreSQL.",
+        work: "Amplié el importador del equipo con datos de proyectos y caché de consultas. También conecté Cybertesis para contrastar hitos.",
+        proof: "Importación y Redis",
+      },
+      {
+        name: "Búsqueda",
+        tech: "FastAPI",
+        connection:
+          "La API consulta los registros almacenados y entrega resultados filtrados al portal.",
+        work: "Desarrollé la búsqueda por tipo y fuente sobre el modelo de datos del equipo.",
+        proof: "Motor de búsqueda",
+      },
+      {
+        name: "Portal",
+        tech: "Next.js",
+        connection:
+          "Las vistas de investigadores, grupos y proyectos presentan los resultados de la API.",
+        work: "Conecté las consultas del buscador con las vistas que habían preparado mis compañeros.",
+        proof: "Integración del portal",
+      },
+    ],
     image: {
       width: 1440,
       height: 1025,
@@ -517,7 +636,42 @@ export const projects: Project[] = [
     ],
     result:
       "Las pruebas de H5 recorrieron la importación desde el navegador hasta Catálogo y verificaron la exportación de archivos CSV y XLSX en un entorno aislado. En H6, el equipo registró telemetría de los nueve componentes desplegados en Azure Chile. En ese corte quedó pendiente confirmar la recepción de una alerta real.",
-    flow: ["Panel", "API Gateway", "Catálogo e inventario"],
+    diagram: [
+      {
+        name: "Panel de gestión",
+        tech: "React",
+        connection:
+          "El panel envía solicitudes HTTP al Gateway para operar con lotes y combos.",
+        work: "Desarrollé las pantallas de carga y seguimiento e integré sus consultas con la API del equipo.",
+        proof: "Panel de carga",
+      },
+      {
+        name: "API Gateway",
+        tech: "NestJS",
+        connection:
+          "Dirige las solicitudes del panel al servicio correspondiente. Aquí se muestran dos de las rutas del módulo.",
+        work: "Ajusté las rutas del Gateway y las políticas de API Management junto con los contratos de integración.",
+        proof: "Gateway",
+      },
+      [
+        {
+          name: "Bulk",
+          tech: "Lotes",
+          connection:
+            "Procesa archivos por lotes y coordina las importaciones con otros servicios mediante Azure Service Bus.",
+          work: "Implementé persistencia, exportación y reintentos selectivos para recuperar filas fallidas.",
+          proof: "Reintentos",
+        },
+        {
+          name: "Combos",
+          tech: "Eventos",
+          connection:
+            "Valida productos y precios. Recibe eventos de catálogo e inventario cuando cambia la disponibilidad.",
+          work: "Implementé operaciones transaccionales e integré los eventos de bajas y cambios de stock.",
+          proof: "Eventos de catálogo e inventario",
+        },
+      ],
+    ],
     image: {
       width: 1440,
       height: 1066,

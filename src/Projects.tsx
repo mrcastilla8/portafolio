@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import {
   X,
   ArrowLeft,
@@ -119,16 +119,98 @@ function Capture({
     </figure>
   );
 }
-function Flow({ project }: { project: Project }) {
+function Architecture({ project }: { project: Project }) {
+  const tiers = project.diagram.map((row) =>
+    Array.isArray(row) ? row : [row],
+  );
+  const proofs = new Map(
+    project.contributions.flatMap((item) => item.evidence),
+  );
   return (
-    <ol className="flow" aria-label={"Flujo de " + project.name}>
-      {project.flow.map((step, index) => (
-        <li key={step}>
-          {index !== 0 && <ArrowRight aria-hidden="true" />}
-          {step}
-        </li>
-      ))}
-    </ol>
+    <div
+      className="blueprint"
+      style={{
+        gridTemplateRows: "auto auto " + "28px auto ".repeat(tiers.length - 1),
+      }}
+      role="radiogroup"
+      aria-label={"Arquitectura de " + project.name}
+    >
+      <div className="map-hint">
+        Selecciona un componente para explorar sus conexiones y mi aporte.
+      </div>
+      {tiers.map((row, i) => {
+        const next = tiers[i + 1];
+        const paths =
+          row.length === 2
+            ? ["M25 0V12H50", "M50 12V28", "M75 0V12H50"]
+            : next?.length === 2
+              ? ["M50 12H25V28", "M50 0V12", "M50 12H75V28"]
+              : ["M50 0V28"];
+        return (
+          <Fragment key={row[0].name}>
+            <div className="tier">
+              {row.map((node, j) => {
+                const id = "pieza-" + i + "-" + j;
+                return (
+                  <div className="unit" key={node.name}>
+                    <label
+                      className="piece"
+                      style={{
+                        gridRow: i * 2 + 2,
+                        gridColumn: row.length === 2 ? String(j + 1) : "1 / 3",
+                      }}
+                    >
+                      <input
+                        type="radio"
+                        name="arquitectura"
+                        defaultChecked={i === 0 && j === 0}
+                        aria-describedby={id}
+                      />
+                      <span>
+                        {node.name}
+                        <small>{node.tech}</small>
+                      </span>
+                    </label>
+                    <div className="explanation">
+                      <h3>{node.name}</h3>
+                      <div id={id}>
+                        <p>{node.connection}</p>
+                        <strong>Mi aporte</strong>
+                        <p>{node.work}</p>
+                      </div>
+                      <a href={proofs.get(node.proof)}>
+                        {node.proof}
+                        <ArrowUpRight aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {next && (
+              <div
+                className="wires"
+                aria-hidden="true"
+                style={{ gridRow: i * 2 + 3 }}
+              >
+                <svg viewBox="0 0 100 28" preserveAspectRatio="none">
+                  {paths.map((path) => (
+                    <path
+                      key={path}
+                      d={path}
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  ))}
+                </svg>
+                {next.map((item) => (
+                  <span key={item.name} />
+                ))}
+              </div>
+            )}
+          </Fragment>
+        );
+      })}
+    </div>
   );
 }
 function CodeLink({ project }: { project: Project }) {
@@ -226,8 +308,8 @@ export function Study({ project: p }: { project: Project }) {
         <p>{p.decision}</p>
         <h2>El reto técnico</h2>
         <p>{p.challenge}</p>
-        <h2>Arquitectura y tecnologías</h2>
-        <Flow project={p} />
+        <h2 id="arquitectura">Arquitectura y tecnologías</h2>
+        <Architecture project={p} />
         <p>{p.architecture}</p>
         <code>{p.stack}</code>
         {p.result && (

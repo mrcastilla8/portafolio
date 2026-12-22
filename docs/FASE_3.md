@@ -59,3 +59,14 @@ CSS comprimido de 3,28 a 3,90 kB y JavaScript de 78,27 a 78,48 kB según Vite. S
 La activación del enlace abre un diálogo nativo sin cambiar la URL. La imagen completa se carga al abrir. «Ver al 100 %» permite recorrer los detalles con desplazamiento táctil o teclado y «Ajustar» recupera la vista completa. Escape, el botón de cierre y la pulsación en el fondo devuelven el foco al enlace. Sin JavaScript o sin soporte para el diálogo, el enlace abre el WebP en otra pestaña y conserva la página de lectura.
 
 [Visor en móvil](../evidencias/aportes/visor-390.png) · [Visor en escritorio](../evidencias/aportes/visor-1440.png)
+
+## Diagramas de arquitectura
+
+Cada caso tiene un enlace permanente a `#arquitectura`. Los diagramas originales resumen un recorrido concreto del sistema. Las flechas representan la dirección del flujo descrito. El color destaca las conexiones inmediatas del componente activo. La selección muestra su función, el aporte personal y una referencia de la [matriz de atribuciones](APORTES.md).
+
+- [Live Whisper](../evidencias/arquitectura/live-whisper.png) sigue el audio desde la captura hasta el historial.
+- [Marketing CRM](../evidencias/arquitectura/marketing-crm.png) separa grabaciones e informes en la API de telemarketing.
+- [SGPI](../evidencias/arquitectura/sgpi.png) reúne perfiles y proyectos en la importación y sigue la consulta hasta el portal.
+- [G6](../evidencias/arquitectura/productos-ofertas.png) detalla dos rutas del Gateway vinculadas a Bulk y Combos. El resto de servicios queda fuera del esquema.
+
+Los controles de opción nativos permiten entrar con Tab, cambiar con las flechas y continuar al enlace de evidencia. La selección funciona sin JavaScript mediante CSS y SVG. Todos los paneles comparten una celda para reservar el espacio del más alto. El movimiento reducido conserva los estados de foco y selección y desactiva el desplazamiento y las transiciones.

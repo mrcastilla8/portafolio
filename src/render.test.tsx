@@ -13,6 +13,15 @@ test("cuatro proyectos con recursos locales y enlaces permanentes", () => {
     for (const suffix of ["", "-800"])
       assert.ok(existsSync("public/proyectos/" + p.slug + suffix + ".webp"));
     const detail = renderToStaticMarkup(<App project={p} />);
+    for (const node of p.diagram.flat()) {
+      assert.ok(
+        p.contributions.some((c) =>
+          c.evidence.some(([label]) => label === node.proof),
+        ),
+        node.proof,
+      );
+      assert.ok(detail.includes(node.connection) && detail.includes(node.work));
+    }
     for (const text of [
       p.role,
       ...p.contributions.flatMap((item) => [
@@ -34,7 +43,7 @@ test("cada ancla interna tiene destino", () => {
 });
 
 test("la portada distingue los cuatro aportes y reserva los flujos para los casos", () => {
-  assert.ok(!html.includes('class="flow"'));
+  assert.ok(!html.includes('class="blueprint"'));
   for (const p of projects) {
     for (const text of [
       p.name,
