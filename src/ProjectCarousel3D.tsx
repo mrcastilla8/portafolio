@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { extend, createRoot, useFrame, useThree } from "@react-three/fiber";
 import {
+  RingGeometry,
   Group,
   TextureLoader,
   SRGBColorSpace,
@@ -8,8 +9,8 @@ import {
   MathUtils,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { projects } from "./content";
-import type { Motion } from "./Carousel";
+import { projects, type Project } from "./content";
+import type { Motion } from "./useStage";
 
 import {
   AmbientLight,
@@ -21,6 +22,7 @@ import {
   PlaneGeometry,
 } from "three";
 extend({
+  RingGeometry,
   Group,
   AmbientLight,
   DirectionalLight,
@@ -32,6 +34,8 @@ extend({
 });
 const Rounded = extend(RoundedBoxGeometry);
 type Props = {
+  solo?: Project;
+  ready: () => void;
   canvas: HTMLCanvasElement;
   motion: Motion;
   visible: boolean;
@@ -40,14 +44,39 @@ type Props = {
 function Screens({
   motion,
   textures,
+  items,
+  ready,
   canvas,
 }: {
   motion: Motion;
   textures: Texture[];
+  items: Project[];
+  ready: () => void;
   canvas: HTMLCanvasElement;
 }) {
+  const plates = useRef<Group[]>([]);
+  const marker = useRef<Group>(null);
+  const meshes = useRef<MeshBasicMaterial[]>([]);
+  const high = useRef<{ index: number; texture: Texture } | null>(null);
+  const requested = useRef(-1);
+  useEffect(
+    () => () => {
+      requested.current = -1;
+      high.current?.texture.dispose();
+    },
+    [],
+  );
   const groups = useRef<Group[]>([]);
-  const value = useRef({ pos: motion.target, v: 0, x: 0, y: 0 });
+  const value = useRef({
+    pos: motion.target,
+    v: 0,
+    x: 0,
+    y: 0,
+    z: 0,
+    zoom: 1,
+    fx: 0,
+    fy: 0,
+  });
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
     motion.wake = () => {
@@ -57,10 +86,10 @@ function Screens({
       motion.wake = () => {};
     };
   }, [motion, invalidate, canvas]);
-  useFrame(({ viewport }, delta) => {
+  useFrame(({ size, camera }, delta) => {
     if (canvas.hidden) return;
     const s = value.current;
-    const dt = Math.min(delta, 0.045);
+    const dt = Math.min(delta, 0.09);
     if (Math.abs(s.pos - motion.target) > 2.5) {
       s.pos +=
         textures.length * Math.round((motion.target - s.pos) / textures.length);
@@ -74,37 +103,135 @@ function Screens({
     }
     s.x = MathUtils.damp(s.x, motion.x, 12, dt);
     s.y = MathUtils.damp(s.y, motion.y, 12, dt);
-    const moving =
-      Math.abs(s.v) +
+    const focus = motion.inspect ? 1 : 0;
+    s.z = MathUtils.damp(s.z, focus, 9, dt);
+    s.zoom = MathUtils.damp(s.zoom, motion.zoom, 12, dt);
+    s.fx = MathUtils.damp(s.fx, motion.focusX, 11, dt);
+    s.fy = MathUtils.damp(s.fy, motion.focusY, 11, dt);
+    let moving =
+      Math.abs(s.z - focus) +
+        Math.abs(s.zoom - motion.zoom) +
+        Math.abs(s.fx - motion.focusX) +
+        Math.abs(s.fy - motion.focusY) +
+        Math.abs(s.v) +
         Math.abs(s.pos - motion.target) +
         Math.abs(s.x - motion.x) +
         Math.abs(s.y - motion.y) >
       0.001;
     if (!moving)
       Object.assign(s, { pos: motion.target, v: 0, x: motion.x, y: motion.y });
-    const narrow = viewport.aspect < 1.5;
-    const scale = Math.min(
-      viewport.width / (narrow ? 7.8 : 10.35),
-      viewport.height / 6,
-    );
+    const aspect = size.width / size.height;
+    const unit = 2 * Math.tan((27 * Math.PI) / 360);
+    const narrow = aspect < 1.5;
+    const scale =
+      12 * unit * Math.min(aspect / (narrow ? 7.95 : 10.05), 1 / 6.03);
+    const technical = motion.mode !== 0;
+    const distance = 12 - (technical ? 0 : s.z * 0.65);
+    camera.position.z = distance;
+    const selected =
+      ((Math.round(s.pos) % items.length) + items.length) % items.length;
+    if (
+      !moving &&
+      !technical &&
+      requested.current !== selected &&
+      (motion.inspect || canvas.width * 0.72 > 800)
+    ) {
+      requested.current = selected;
+      new TextureLoader().load(
+        "/proyectos/" + items[selected].slug + ".webp",
+        (texture) => {
+          if (requested.current !== selected || !meshes.current[selected]) {
+            texture.dispose();
+            return;
+          }
+          texture.colorSpace = SRGBColorSpace;
+          if (high.current) {
+            meshes.current[high.current.index].map =
+              textures[high.current.index];
+            high.current.texture.dispose();
+          }
+          high.current = { index: selected, texture };
+          meshes.current[selected].map = texture;
+          motion.wake();
+        },
+        undefined,
+        () => {
+          /* Se conserva la textura ligera. */
+        },
+      );
+    }
     groups.current.forEach((g, i) => {
-      const n = textures.length;
-      const d = i - s.pos - n * Math.round((i - s.pos) / n);
-      const distance = Math.abs(d);
-      g.visible = distance < 1.55;
-      g.scale.setScalar(scale);
+      const d =
+        i - s.pos - items.length * Math.round((i - s.pos) / items.length);
+      const side = Math.abs(d);
+      const k = scale * s.zoom;
+      const imageH = (6.58 * items[i].image.height) / items[i].image.width;
+      const limitX = Math.max(
+        0,
+        (6.58 * k - aspect * unit * distance) / 2 + 0.2,
+      );
+      const limitY = Math.max(0, (imageH * k - unit * distance) / 2 + 0.2);
+      const panX = MathUtils.clamp(-s.fx * 6.58 * k, -limitX, limitX);
+      const panY = MathUtils.clamp(s.fy * imageH * k, -limitY, limitY);
+      g.visible = !technical && side < 1.55;
+      g.scale.setScalar(k);
       g.position.set(
-        (d * (narrow ? 9.8 : 7.75) + s.x * 0.16) * scale,
-        -0.05,
-        -distance * 1.65 * scale,
+        d *
+          (narrow ? 10 : 7.6 + Math.max(0, aspect - 1.75) * 3) *
+          scale *
+          (1 + s.z * 0.65) +
+          panX +
+          s.x * 0.08,
+        panY,
+        -side * 1.8 * scale + s.z * 0.28,
       );
       g.rotation.set(
-        0.035 + s.y * 0.12,
-        -d * 0.56 + s.x * 0.21 - 0.035,
-        -d * 0.045,
+        0.028 * (1 - s.z) + s.y * (0.12 + 0.14 * s.z),
+        -d * 0.58 + s.x * (0.16 + 0.24 * s.z) - 0.025 * (1 - s.z),
+        -d * 0.038,
       );
+      if (marker.current) {
+        marker.current.visible =
+          !technical && motion.inspect && !!(motion.focusX || motion.focusY);
+        marker.current.position.set(s.fx * 6.58, -s.fy * imageH, 0.214);
+      }
     });
-    if (!canvas.dataset.ready) canvas.dataset.ready = "true";
+    // Proyectar cada placa detrás de su control HTML, incluso al cambiar el ancho.
+    const area = canvas.getBoundingClientRect();
+    const labels = technical
+      ? canvas.closest(".stage")!.querySelectorAll<HTMLElement>(".piece")
+      : null;
+    plates.current.forEach((g, i) => {
+      g.visible = technical;
+      if (!labels?.[i]) return;
+      const b = labels[i].getBoundingClientRect();
+      const selected = i === motion.node;
+      const target = selected ? (motion.mode === 2 ? 2.25 : 1.45) : -0.55;
+      const z = MathUtils.damp(g.position.z, target, 10, dt);
+      if (Math.abs(z - target) > 0.004) moving = true;
+      const ratio = ((distance - z) * unit) / area.height;
+      const lift = selected ? Math.max(0, z) * 3 : 0;
+      g.position.set(
+        (b.left + b.width / 2 - area.left - area.width / 2) * ratio,
+        (area.height / 2 - b.top + area.top + b.height * -0.5 + lift) * ratio,
+        z,
+      );
+      g.scale.set(
+        (b.width - 2) * ratio,
+        (b.height - 2) * ratio,
+        (selected ? 22 : 11) * ratio,
+      );
+      g.rotation.x = 0.18 + lift * 0.015;
+      const surface = g.children[0] as import("three").Mesh<
+        import("three").BufferGeometry,
+        import("three").MeshStandardMaterial
+      >;
+      surface.material.color.set(selected ? "#923621" : "#dee7f5");
+    });
+    if (!canvas.dataset.ready) {
+      canvas.dataset.ready = "true";
+      ready();
+    }
     canvas.dataset.moving = String(moving);
     if (moving) invalidate();
   });
@@ -135,17 +262,50 @@ function Screens({
             <planeGeometry
               args={[
                 6.58,
-                (6.58 * projects[i].image.height) / projects[i].image.width,
+                (6.58 * items[i].image.height) / items[i].image.width,
               ]}
             />
-            <meshBasicMaterial map={t} toneMapped={false} />
+            <meshBasicMaterial
+              ref={(v) => {
+                if (v) meshes.current[i] = v;
+              }}
+              map={t}
+              toneMapped={false}
+            />
           </mesh>
+          {items.length === 1 && (
+            <group ref={marker} visible={false}>
+              <mesh>
+                <ringGeometry args={[0.095, 0.135, 32]} />
+                <meshBasicMaterial color="#a2422f" />
+              </mesh>
+              <mesh position-z={0.002}>
+                <ringGeometry args={[0.076, 0.095, 32]} />
+                <meshBasicMaterial color="#f8d446" />
+              </mesh>
+            </group>
+          )}
           <mesh position={[0, -2.53, 0.19]}>
             <boxGeometry args={[0.4, 0.04, 0.016]} />
             <meshBasicMaterial color="#ffda73" />
           </mesh>
         </group>
       ))}
+      {items.length === 1 &&
+        items[0].diagram.flat().map((node, i) => (
+          <group
+            key={node.name}
+            ref={(g) => {
+              if (g) plates.current[i] = g;
+            }}
+            visible={false}
+          >
+            <mesh>
+              <Rounded args={[1, 1, 1, 2, 0.09]} />
+              <meshStandardMaterial roughness={0.6} />
+            </mesh>
+          </group>
+        ))}
     </>
   );
 }
@@ -155,6 +315,8 @@ export default function ProjectCarousel3D({
   motion,
   visible,
   fail,
+  solo,
+  ready,
 }: Props) {
   const failRef = useRef(fail);
   failRef.current = fail;
@@ -175,13 +337,20 @@ export default function ProjectCarousel3D({
     };
     canvas.addEventListener("webglcontextlost", error);
     const loader = new TextureLoader();
-    const textures = projects.map((p) =>
+    const items = solo ? [solo] : projects;
+    const textures = items.map((p) =>
       loader.load(
         "/proyectos/" + p.slug + "-800.webp",
         () => {
           if (disposed || !textures.every((t) => t.image)) return;
           root.render(
-            <Screens motion={motion} textures={textures} canvas={canvas} />,
+            <Screens
+              items={items}
+              ready={ready}
+              motion={motion}
+              textures={textures}
+              canvas={canvas}
+            />,
           );
         },
         undefined,
@@ -198,9 +367,12 @@ export default function ProjectCarousel3D({
       root
         .configure({
           gl: { context: context!, alpha: true, antialias: true },
-          camera: { position: [0, 0, 12], fov: 29 },
+          camera: { position: [0, 0, 12], fov: 27 },
           size: { width, height, top: 0, left: 0 },
-          dpr: Math.min(devicePixelRatio, width < 500 ? 1.25 : 1.5),
+          dpr: Math.min(
+            devicePixelRatio,
+            width < 500 ? 1.25 : width > 950 ? 1.1 : 1.4,
+          ),
           frameloop: "demand",
         })
         .catch(error);

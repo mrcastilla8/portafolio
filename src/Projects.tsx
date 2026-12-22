@@ -1,3 +1,4 @@
+import { useStage, type Motion } from "./useStage";
 import { Carousel } from "./Carousel";
 import { Fragment, useRef, useState } from "react";
 import {
@@ -12,12 +13,15 @@ import { casePath, projects, type Project } from "./content";
 function Capture({
   project,
   large = false,
-  children,
+  motion,
+  tick,
 }: {
   project: Project;
   large?: boolean;
-  children?: React.ReactNode;
+  motion?: Motion;
+  tick?: number;
 }) {
+  const stage = useStage(project, motion);
   const { slug, image } = project;
   const viewer = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -30,61 +34,101 @@ function Capture({
     setCurrent(projects[(index + delta + projects.length) % projects.length]);
   }
   const file = "/proyectos/" + slug;
+  function original() {
+    if (!viewer.current?.showModal) {
+      window.open(file + ".webp", "_blank", "noopener");
+      return;
+    }
+    setCurrent(project);
+    setOpen(true);
+    viewer.current.showModal();
+  }
   return (
-    <figure>
-      <a
-        className="photo"
-        href={file + ".webp"}
-        target="_blank"
-        rel="noopener"
-        aria-haspopup="dialog"
-        onClick={(event) => {
-          const dialog = viewer.current;
-          if (
-            !dialog?.showModal ||
-            event.ctrlKey ||
-            event.metaKey ||
-            event.shiftKey ||
-            event.altKey
-          )
-            return;
-          event.preventDefault();
-          event.currentTarget.focus({ preventScroll: true });
-          setCurrent(project);
-          setOpen(true);
-          dialog.showModal();
-        }}
-      >
-        <span
-          className="capture"
-          style={{ "--shot": "foto-" + slug } as React.CSSProperties}
+    <figure
+      className="exhibit"
+      data-mode={stage.mode}
+      data-inspect={stage.inspect}
+      data-live={stage.live}
+    >
+      {large && <h2 id="arquitectura">Explorador técnico</h2>}
+      {stage.perspectives}
+      <div className="stage" ref={stage.frame}>
+        <a
+          className="photo"
+          ref={stage.opener}
+          inert={!!stage.mode}
+          aria-expanded={stage.live ? stage.inspect : undefined}
+          href={file + ".webp"}
+          target="_blank"
+          rel="noopener"
+          aria-haspopup={stage.live ? undefined : "dialog"}
+          onClick={(event) => {
+            const dialog = viewer.current;
+            if (
+              !dialog?.showModal ||
+              event.ctrlKey ||
+              event.metaKey ||
+              event.shiftKey ||
+              event.altKey
+            )
+              return;
+            event.preventDefault();
+            event.currentTarget.focus({ preventScroll: true });
+            if (stage.live) {
+              if (!stage.inspect) stage.inspectView(true);
+            } else original();
+          }}
         >
-          <img
-            src={file + ".webp"}
-            srcSet={
-              file + "-800.webp 800w, " + file + ".webp " + image.width + "w"
-            }
-            sizes={
-              large
-                ? "(max-width: 1120px) 90vw, 1000px"
-                : "(max-width: 850px) 90vw, (max-width: 1333px) 43vw, 580px"
-            }
-            loading={large ? "eager" : "lazy"}
-            decoding="async"
-            width={image.width}
-            height={image.height}
-            alt={image.alt}
-          />
-          {children}
-        </span>
-        <span className="legend">
-          {image.caption}
-          <span className="enlarge">
-            <Maximize2 aria-hidden="true" />
-            Ampliar
+          <span
+            className="capture"
+            {...stage.gesture}
+            style={{ "--shot": "foto-" + slug } as React.CSSProperties}
+          >
+            <img
+              src={file + ".webp"}
+              srcSet={
+                file + "-800.webp 800w, " + file + ".webp " + image.width + "w"
+              }
+              sizes={
+                large
+                  ? "(max-width: 1120px) 90vw, 1000px"
+                  : "(max-width: 850px) 90vw, (max-width: 1333px) 43vw, 580px"
+              }
+              loading={large ? "eager" : "lazy"}
+              decoding="async"
+              width={image.width}
+              height={image.height}
+              alt={image.alt}
+            />
+            {stage.layer}
+            {!!tick && <span key={tick} aria-hidden className="flash" />}
           </span>
-        </span>
-      </a>
+          <span className="legend">
+            {image.caption}
+            <span className="enlarge">
+              <Maximize2 aria-hidden="true" />
+              {stage.live
+                ? stage.inspect
+                  ? "Inspección activa"
+                  : "Inspeccionar en 3D"
+                : "Ver captura original"}
+            </span>
+          </span>
+        </a>
+        {large && (
+          <div hidden={stage.enhanced && !stage.mode} className="map-holder">
+            <Architecture project={project} select={stage.setNode} />
+          </div>
+        )}
+      </div>
+      {stage.controls}
+      <div className="stage-actions">
+        {stage.live || stage.mode ? (
+          <button onClick={original}>Ver captura original</button>
+        ) : null}
+        {stage.toggle}
+      </div>
+      {stage.spots}
       <dialog
         className="viewer"
         ref={viewer}
@@ -170,7 +214,13 @@ function Capture({
     </figure>
   );
 }
-function Architecture({ project }: { project: Project }) {
+function Architecture({
+  project,
+  select,
+}: {
+  project: Project;
+  select: (index: number) => void;
+}) {
   const [pulse, setPulse] = useState("");
   const tiers = project.diagram.map((row) =>
     Array.isArray(row) ? row : [row],
@@ -215,7 +265,10 @@ function Architecture({ project }: { project: Project }) {
                       <input
                         type="radio"
                         name="arquitectura"
-                        onChange={() => setPulse(id)}
+                        onChange={() => {
+                          setPulse(id);
+                          select(project.diagram.flat().indexOf(node));
+                        }}
                         defaultChecked={i === 0 && j === 0}
                         aria-describedby={id}
                       />
@@ -228,6 +281,7 @@ function Architecture({ project }: { project: Project }) {
                       <h3>{node.name}</h3>
                       <div id={id}>
                         <p>{node.connection}</p>
+                        <code>{node.tech}</code>
                         <strong>Mi aporte</strong>
                         <p>{node.work}</p>
                       </div>
@@ -289,9 +343,9 @@ export function Projects() {
       <small>Trabajo seleccionado</small>
       <h2>Proyectos destacados</h2>
       <Carousel
-        card={(project, scene) => (
+        card={(project, motion, tick) => (
           <>
-            <Capture project={project}>{scene}</Capture>
+            <Capture project={project} motion={motion} tick={tick} />
             <div className="editorial">
               <small>{project.category}</small>
               <h3>{project.name}</h3>
@@ -369,8 +423,7 @@ export function Study({ project: p }: { project: Project }) {
         <p>{p.decision}</p>
         <h2>El reto técnico</h2>
         <p>{p.challenge}</p>
-        <h2 id="arquitectura">Arquitectura y tecnologías</h2>
-        <Architecture project={p} />
+        <h2>Tecnologías y recorrido de datos</h2>
         <p>{p.architecture}</p>
         <code>{p.stack}</code>
         {p.result && (

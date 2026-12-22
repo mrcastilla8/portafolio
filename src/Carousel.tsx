@@ -1,7 +1,4 @@
 import {
-  Component,
-  lazy,
-  Suspense,
   useEffect,
   useRef,
   useState,
@@ -11,34 +8,18 @@ import {
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { projects, type Project } from "./content";
 
-const Scene = lazy(() =>
-  import("./ProjectCarousel3D").catch(() => ({ default: () => <></> })),
-);
 const accents = ["#92caff", "#ffb9d5", "#95e3c8", "#ffab87"];
 const count = projects.length;
 const wrap = (n: number) => ((n % count) + count) % count;
-export type Motion = { target: number; x: number; y: number; wake: () => void };
-class Boundary extends Component<{ children: ReactNode }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
-type Card = (project: Project, scene: ReactNode) => ReactNode;
+import { createMotion, type Motion } from "./useStage";
+type Card = (project: Project, motion: Motion, tick: number) => ReactNode;
 export function Carousel({ card }: { card: Card }) {
   const root = useRef<HTMLDivElement>(null);
-  const motion = useRef<Motion>({ target: 0, x: 0, y: 0, wake: () => {} });
+  const motion = useRef<Motion>(createMotion());
   const position = useRef(0);
   const [turn, setTurn] = useState(0);
   const index = wrap(turn);
   const [ready, setReady] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
-  const [failed, setFailed] = useState(false);
   const [visits, setVisits] = useState<number[]>([]);
   const [reward, setReward] = useState(false);
   const [tick, setTick] = useState(0);
@@ -47,26 +28,18 @@ export function Carousel({ card }: { card: Card }) {
     x: number;
     y: number;
     width: number;
+    time: number;
   } | null>(null);
   const moved = useRef(false);
   const reduced = useRef(false);
   const timer = useRef(0);
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
-    let inside = false;
     function sync() {
       reduced.current = media.matches;
-      const show = inside && !media.matches && !document.hidden;
-      setVisible(show);
-      if (show && "WebGL2RenderingContext" in window) setLoaded(true);
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      inside = entry.isIntersecting;
-      sync();
-    });
-    observer.observe(root.current!);
+    sync();
     media.addEventListener("change", sync);
-    document.addEventListener("visibilitychange", sync);
     try {
       const stored = JSON.parse(sessionStorage.getItem("explorados") || "[]");
       if (Array.isArray(stored))
@@ -82,10 +55,8 @@ export function Carousel({ card }: { card: Card }) {
     }
     setReady(true);
     return () => {
-      observer.disconnect();
       clearTimeout(timer.current);
       media.removeEventListener("change", sync);
-      document.removeEventListener("visibilitychange", sync);
     };
   }, []);
   function visit(i: number) {
@@ -103,6 +74,7 @@ export function Carousel({ card }: { card: Card }) {
     }
   }
   function move(delta: number) {
+    motion.current.inspect = false;
     drag.current = null;
     root.current?.style.removeProperty("--pull");
     position.current += delta;
@@ -131,6 +103,7 @@ export function Carousel({ card }: { card: Card }) {
   function pointer(e: PointerEvent<HTMLDivElement>) {
     const m = motion.current;
     const d = drag.current;
+    if (m.inspect) return;
     if (d && d.id === e.pointerId) {
       const dx = e.clientX - d.x;
       if (!moved.current && Math.hypot(dx, e.clientY - d.y) < 7) return;
@@ -158,34 +131,6 @@ export function Carousel({ card }: { card: Card }) {
       m.wake();
     }
   }
-  const attach = useRef((node: HTMLCanvasElement | null) => {
-    if (!node) return;
-    if (
-      node.getContext("webgl2", {
-        alpha: true,
-        antialias: true,
-        powerPreference: "low-power",
-      })
-    )
-      setCanvas(node);
-    else setFailed(true);
-  });
-  const display =
-    loaded && !failed ? (
-      <Boundary>
-        <canvas ref={attach.current} hidden={!visible} aria-hidden="true" />
-        {canvas && (
-          <Suspense fallback={null}>
-            <Scene
-              canvas={canvas}
-              motion={motion.current}
-              visible={visible}
-              fail={() => setFailed(true)}
-            />
-          </Suspense>
-        )}
-      </Boundary>
-    ) : null;
   return (
     <div
       ref={root}
@@ -196,6 +141,7 @@ export function Carousel({ card }: { card: Card }) {
       style={{ "--accent": accents[index] } as React.CSSProperties}
       onKeyDown={(e) => {
         if (
+          motion.current.inspect ||
           !ready ||
           e.altKey ||
           e.ctrlKey ||
@@ -220,18 +166,26 @@ export function Carousel({ card }: { card: Card }) {
       onPointerDown={(e) => {
         moved.current = false;
         const frame = (e.target as Element).closest(".capture");
-        if (!ready || !frame || !e.isPrimary || e.button !== 0) return;
+        if (
+          motion.current.inspect ||
+          !ready ||
+          !frame ||
+          !e.isPrimary ||
+          e.button !== 0
+        )
+          return;
         frame.setPointerCapture(e.pointerId);
         drag.current = {
           id: e.pointerId,
           x: e.clientX,
           y: e.clientY,
           width: frame.clientWidth,
+          time: e.timeStamp,
         };
       }}
       onPointerMove={pointer}
       onPointerLeave={() => {
-        if (!drag.current) reset();
+        if (!drag.current && !motion.current.inspect) reset();
       }}
       onPointerCancel={reset}
       onPointerUp={(e) => {
@@ -239,7 +193,17 @@ export function Carousel({ card }: { card: Card }) {
         if (!d || d.id !== e.pointerId) return;
         const dx = e.clientX - d.x;
         reset();
-        if (moved.current && Math.abs(dx) > Math.max(38, d.width * 0.16))
+        if (
+          moved.current &&
+          Math.abs(dx) >
+            Math.max(
+              38,
+              d.width *
+                (Math.abs(dx) / Math.max(1, e.timeStamp - d.time) > 0.65
+                  ? 0.105
+                  : 0.16),
+            )
+        )
           move(dx < 0 ? 1 : -1);
       }}
       onClickCapture={(e) => {
@@ -310,15 +274,7 @@ export function Carousel({ card }: { card: Card }) {
       )}
       <div className="slides">
         {(ready ? [projects[index]] : projects).map((p, i) => (
-          <article key={i}>
-            {card(
-              p,
-              <>
-                {display}
-                {tick > 0 && <span aria-hidden key={tick} className="flash" />}
-              </>,
-            )}
-          </article>
+          <article key={i}>{card(p, motion.current, tick)} </article>
         ))}
         {tick > 0 && (
           <span className="spark" aria-hidden key={"spark" + tick}>

@@ -1,0 +1,377 @@
+import {
+  Component,
+  type ReactNode,
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+} from "react";
+import {
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  ArrowDown,
+  X,
+} from "lucide-react";
+import type { Project } from "./content";
+
+class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.fail();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+const Scene = lazy(() => import("./ProjectCarousel3D"));
+export const createMotion = () => ({
+  target: 0,
+  x: 0,
+  y: 0,
+  inspect: false,
+  zoom: 1,
+  mode: 0,
+  node: 0,
+  focusX: 0,
+  focusY: 0,
+  wake: () => {},
+});
+export type Motion = ReturnType<typeof createMotion>;
+const regions: Record<string, [string, number, number, string][]> = {
+  "live-whisper": [
+    [
+      "Proceso",
+      0.24,
+      0.15,
+      "El selector identifica la aplicación de origen del audio.",
+    ],
+    ["Idiomas", 0.49, 0.23, "Las columnas separan español e inglés."],
+    [
+      "Historial",
+      0.52,
+      0.57,
+      "Los segmentos muestran intervalos de tiempo y texto en ambos idiomas.",
+    ],
+  ],
+  "marketing-crm": [
+    [
+      "Filtros",
+      0.38,
+      0.23,
+      "La búsqueda y las etiquetas permiten acotar las llamadas.",
+    ],
+    [
+      "Resultados",
+      0.52,
+      0.53,
+      "Cada fila identifica el resultado de la llamada.",
+    ],
+    [
+      "Estado",
+      0.78,
+      0.47,
+      "La columna distingue grabaciones completadas y en proceso.",
+    ],
+  ],
+  sgpi: [
+    ["Búsqueda", 0.36, 0.28, "La consulta visible busca la palabra «agua»."],
+    ["Periodo", 0.24, 0.43, "El filtro lateral delimita un intervalo de años."],
+    [
+      "Coincidencias",
+      0.58,
+      0.65,
+      "Los resultados distinguen proyectos, investigadores y artículos.",
+    ],
+  ],
+  "productos-ofertas": [
+    [
+      "Catálogo",
+      0.47,
+      0.34,
+      "La barra permite buscar por nombre, SKU o descripción.",
+    ],
+    [
+      "SKU base",
+      0.46,
+      0.72,
+      "La segunda columna identifica cada producto con su código.",
+    ],
+    [
+      "Estado",
+      0.84,
+      0.74,
+      "La tabla distingue preparación y estado comercial.",
+    ],
+  ],
+};
+export function useStage(project: Project, shared?: Motion) {
+  const local = useRef(createMotion());
+  const m = shared ?? local.current;
+  const solo = !shared;
+  const frame = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLAnchorElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+  const [active, setActive] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [usable, setUsable] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [enabled, setEnabled] = useState(true);
+  const [mode, setMode] = useState(0);
+  const [inspect, setInspect] = useState(false);
+  const [region, setRegion] = useState(-1);
+  const [zoom, setZoom] = useState(1);
+  const [node, setNode] = useState(0);
+  const [enhanced, setEnhanced] = useState(false);
+  const drag = useRef<[number, number, number, number] | null>(null);
+  const points = regions[project.slug];
+  function orient(x = 0, y = 0, z = 1, i = -1) {
+    m.x = Math.max(-1, Math.min(1, x));
+    m.y = Math.max(-1, Math.min(1, y));
+    m.zoom = Math.max(1, Math.min(2.2, z));
+    setZoom(m.zoom);
+    setRegion(i);
+    m.focusX = i < 0 ? 0 : points[i][1] - 0.5;
+    m.focusY = i < 0 ? 0 : points[i][2] - 0.5;
+    m.wake();
+  }
+  function inspectView(next: boolean) {
+    m.inspect = next;
+    setInspect(next);
+    orient();
+    if (!next) opener.current?.focus({ preventScroll: true });
+  }
+  useEffect(() => {
+    setEnhanced(true);
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    let inside = false;
+    function sync() {
+      const allowed = !media.matches && "WebGL2RenderingContext" in window;
+      setUsable(allowed);
+      const show = inside && allowed && !document.hidden;
+      setVisible(show);
+      if (show) setLoaded(true);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      inside = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(frame.current!);
+    media.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    function anchor() {
+      if (solo && location.hash === "#arquitectura") setMode(1);
+    }
+    anchor();
+    window.addEventListener("hashchange", anchor);
+    return () => {
+      observer.disconnect();
+      media.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("hashchange", anchor);
+    };
+  }, [solo]);
+  const live = usable && enabled && active && !failed;
+  useEffect(() => {
+    m.mode = mode;
+    m.node = node;
+    m.wake();
+  }, [m, mode, node]);
+  useEffect(() => {
+    m.inspect = false;
+    m.x = m.y = m.focusX = m.focusY = 0;
+    m.zoom = 1;
+    setInspect(false);
+    setZoom(1);
+    setRegion(-1);
+    m.wake();
+  }, [project, m, live, mode]);
+  useEffect(() => {
+    if (!inspect) return;
+    close.current?.focus({ preventScroll: true });
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
+        m.inspect = false;
+        m.x = m.y = m.focusX = m.focusY = 0;
+        m.zoom = 1;
+        m.wake();
+        setInspect(false);
+        setZoom(1);
+        setRegion(-1);
+        opener.current?.focus({ preventScroll: true });
+      }
+    }
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [inspect, m]);
+  const attach = useRef((el: HTMLCanvasElement | null) => {
+    if (!el) return;
+    if (
+      el.getContext("webgl2", {
+        alpha: true,
+        antialias: true,
+        powerPreference: "low-power",
+      })
+    )
+      setCanvas(el);
+    else setFailed(true);
+  });
+  const layer = loaded && !failed && (
+    <>
+      <canvas
+        ref={attach.current}
+        hidden={!visible || !enabled}
+        aria-hidden="true"
+      />
+      {canvas && (
+        <Boundary fail={() => setFailed(true)}>
+          <Suspense fallback={null}>
+            <Scene
+              canvas={canvas}
+              motion={m}
+              visible={visible && enabled}
+              solo={solo ? project : undefined}
+              ready={() => setActive(true)}
+              fail={() => setFailed(true)}
+            />
+          </Suspense>
+        </Boundary>
+      )}
+    </>
+  );
+  const perspectives = solo && enhanced && (
+    <div className="perspectives">
+      {["Interfaz", "Arquitectura", "Mi contribución"].map((name, i) => (
+        <button key={name} aria-pressed={mode === i} onClick={() => setMode(i)}>
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+  const controls = inspect && live && (
+    <div className="inspect-controls">
+      <button ref={close} onClick={() => inspectView(false)}>
+        <X />
+        Cerrar inspección
+      </button>
+      <button
+        aria-label="Alejar"
+        disabled={zoom <= 1}
+        onClick={() => orient(m.x, m.y, zoom - 0.3, region)}
+      >
+        <ZoomOut />
+      </button>
+      <output>{Math.round(zoom * 100)} %</output>
+      <button
+        aria-label="Acercar"
+        disabled={zoom >= 2.2}
+        onClick={() => orient(m.x, m.y, zoom + 0.3, region)}
+      >
+        <ZoomIn />
+      </button>
+      <button
+        aria-label="Girar a la izquierda"
+        onClick={() => orient(m.x - 0.4, m.y, zoom, region)}
+      >
+        <ArrowLeft />
+      </button>
+      <button
+        aria-label="Girar a la derecha"
+        onClick={() => orient(m.x + 0.4, m.y, zoom, region)}
+      >
+        <ArrowRight />
+      </button>
+      <button
+        aria-label="Inclinar hacia arriba"
+        onClick={() => orient(m.x, m.y - 0.4, zoom, region)}
+      >
+        <ArrowUp />
+      </button>
+      <button
+        aria-label="Inclinar hacia abajo"
+        onClick={() => orient(m.x, m.y + 0.4, zoom, region)}
+      >
+        <ArrowDown />
+      </button>
+      <button onClick={() => orient()}>
+        <RotateCcw />
+        Restablecer vista
+      </button>
+    </div>
+  );
+  const spots =
+    solo && enhanced && !mode ? (
+      <div className="spots">
+        {points.map(([name], i) => (
+          <button
+            key={name}
+            aria-pressed={i === region}
+            onClick={() => {
+              if (live && !inspect) {
+                m.inspect = true;
+                setInspect(true);
+              }
+              orient(0, 0, 1.8, i);
+            }}
+          >
+            {i + 1} · {name}
+          </button>
+        ))}
+        <span role="status">
+          {points[region]?.[3] ??
+            "Selecciona una zona de la captura para conocer su función."}
+        </span>
+      </div>
+    ) : null;
+  const toggle = active && usable && !failed && (
+    <button className="switch3d" onClick={() => setEnabled(!enabled)}>
+      {enabled ? "Usar 2D" : "Activar 3D"}
+    </button>
+  );
+  const gesture = {
+    onPointerDown(e: PointerEvent) {
+      if (!inspect || !e.isPrimary) return;
+      drag.current = [e.clientX, e.clientY, m.x, m.y];
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    onPointerMove(e: PointerEvent) {
+      if (!inspect || !drag.current) return;
+      const [x, y, a, b] = drag.current;
+      m.x = Math.max(-1, Math.min(1, a + (e.clientX - x) / 210));
+      m.y = Math.max(-1, Math.min(1, b + (e.clientY - y) / 180));
+      m.wake();
+    },
+    onPointerUp() {
+      drag.current = null;
+    },
+    onPointerCancel() {
+      drag.current = null;
+    },
+  };
+  return {
+    frame,
+    opener,
+    layer,
+    controls,
+    toggle,
+    spots,
+    perspectives,
+    gesture,
+    mode,
+    live,
+    inspect,
+    inspectView,
+    enhanced,
+    setNode,
+  };
+}
