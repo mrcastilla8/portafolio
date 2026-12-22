@@ -70,3 +70,26 @@ Cada caso tiene un enlace permanente a `#arquitectura`. Los diagramas originales
 - [G6](../evidencias/arquitectura/productos-ofertas.png) detalla dos rutas del Gateway vinculadas a Bulk y Combos. El resto de servicios queda fuera del esquema.
 
 Los controles de opción nativos permiten entrar con Tab, cambiar con las flechas y continuar al enlace de evidencia. La selección funciona sin JavaScript mediante CSS y SVG. Todos los paneles comparten una celda para reservar el espacio del más alto. El movimiento reducido conserva los estados de foco y selección y desactiva el desplazamiento y las transiciones.
+
+## Fase 3.1 · Explorar el sistema
+
+| Vista | Antes · 0656442 | Después |
+|---|---|---|
+| Escritorio claro | [Onda fija](../evidencias/fase-31/antes1440.png) | [Etapa activa y foco](../evidencias/fase-31/ahora1440.png) |
+| Móvil oscuro | [Solo etapas](../evidencias/fase-31/antes390.png) | [Onda y toque](../evidencias/fase-31/ahora390.png) |
+
+[Recorrido con teclado y ratón](../evidencias/fase-31/1440.mp4) · [Recorrido táctil emulado](../evidencias/fase-31/390.mp4)
+
+- [Onda](../evidencias/fase-31/onda.mp4). Cada cuarto representa una etapa conceptual. La forma es ilustrativa. El marcador se actualiza bajo demanda en el siguiente fotograma. Se conserva la lista estática. En móvil se amplió el espacio del esquema para admitir la onda y objetivos de 44 px.
+- [Galería](../evidencias/fase-31/galeria.mp4). Flechas, botones o gesto horizontal de más de 55 px con predominio horizontal de 2 a 1. Al ampliar se reserva el gesto para desplazamiento. Escape devuelve el foco al enlace de apertura.
+- [Contacto](../evidencias/fase-31/correo.mp4). La grabación simula una promesa de escritura resuelta para preservar el portapapeles del equipo. Playwright comprueba la dirección entregada y la recuperación manual sin API. El sitio espera la escritura real.
+- [Caso](../evidencias/fase-31/caso.mp4). Chrome canceló la ida en una prueba con la regla de navegación en la hoja externa. Tras moverla al encabezado, dos recorridos con pagereveal confirmaron las capas antigua y nueva de foto-live-whisper en ambos sentidos. La navegación HTML sigue disponible si el navegador omite el efecto.
+- [Arquitectura](../evidencias/fase-31/diagrama.mp4). La selección nativa mantiene las ramas documentadas. Al cambiar de nodo se reemplazan los trazos para cancelar el pulso anterior. Sin movimiento permanece el color de selección.
+
+### Coste y límites
+
+Vite en producción frente a 0656442, gzip en kB. JavaScript de 85,21 a 86,45 y CSS de 4,86 a 5,46. Sin dependencias nuevas. Chrome local con grabación, tres selecciones desde clic hasta el segundo requestAnimationFrame, 10/17/13 ms a 1440 y 11/8/9 ms a 390. La suma de entradas layout-shift sin entrada reciente durante carga y exploración del hero pasó de 0 a 0,00028 en escritorio y permaneció en 0 en móvil. La referencia estática solo permitía medir carga. Muestras de laboratorio sin inferencia de Core Web Vitals. Pendientes lector de pantalla, dispositivos físicos, otros motores y permisos de difusión.
+
+### Siguientes iteraciones
+
+Priorizar una prueba de indicador de lectura en los casos largos si los lectores pierden su posición. Evaluar Ctrl/Cmd + K cuando haya más destinos y comprobar conflictos con el navegador. Descartar por ahora el halo de puntero porque altera el contraste de capturas reales y la aparición al entrar en pantalla porque retrasa la comparación de fichas.
