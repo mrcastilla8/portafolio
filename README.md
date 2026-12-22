@@ -1,3 +1,21 @@
+# Marco Castilla · Portafolio
+
+Base visual en React, TypeScript y Vite. Usa Node 24 y npm con el archivo de bloqueo incluido.
+
+## Desarrollo y revisión
+
+1. Ejecuta `npm ci` y `npm run dev` para desarrollar.
+2. Ejecuta `npm run lint`, `npm run typecheck` y `npm run test`. Las pruebas de HTML usan el ejecutor de Node con tsx.
+3. Ejecuta `npm run build` y luego `npm run preview` para revisar el HTML prerenderizado en dist. Solo la compilación incluye el contenido sin JavaScript.
+4. Detén la vista previa antes de ejecutar `npm run e2e`. Playwright inicia su propio servidor en 4173 y usa Chrome local. Para reproducir CI, instala Chromium con `npx playwright install chromium` y define CI=true. Las cuatro capturas se regeneran en [evidencias](evidencias).
+
+Las pruebas de navegador cubren navegación, menú táctil, Escape, foco, persistencia del tema y axe con movimiento reducido y WebGL desactivado. Los tamaños son 1440 × 960 y 390 × 844. La emulación no sustituye las pruebas en equipos físicos.
+
+## Contenido y decisiones
+
+El texto publicado vive en src/content.ts y los componentes. Se contrastaron el [perfil](https://github.com/mrcastilla8/mrcastilla8), los README de [Live Whisper](https://github.com/mrcastilla8/Live-Whisper-Assistant) y [Marketing CRM](https://github.com/mrcastilla8/Marketing-CRM) y los conectores ETL de [SGPI](https://github.com/mrcastilla8/JP-SAC/tree/master/Desarrollo/SGPI/Despliegue/backend/app/etl). La participación en CRM se describe según el perfil. La onda SVG es ilustrativa. Wankas queda pendiente de validar aportes. El kit, las capturas y sus borradores quedan fuera de dist.
+
+## Archivo del kit original
 # Kit de arranque para Codex — Portafolio de Marco Castilla
 
 **Repositorio destino:** https://github.com/mrcastilla8/portafolio  
@@ -46,3 +64,4 @@
 - Documentación: https://developers.cloudflare.com/workers/static-assets/
 
 **Nota:** los proyectos/demos externos pueden cambiar o requerir autenticación. Validar enlaces durante cada PR.
+
