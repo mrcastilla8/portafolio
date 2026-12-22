@@ -54,6 +54,10 @@ function Screens({
   ready: () => void;
   canvas: HTMLCanvasElement;
 }) {
+  const slow = useRef(0);
+  const levels = useRef(
+    items[0].diagram.flatMap((row, i) => [row].flat().map(() => i)),
+  );
   const plates = useRef<Group[]>([]);
   const marker = useRef<Group>(null);
   const meshes = useRef<MeshBasicMaterial[]>([]);
@@ -86,8 +90,18 @@ function Screens({
       motion.wake = () => {};
     };
   }, [motion, invalidate, canvas]);
-  useFrame(({ size, camera }, delta) => {
+  useFrame(({ size, camera, setDpr }, delta) => {
     if (canvas.hidden) return;
+    // Contar solo cuadros consecutivos de una animación, nunca la pausa en reposo.
+    if (canvas.dataset.moving === "true" && slow.current >= 0) {
+      slow.current =
+        delta > 0.042 ? slow.current + 1 : Math.max(0, slow.current - 1);
+      if (slow.current >= 5) {
+        slow.current = -1;
+        canvas.dataset.economy = "true";
+        setDpr(size.width > 900 ? 0.62 : 1);
+      }
+    }
     const s = value.current;
     const dt = Math.min(delta, 0.09);
     if (Math.abs(s.pos - motion.target) > 2.5) {
@@ -122,9 +136,11 @@ function Screens({
       Object.assign(s, { pos: motion.target, v: 0, x: motion.x, y: motion.y });
     const aspect = size.width / size.height;
     const unit = 2 * Math.tan((27 * Math.PI) / 360);
-    const narrow = aspect < 1.5;
+    const narrow = aspect < 1.45;
     const scale =
-      12 * unit * Math.min(aspect / (narrow ? 7.95 : 10.05), 1 / 6.03);
+      12 *
+      unit *
+      Math.min(aspect / (narrow ? 7.48 + s.z * 0.43 : 10.05), 1 / 6.03);
     const technical = motion.mode !== 0;
     const distance = 12 - (technical ? 0 : s.z * 0.65);
     camera.position.z = distance;
@@ -197,23 +213,31 @@ function Screens({
       }
     });
     // Proyectar cada placa detrás de su control HTML, incluso al cambiar el ancho.
-    const area = canvas.getBoundingClientRect();
+    const area = technical ? canvas.getBoundingClientRect() : null;
     const labels = technical
       ? canvas.closest(".stage")!.querySelectorAll<HTMLElement>(".piece")
       : null;
     plates.current.forEach((g, i) => {
       g.visible = technical;
-      if (!labels?.[i]) return;
+      if (!area || !labels?.[i]) return;
       const b = labels[i].getBoundingClientRect();
       const selected = i === motion.node;
-      const target = selected ? (motion.mode === 2 ? 2.25 : 1.45) : -0.55;
+      const adjacent =
+        Math.abs(levels.current[i] - levels.current[motion.node]) === 1;
+      const target = selected
+        ? motion.mode === 2
+          ? 2.65
+          : 1.55
+        : adjacent
+          ? 0.22
+          : -0.85;
       const z = MathUtils.damp(g.position.z, target, 10, dt);
       if (Math.abs(z - target) > 0.004) moving = true;
       const ratio = ((distance - z) * unit) / area.height;
       const lift = selected ? Math.max(0, z) * 3 : 0;
       g.position.set(
         (b.left + b.width / 2 - area.left - area.width / 2) * ratio,
-        (area.height / 2 - b.top + area.top + b.height * -0.5 + lift) * ratio,
+        (area.height / 2 - b.top + area.top - b.height * 0.5 + lift) * ratio,
         z,
       );
       g.scale.set(
@@ -221,12 +245,14 @@ function Screens({
         (b.height - 2) * ratio,
         (selected ? 22 : 11) * ratio,
       );
-      g.rotation.x = 0.18 + lift * 0.015;
+      g.rotation.x = 0.19 + lift * 0.024;
       const surface = g.children[0] as import("three").Mesh<
         import("three").BufferGeometry,
         import("three").MeshStandardMaterial
       >;
-      surface.material.color.set(selected ? "#923621" : "#dee7f5");
+      surface.material.color.set(
+        selected ? "#923621" : adjacent ? "#efcaa9" : "#dee7f5",
+      );
     });
     if (!canvas.dataset.ready) {
       canvas.dataset.ready = "true";
@@ -369,10 +395,14 @@ export default function ProjectCarousel3D({
           gl: { context: context!, alpha: true, antialias: true },
           camera: { position: [0, 0, 12], fov: 27 },
           size: { width, height, top: 0, left: 0 },
-          dpr: Math.min(
-            devicePixelRatio,
-            width < 500 ? 1.25 : width > 950 ? 1.1 : 1.4,
-          ),
+          dpr: canvas.dataset.economy
+            ? width > 900
+              ? 0.62
+              : 1
+            : Math.min(
+                devicePixelRatio,
+                width < 500 ? 1.25 : width > 950 ? 1.1 : 1.4,
+              ),
           frameloop: "demand",
         })
         .catch(error);

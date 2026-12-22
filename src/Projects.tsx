@@ -76,6 +76,8 @@ function Capture({
             event.currentTarget.focus({ preventScroll: true });
             if (stage.live) {
               if (!stage.inspect) stage.inspectView(true);
+              else if (!event.detail || !stage.rotated.current)
+                stage.inspectView(false);
             } else original();
           }}
         >
@@ -92,7 +94,7 @@ function Capture({
               sizes={
                 large
                   ? "(max-width: 1120px) 90vw, 1000px"
-                  : "(max-width: 850px) 90vw, (max-width: 1333px) 43vw, 580px"
+                  : "(max-width: 960px) 90vw, 780px"
               }
               loading={large ? "eager" : "lazy"}
               decoding="async"
@@ -109,7 +111,7 @@ function Capture({
               <Maximize2 aria-hidden="true" />
               {stage.live
                 ? stage.inspect
-                  ? "Inspección activa"
+                  ? "Volver a la vista general"
                   : "Inspeccionar en 3D"
                 : "Ver captura original"}
             </span>

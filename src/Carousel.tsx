@@ -1,3 +1,4 @@
+import { createMotion, type Motion } from "./useStage";
 import {
   useEffect,
   useRef,
@@ -11,7 +12,7 @@ import { projects, type Project } from "./content";
 const accents = ["#92caff", "#ffb9d5", "#95e3c8", "#ffab87"];
 const count = projects.length;
 const wrap = (n: number) => ((n % count) + count) % count;
-import { createMotion, type Motion } from "./useStage";
+
 type Card = (project: Project, motion: Motion, tick: number) => ReactNode;
 export function Carousel({ card }: { card: Card }) {
   const root = useRef<HTMLDivElement>(null);

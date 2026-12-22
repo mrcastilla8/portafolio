@@ -133,12 +133,13 @@ export function useStage(project: Project, shared?: Motion) {
   const [zoom, setZoom] = useState(1);
   const [node, setNode] = useState(0);
   const [enhanced, setEnhanced] = useState(false);
+  const rotated = useRef(false);
   const drag = useRef<[number, number, number, number] | null>(null);
   const points = regions[project.slug];
   function orient(x = 0, y = 0, z = 1, i = -1) {
     m.x = Math.max(-1, Math.min(1, x));
     m.y = Math.max(-1, Math.min(1, y));
-    m.zoom = Math.max(1, Math.min(2.2, z));
+    m.zoom = Math.max(1, Math.min(2.2, Math.round(z * 10) / 10));
     setZoom(m.zoom);
     setRegion(i);
     m.focusX = i < 0 ? 0 : points[i][1] - 0.5;
@@ -188,6 +189,9 @@ export function useStage(project: Project, shared?: Motion) {
     m.wake();
   }, [m, mode, node]);
   useEffect(() => {
+    if (m.inspect && !live && document.activeElement === document.body)
+      opener.current?.focus({ preventScroll: true });
+    drag.current = null;
     m.inspect = false;
     m.x = m.y = m.focusX = m.focusY = 0;
     m.zoom = 1;
@@ -199,6 +203,7 @@ export function useStage(project: Project, shared?: Motion) {
   useEffect(() => {
     if (!inspect) return;
     close.current?.focus({ preventScroll: true });
+    frame.current?.scrollIntoView({ block: "start", behavior: "smooth" });
     function escape(e: KeyboardEvent) {
       if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
         m.inspect = false;
@@ -340,6 +345,7 @@ export function useStage(project: Project, shared?: Motion) {
   );
   const gesture = {
     onPointerDown(e: PointerEvent) {
+      rotated.current = false;
       if (!inspect || !e.isPrimary) return;
       drag.current = [e.clientX, e.clientY, m.x, m.y];
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -347,6 +353,7 @@ export function useStage(project: Project, shared?: Motion) {
     onPointerMove(e: PointerEvent) {
       if (!inspect || !drag.current) return;
       const [x, y, a, b] = drag.current;
+      if (Math.hypot(e.clientX - x, e.clientY - y) > 5) rotated.current = true;
       m.x = Math.max(-1, Math.min(1, a + (e.clientX - x) / 210));
       m.y = Math.max(-1, Math.min(1, b + (e.clientY - y) / 180));
       m.wake();
@@ -371,6 +378,7 @@ export function useStage(project: Project, shared?: Motion) {
     live,
     inspect,
     inspectView,
+    rotated,
     enhanced,
     setNode,
   };
