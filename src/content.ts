@@ -42,10 +42,10 @@ export const projects: Project[] = [
     role: "Implementé la captura por proceso y la presentación de subtítulos en español e inglés.",
     flow: ["WASAPI", "Detección de voz", "Subtítulos"],
     image: {
-      width: 1600,
-      height: 975,
-      alt: "Ventana de Intérprete en Tiempo Real con selector de proceso y mensajes separados por idioma.",
-      caption: "Ventana PyQt6 con frases de prueba, sin audio real.",
+      width: 1400,
+      height: 956,
+      alt: "Live Whisper en tema claro con seis segmentos de prueba en español e inglés, sus tiempos y botones de copia.",
+      caption: "Datos de demostración · Tema claro en revisión, sin audio.",
     },
     context:
       "Durante una interpretación entre español e inglés, quien interpreta necesita volver a leer una frase sin perder el hilo de la siguiente. La ventana conserva ambos idiomas y permite copiar segmentos.",
@@ -65,6 +65,7 @@ export const projects: Project[] = [
         live + "/blob/cc24d5244770d4e1f02a9377eb9568480b0662fd/worker.py",
       ],
       ["Guía de instalación", live + "#readme"],
+      ["Tema claro en revisión", live + "/pull/1"],
     ],
   },
   {
@@ -81,9 +82,9 @@ export const projects: Project[] = [
     flow: ["Campaña", "Cola de llamadas", "Historial"],
     image: {
       width: 1440,
-      height: 900,
-      alt: "Portal del sistema integrado con el acceso a Marketing entre los módulos de atención y ventas.",
-      caption: "Portal de módulos del CRM. Marketing requiere acceso.",
+      height: 1045,
+      alt: "Grabaciones de la campaña ficticia Órbita con filtros, duración, resultado de cada llamada y estado de procesamiento.",
+      caption: "Datos de demostración · Llamadas ficticias, sin audio.",
     },
     context:
       "Los equipos de marketing gestionan campañas y contactos potenciales. En telemarketing, el agente toma un contacto de la cola, consulta el guion y registra el resultado. Después puede revisar la conversación desde el historial.",
@@ -119,9 +120,9 @@ export const projects: Project[] = [
     flow: ["Excel y RENACYT", "Validación", "Buscador"],
     image: {
       width: 1440,
-      height: 900,
-      alt: "Búsqueda Global Unificada de SGPI con filtros de tipo, fuente, estado y periodo académico.",
-      caption: "Buscador de SGPI en sesión de prueba, sin registros.",
+      height: 1025,
+      alt: "Búsqueda de agua en SGPI con dos proyectos, una investigadora ficticia y un artículo, con filtros de fuente y estado.",
+      caption: "Datos de demostración · Registros y fuentes simulados.",
     },
     context:
       "El personal de investigación de la FISI necesita relacionar proyectos con personas, grupos y publicaciones. La búsqueda unificada permite consultar distintos tipos de registro desde la misma pantalla.",
