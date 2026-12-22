@@ -1,0 +1,219 @@
+.collection {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 4%;
+}
+.collection article {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 8;
+  align-items: start;
+  padding-bottom: 64px;
+}
+.collection article:nth-last-child(-n + 2) {
+  padding-bottom: 0;
+}
+figure,
+.collection p {
+  margin: 0;
+}
+.photo,
+.capture,
+.capture img {
+  display: block;
+  width: 100%;
+}
+.capture {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.capture img {
+  height: auto;
+}
+.collection .capture {
+  aspect-ratio: 1.35;
+  display: grid;
+  align-items: center;
+  background: var(--chart);
+}
+.collection .capture img {
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+}
+.legend,
+.legend span,
+.flow,
+.flow li,
+.sources {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.legend {
+  justify-content: space-between;
+  color: var(--body);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.legend span {
+  color: var(--highlight);
+  font-weight: 700;
+  gap: 6px;
+}
+.legend svg,
+.flow svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.collection small {
+  margin: 26px 0 12px;
+}
+.collection p {
+  font-size: 17px;
+  margin-top: 14px;
+}
+.flow {
+  padding: 16px 0;
+  list-style: none;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 18px 0 0;
+  border-block: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 700;
+}
+.flow svg {
+  color: var(--highlight);
+}
+.collection code {
+  margin: 16px 0 24px;
+  font-size: 13px;
+}
+.collection .actions {
+  gap: 24px;
+  align-self: end;
+}
+.collection .btn {
+  min-height: 48px;
+}
+.source,
+.back,
+.next,
+.sources a {
+  min-height: 44px;
+}
+.photo:hover .legend span,
+.source:hover,
+.back:hover,
+.next:hover,
+.sources a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.study {
+  max-width: 1000px;
+  margin: auto;
+  padding: 36px 0 70px;
+}
+.back {
+  width: fit-content;
+  margin-bottom: 44px;
+}
+.study h1 {
+  font-size: clamp(35px, 6vw, 76px);
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.lead {
+  font-size: clamp(18px, 2vw, 23px);
+}
+.study figure {
+  margin: 40px 0;
+}
+.study code {
+  font-size: 14px;
+}
+.reading {
+  max-width: 710px;
+  margin: auto;
+}
+.reading h2 {
+  font-size: clamp(25px, 3vw, 36px);
+  margin: 44px 0 12px;
+}
+.reading p {
+  margin: 12px 0;
+  max-width: none;
+}
+.sources {
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  color: var(--highlight);
+  margin-top: 24px;
+}
+.next {
+  border-top: 1px solid var(--line);
+  margin-top: 52px;
+  padding-top: 32px;
+  justify-content: space-between;
+}
+.next svg,
+.sources svg {
+  flex: none;
+}
+@media (max-width: 850px) {
+  .collection {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+  }
+  .collection article {
+    display: block;
+    grid-row: auto;
+    padding-bottom: 0;
+  }
+  .collection .capture {
+    aspect-ratio: auto;
+  }
+  .collection .capture img {
+    height: auto;
+  }
+}
+@media (max-width: 540px) {
+  .study {
+    padding-top: 16px;
+  }
+  .study figure {
+    margin: 24px 0;
+  }
+  .back {
+    margin-bottom: 26px;
+  }
+  .legend {
+    font-size: 13px;
+  }
+  .flow {
+    flex-direction: column;
+    align-items: start;
+    gap: 8px;
+  }
+  .flow li:first-child {
+    padding-left: 26px;
+  }
+  .flow svg {
+    rotate: 90deg;
+  }
+  .collection p,
+  .reading p {
+    font-size: 16px;
+  }
+  .collection .actions {
+    gap: 18px;
+  }
+}

@@ -6,7 +6,7 @@ import {
   Cpu,
   Captions,
 } from "lucide-react";
-import { profile, projects } from "./content";
+import { projects } from "./content";
 
 function Wave() {
   return (
@@ -52,7 +52,7 @@ export default function Signal() {
           <AudioLines /> Live Whisper Assistant
         </code>
         <a
-          href={profile.github + "/" + projects[0].repo}
+          href={projects[0].repo}
           aria-label="Código de Live Whisper Assistant"
         >
           <ArrowUpRight />
