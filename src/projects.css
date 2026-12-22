@@ -569,3 +569,77 @@ html:has(.viewer[open]) {
     }
   }
 }
+
+.viewer-controls {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.viewer-controls span {
+  flex: 1 1 270px;
+}
+.viewer-body:has(img:not(.original)) {
+  touch-action: pan-y pinch-zoom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .capture {
+    view-transition-name: var(--shot);
+  }
+  :root:active-view-transition-type(tema) .capture {
+    view-transition-name: none;
+  }
+  .viewer-body img {
+    animation: enter 210ms var(--ease);
+  }
+}
+@media (scripting: none) {
+  .copy {
+    display: none;
+  }
+}
+.copy {
+  position: relative;
+}
+.copy button {
+  width: 160px;
+  position: relative;
+  color: var(--ink);
+}
+.copy:has(i) [role="status"] {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.copy input {
+  display: block;
+  width: 100%;
+  font: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copy i {
+    position: absolute;
+    left: 22px;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    pointer-events: none;
+    animation: sparks 520ms ease-out both;
+  }
+  @keyframes sparks {
+    from {
+      box-shadow:
+        0 0 var(--rust),
+        0 0 var(--yellow),
+        0 0 var(--rust),
+        0 0 var(--rust);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-16px);
+      box-shadow:
+        -22px -6px var(--rust),
+        -8px -16px var(--yellow),
+        10px -20px var(--rust),
+        24px -4px var(--rust);
+    }
+  }
+}

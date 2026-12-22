@@ -19,6 +19,13 @@ function Capture({
   const viewer = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [zoom, setZoom] = useState(false);
+  const [current, setCurrent] = useState(project);
+  const start = useRef<[number, number] | null>(null);
+  const index = projects.indexOf(current);
+  function step(delta: number) {
+    setZoom(false);
+    setCurrent(projects[(index + delta + projects.length) % projects.length]);
+  }
   const file = "/proyectos/" + slug;
   return (
     <figure>
@@ -40,11 +47,15 @@ function Capture({
             return;
           event.preventDefault();
           event.currentTarget.focus({ preventScroll: true });
+          setCurrent(project);
           setOpen(true);
           dialog.showModal();
         }}
       >
-        <span className="capture">
+        <span
+          className="capture"
+          style={{ "--shot": "foto-" + slug } as React.CSSProperties}
+        >
           <img
             src={file + ".webp"}
             srcSet={
@@ -73,7 +84,19 @@ function Capture({
       <dialog
         className="viewer"
         ref={viewer}
-        aria-label={"Captura de " + project.name}
+        onKeyDown={(e) => {
+          if (
+            zoom &&
+            e.target instanceof HTMLElement &&
+            e.target.closest(".viewer-body")
+          )
+            return;
+          if (!e.altKey && ["ArrowLeft", "ArrowRight"].includes(e.key)) {
+            e.preventDefault();
+            step(e.key === "ArrowLeft" ? -1 : 1);
+          }
+        }}
+        aria-label={"Captura de " + current.name}
         onClose={() => {
           setOpen(false);
           setZoom(false);
@@ -83,7 +106,7 @@ function Capture({
         }}
       >
         <div className="viewer-bar">
-          <strong>{project.name}</strong>
+          <strong>{current.name}</strong>
           <button
             type="button"
             onClick={() => viewer.current?.close()}
@@ -95,22 +118,46 @@ function Capture({
         {open && (
           <div
             className="viewer-body"
-            key={String(zoom)}
+            key={current.slug + zoom}
+            onTouchStart={({ touches: t }) => {
+              start.current =
+                !zoom && t.length === 1 ? [t[0].clientX, t[0].clientY] : null;
+            }}
+            onTouchEnd={({ changedTouches }) => {
+              const point = changedTouches[0];
+              if (!start.current || zoom) return;
+              const dx = point.clientX - start.current[0];
+              if (
+                Math.abs(dx) >
+                Math.max(55, 2 * Math.abs(point.clientY - start.current[1]))
+              )
+                step(dx < 0 ? 1 : -1);
+              start.current = null;
+            }}
             tabIndex={zoom ? 0 : undefined}
             role="region"
             aria-label="Imagen de la aplicación"
           >
             <img
-              src={file + ".webp"}
-              alt={image.alt}
-              width={image.width}
-              height={image.height}
+              src={"/proyectos/" + current.slug + ".webp"}
+              alt={current.image.alt}
+              width={current.image.width}
+              height={current.image.height}
               className={zoom ? "original" : undefined}
             />
           </div>
         )}
         <div className="viewer-controls">
-          <span>{image.caption}</span>
+          <span role="status">
+            {index + 1} de {projects.length} · {current.name} ·{" "}
+            {current.image.caption}
+          </span>
+          <button aria-label="Anterior" onClick={() => step(-1)}>
+            <ArrowLeft />
+          </button>
+          <button aria-label="Siguiente" onClick={() => step(1)}>
+            <ArrowRight />
+          </button>
           <button type="button" onClick={() => setZoom(!zoom)}>
             {zoom ? "Ajustar" : "Ver al 100 %"}
           </button>

@@ -8,11 +8,62 @@ import {
   Menu,
   X,
   Mail,
+  Copy,
+  Check,
 } from "lucide-react";
 import Signal from "./Signal";
 import { Projects, Study } from "./Projects";
 import { type Project, profile } from "./content";
 
+function CopyEmail() {
+  const [state, setState] = useState("idle");
+  const timer = useRef<number>(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  async function copy() {
+    clearTimeout(timer.current);
+    setState("pending");
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setState("done");
+      timer.current = window.setTimeout(() => setState("idle"), 2400);
+    } catch {
+      setState("failed");
+    }
+  }
+  return (
+    <div className="copy">
+      <button disabled={state === "pending"} onClick={copy}>
+        {state === "done" ? (
+          <>
+            <Check aria-hidden />
+            ¡Copiado!
+            <i aria-hidden />
+          </>
+        ) : (
+          <>
+            <Copy aria-hidden />
+            {state === "pending" ? "Copiando…" : "Copiar correo"}
+          </>
+        )}
+      </button>
+      <div role="status">
+        {state === "done" ? (
+          "¡Copiado!"
+        ) : state === "failed" ? (
+          <>
+            Copia manualmente{" "}
+            <input
+              aria-label="Correo"
+              readOnly
+              value={profile.email}
+              onFocus={(e) => e.target.select()}
+            />
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
+}
 function Header({ home }: { home: string }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -172,6 +223,7 @@ export default function App({ project }: { project?: Project }) {
                   {profile.email}
                   <Mail />
                 </a>
+                <CopyEmail />
                 <a href={profile.github}>
                   GitHub <ArrowUpRight />
                 </a>

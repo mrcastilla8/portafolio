@@ -48,14 +48,14 @@ const stages = [
   [
     AppWindow,
     "Captura",
-    "Audio por aplicaci�n",
-    "La biblioteca nativa a�sla el audio del proceso elegido.",
+    "Audio por aplicación",
+    "La biblioteca nativa aísla el audio del proceso elegido.",
   ],
   [
     SlidersHorizontal,
     "Proceso",
     "Filtros DSP en Python",
-    "Python convierte la se�al a mono a 16 kHz y agrupa la voz.",
+    "Python convierte la señal a mono a 16 kHz y agrupa la voz.",
   ],
   [
     Cpu,
@@ -66,7 +66,7 @@ const stages = [
   [
     Captions,
     "Salida",
-    "Subt�tulos en pantalla",
+    "Subtítulos en pantalla",
     "La interfaz actualiza el segmento hasta recibir el texto final.",
   ],
 ] as const;
@@ -114,16 +114,18 @@ export default function Signal() {
         onPointerDown={explore}
       >
         <Wave />
-        {ready && (
-          <>
-            <i />
-            <div className="signal-note" aria-live="polite">
-              <span key={active}>{stages[active][3]}</span>
-            </div>
-          </>
-        )}
+
+        {ready && <i />}
+        <div
+          onPointerMove={(e) => e.stopPropagation()}
+          onPointerDown={(e) => e.stopPropagation()}
+          className="signal-note"
+          aria-live="polite"
+        >
+          <span key={active}>{stages[active][3]}</span>
+        </div>
       </div>
-      <ol className="pipeline" aria-label="Del audio a los subt�tulos">
+      <ol className="pipeline" aria-label="Del audio a los subtítulos">
         {stages.map(([Icon, name, detail], i) => (
           <li key={name}>
             <Icon />
