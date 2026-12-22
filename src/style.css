@@ -432,3 +432,4 @@ button:active {
     transform: none !important;
   }
 }
+.caption h2 {font-size:clamp(21px,2vw,27px);margin:0}

@@ -51,7 +51,7 @@ export default function Signal() {
       </div>
       <div className="caption">
         <code>Audio de la aplicación → Texto</code>
-        <h3>Del audio a los subtítulos</h3>
+        <h2>Del audio a los subtítulos</h2>
         <p>
           WASAPI captura el sonido de una aplicación. Python filtra la señal y
           Whisper convierte la voz en texto localmente.
