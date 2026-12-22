@@ -141,83 +141,118 @@ export const projects: Project[] = [
     summary:
       "Reúne campañas telefónicas, guiones e historial de llamadas para que los agentes puedan retomar cada conversación con contexto.",
     highlight:
-      "Desarrollé pantallas y servicios de telemarketing, desde la gestión de guiones hasta las métricas de campaña y la consulta de grabaciones.",
+      "Desarrollé el flujo de llamadas, desde la cola de contactos hasta la grabación, la transcripción y el seguimiento con Ventas.",
     technologies: ["React", "Spring Boot", "MySQL"],
-    role: "Trabajé en el frontend y el backend de telemarketing y en su integración con la gestión de campañas.",
-    team: "El equipo desarrolló el CRM y sus demás módulos comerciales.",
+    role: "Trabajé en las pantallas y los servicios de campañas telefónicas. También implementé funciones compartidas de acceso, manejo de errores y navegación entre módulos.",
+    team: "Otros integrantes desarrollaron el gestor general de campañas, la captación y segmentación de contactos, el correo y las encuestas. Mi integración se centró en campañas y encuestas vinculadas a llamadas.",
     contributions: [
       {
-        title: "Campañas y guiones",
+        title: "Acceso y servicios compartidos",
         detail:
-          "Contribuí al flujo de campañas telefónicas y desarrollé la gestión de guiones en React y Java para crear, editar y eliminar el material de llamada.",
+          "Implementé el manejo centralizado de errores de la API y trabajé en la autenticación y el registro de agentes. Construí el menú de acceso a los módulos del CRM.",
         evidence: [
           [
-            "Campañas",
-            crm + "/commit/cdf5a394fc14f423927f2d7440d474abf775c5f7",
+            "Errores de API",
+            crm + "/commit/03cdb769dcc021986bb2c631d2278b3fc2fb69a7",
           ],
           [
-            "Gestión de guiones",
-            crm + "/commit/7235a196a4e7903563c110b7d96747df25434d3a",
+            "Autenticación",
+            crm + "/commit/c63ba1a903dabc2504a8f7d71b865fb5f916971c",
+          ],
+          [
+            "Registro de agentes",
+            crm + "/commit/c9d379f39cea715e7a25b37b6c1ed2ce203c1fad",
+          ],
+          [
+            "Menú de módulos",
+            crm + "/commit/f73fdf162231ce805bb594bc707b79b501e74c20",
           ],
         ],
       },
       {
-        title: "Autenticación e integración",
+        title: "Campañas, guiones y cola de llamadas",
         detail:
-          "Trabajé en la API de autenticación y en el acceso de los agentes. Integré cambios de estado del gestor de campañas con el módulo telefónico.",
+          "Conecté los estados de las campañas con telemarketing. Desarrollé la gestión de guiones, el conteo de contactos en espera, la selección de la siguiente llamada y la consulta del historial.",
         evidence: [
-          [
-            "API de acceso",
-            crm + "/commit/c63ba1a903dabc2504a8f7d71b865fb5f916971c",
-          ],
-          [
-            "Sesión del agente",
-            crm + "/commit/2f9a96cc4c4b067588c60d48d534024b7fc581e8",
-          ],
           [
             "Estados de campaña",
             crm + "/commit/3dcabde1ee7f4d3a9ed88dc762bb5e21fb47276c",
           ],
-        ],
-      },
-      {
-        title: "Métricas y reportes",
-        detail:
-          "Conecté las consultas de métricas con gráficos de resultados por campaña y añadí un servicio para generar reportes PDF a partir de plantillas HTML.",
-        evidence: [
+          ["Guiones", crm + "/commit/7235a196a4e7903563c110b7d96747df25434d3a"],
           [
-            "Gráficos y consultas",
-            crm + "/commit/cb82be42e00f3106607f7509ff7c48c6be506852",
+            "Cola de llamadas",
+            crm + "/commit/b95c6e59f5b2ce5cce8d3c7345e40b055c027fde",
           ],
           [
-            "Servicio PDF",
-            crm + "/commit/60eef52c82bb1c856365d8810125178239eaf408",
+            "Historial",
+            crm + "/commit/4df0b7c0e0359e594e32ce075465ce902ec4ca5d",
           ],
         ],
       },
       {
-        title: "Datos de campaña",
+        title: "Grabación y transcripción",
         detail:
-          "Implementé una caché compartida entre vistas de telemarketing y añadí registros para diagnosticar cuándo se reutilizan los datos.",
+          "Implementé servicios para almacenar grabaciones en Firebase y solicitar transcripciones a Gemini. Integré el reproductor y el texto en la pantalla de llamadas y ajusté el acceso según el rol del usuario.",
         evidence: [
           [
-            "Caché y registros",
-            crm + "/commit/106c408be0faac9e1010ddae7f53935c5bc57a48",
+            "Servicio de grabaciones",
+            crm +
+              "/blob/510d57bffd2a0588f698758475fbbad2df2b1a42/backend/src/main/java/pe/unmsm/crm/marketing/campanas/telefonicas/application/service/GrabacionService.java",
           ],
-        ],
-      },
-      {
-        title: "Llamadas y grabaciones",
-        detail:
-          "Trabajé en la pantalla de llamada, el reproductor y la vista de transcripción. Ajusté las consultas del servidor para distinguir el acceso de agentes y administradores.",
-        evidence: [
           [
-            "Llamadas y audio",
+            "Transcripción",
+            crm +
+              "/blob/510d57bffd2a0588f698758475fbbad2df2b1a42/backend/src/main/java/pe/unmsm/crm/marketing/campanas/telefonicas/application/service/GeminiTranscriptionService.java",
+          ],
+          [
+            "Interfaz de llamadas",
             crm + "/commit/750c2e490fc1c8522491aea95116159cf4c3d6a1",
           ],
           [
-            "Acceso a grabaciones",
+            "Permisos",
             crm + "/commit/25498f68bdc1f9440d69aa0bba5ef06299b49438",
+          ],
+        ],
+      },
+      {
+        title: "Seguimiento con Encuestas y Ventas",
+        detail:
+          "Añadí una vía para incorporar contactos urgentes a la cola. Vinculé encuestas al resultado de la llamada con envío simulado por SMS y preparé la notificación a Ventas cuando un contacto muestra interés.",
+        evidence: [
+          [
+            "Contactos urgentes",
+            crm + "/commit/03d0b84d51777e8aab36200196c9f34810cbabee",
+          ],
+          [
+            "Encuesta de llamada",
+            crm + "/commit/e29ebc121461f4e01b5bec3afb269baa763c788e",
+          ],
+          [
+            "Notificación a Ventas",
+            crm + "/commit/f96cf941c0fec14c4115aff7e59d955edaf73d4c",
+          ],
+        ],
+      },
+      {
+        title: "Métricas y reportes de campaña",
+        detail:
+          "Conecté las consultas del servidor con gráficos de resultados. Corregí diferencias de fechas en las métricas y desarrollé la generación de informes PDF por campaña con filtros.",
+        evidence: [
+          [
+            "Métricas",
+            crm + "/commit/cb82be42e00f3106607f7509ff7c48c6be506852",
+          ],
+          [
+            "Zona horaria",
+            crm + "/commit/87afc92476dfebc9317737e30dc67266605dc85f",
+          ],
+          [
+            "Plantillas PDF",
+            crm + "/commit/60eef52c82bb1c856365d8810125178239eaf408",
+          ],
+          [
+            "Informes filtrados",
+            crm + "/commit/f96cf941c0fec14c4115aff7e59d955edaf73d4c",
           ],
         ],
       },
@@ -238,11 +273,23 @@ export const projects: Project[] = [
     decision:
       "La lista paginada separa los datos de cada llamada de su contenido multimedia. Al abrir una grabación, la interfaz permite alternar entre el reproductor y la transcripción sin abandonar los filtros.",
     challenge:
-      "Una grabación y su transcripción pueden estar disponibles en momentos distintos. La vista mantiene estados separados para la dirección del audio y el texto, con indicación de carga al abrir el detalle.",
+      "Al tomar un contacto, los datos guardados en otras vistas podían quedar desactualizados. Implementé una caché compartida con registros de diagnóstico y añadí eventos para invalidar los datos afectados por cambios en la cola, los guiones y las grabaciones.",
     sources: [
       [
         "Corrección del reproductor",
         crm + "/commit/45e69df040ee724951a404bc438202d35a94f9c1",
+      ],
+      [
+        "Caché y diagnóstico",
+        crm + "/commit/106c408be0faac9e1010ddae7f53935c5bc57a48",
+      ],
+      [
+        "Invalidación por eventos",
+        crm + "/commit/7360ab2498f908985b76d2ff1678a5bbfe215594",
+      ],
+      [
+        "Configuración telefónica",
+        crm + "/commit/99d9c693a479ff2e0cb855e6e170f8ec41cebf12",
       ],
       ["Documentación del sistema", crm + "#readme"],
     ],
@@ -252,7 +299,7 @@ export const projects: Project[] = [
     name: "SGPI · Investigación FISI-UNMSM",
     category: "Integración de datos",
     repo: sgpi,
-    stack: "Next.js · FastAPI · Python · PostgreSQL",
+    stack: "Next.js · FastAPI · Python · PostgreSQL · Redis",
     problem:
       "Los datos de investigación de la facultad están repartidos entre hojas de cálculo y registros externos.",
     solution:
@@ -260,76 +307,106 @@ export const projects: Project[] = [
     summary:
       "Permite consultar proyectos, investigadores y publicaciones de la FISI en una búsqueda que combina fuentes académicas y documentos.",
     highlight:
-      "Desarrollé componentes de lectura de PDF, conectores académicos y búsqueda unificada, e integré la verificación de hitos con Cybertesis.",
+      "Desarrollé el buscador y conectores para extraer datos de convocatorias, perfiles y tesis e integrarlos en el proceso ETL.",
     technologies: ["Python", "FastAPI", "Next.js"],
-    role: "Trabajé en la extracción de datos, la búsqueda y los reportes. Integré componentes del servidor con las vistas del portal.",
-    team: "El equipo construyó el sistema académico. Los componentes documentados tienen distintos niveles de integración.",
+    role: "Como analista de requisitos evalué el acceso a fuentes académicas. Después desarrollé componentes de extracción, búsqueda y generación de informes, e integré la API con el portal.",
+    team: "Otros integrantes diseñaron el modelo de datos, el importador inicial de Excel y vistas de investigadores, grupos y proyectos. Trabajé sobre esas bases para conectar las consultas y ampliar la importación.",
     contributions: [
       {
-        title: "Lectura de documentos",
+        title: "Requisitos y viabilidad",
         detail:
-          "Desarrollé reglas para extraer datos de resoluciones, cronogramas y resultados en PDF. Incorporé Tesseract para reconocer texto en páginas escaneadas.",
+          "Participé en la planificación y redacté los casos de uso para gestionar investigadores, usuarios y configuración global. Documenté la viabilidad de conectarse a las fuentes de datos del sistema.",
         evidence: [
           [
-            "Parser PDF",
-            sgpi + "/commit/6b8dac0e7f36751306dd185341a7e47e491e4ca8",
+            "Cronograma",
+            sgpi + "/commit/9fa949d0441c41eb84b8ef14929c3be7cc048f3e",
           ],
-          ["OCR", sgpi + "/commit/5ec5c225a66179cdd493d333dd7ed0731135562b"],
+          [
+            "Casos de uso 04 y 13",
+            sgpi + "/commit/09cbc864e891913a78475e4bdf0ec349cdd7ed7a",
+          ],
+          [
+            "Estudio de viabilidad",
+            sgpi + "/commit/ef506836cb5d85172ea7eb757452012d65e74a98",
+          ],
         ],
       },
       {
-        title: "Fuentes académicas",
+        title: "Extracción y generación de PDF",
         detail:
-          "Implementé consultas de perfiles en RENACYT y un conector para buscar tesis y normalizar los nombres de autores en Cybertesis.",
+          "Desarrollé reglas para leer resoluciones, cronogramas y resultados. Incorporé Tesseract para páginas escaneadas y construí un generador de informes con tablas, estilos institucionales y numeración.",
         evidence: [
           [
-            "RENACYT",
+            "Lectura de PDF",
+            sgpi + "/commit/6b8dac0e7f36751306dd185341a7e47e491e4ca8",
+          ],
+          ["OCR", sgpi + "/commit/5ec5c225a66179cdd493d333dd7ed0731135562b"],
+          [
+            "Generación de informes",
+            sgpi + "/commit/7801ddba58daaaacd29dd817738e0fee06bdc3f6",
+          ],
+        ],
+      },
+      {
+        title: "Consultas académicas y caché",
+        detail:
+          "Creé un módulo Python y una herramienta de consola para consultar RENACYT antes de integrarlos en SGPI. Añadí cancelación y manejo de desconexiones a las consultas asíncronas e integré Redis para reutilizar respuestas durante la importación.",
+        evidence: [
+          [
+            "Módulo independiente",
+            profile.github +
+              "/renacyt/commit/741a7b7a4a559ea866d49a0d3e83e38092bbaf8f",
+          ],
+          [
+            "RENACYT en SGPI",
             sgpi + "/commit/d6e64e05f69519798e237a7aaa1c6f4017fc2caa",
+          ],
+
+          [
+            "Cancelación y desconexiones",
+            sgpi + "/commit/1408bf804a257395903ceab6998f195b96c02fb9",
+          ],
+        ],
+      },
+      {
+        title: "Extracción web y seguimiento de proyectos",
+        detail:
+          "Extraje convocatorias del sitio del VRIP con BeautifulSoup y clasifiqué alertas por fecha. Amplié la importación de proyectos y desarrollé un conector para consultar la API de Cybertesis y contrastar tesis con hitos de investigación.",
+        evidence: [
+          [
+            "VRIP y alertas",
+            sgpi + "/commit/4fb300224e1ff8a34c1970e942abaf02581e19ed",
           ],
           [
             "Cybertesis",
             sgpi + "/commit/bb5af0b857cb215d3b30a538a33def4e45056d0d",
           ],
-        ],
-      },
-      {
-        title: "Proyectos y alertas",
-        detail:
-          "Desarrollé un conector para convocatorias y proyectos del VRIP y una tarea de clasificación de alertas. Integré la importación de proyectos y la consulta de tesis para revisar hitos.",
-        evidence: [
           [
-            "Conector y alertas",
-            sgpi + "/commit/4fb300224e1ff8a34c1970e942abaf02581e19ed",
-          ],
-          [
-            "Verificación de hitos",
+            "Importación y Redis",
             sgpi + "/commit/b2ffa361db773c42ce99b3795c40a272b34335df",
           ],
         ],
       },
       {
-        title: "Búsqueda y portal",
+        title: "Buscador e integración del portal",
         detail:
-          "Desarrollé el motor de búsqueda global con filtros por fuente y tipo de registro. Integré las vistas de acceso, investigadores y grupos con el backend.",
+          "Desarrollé el buscador con filtros por tipo y fuente y conecté las vistas de investigadores, grupos y proyectos con la API. En una versión posterior del equipo amplié el panel para consultar y detener sincronizaciones.",
         evidence: [
           [
             "Motor de búsqueda",
             sgpi + "/commit/246a7a7b25aafc9bc3c688ef44098556d0ffed60",
           ],
           [
-            "Integración de vistas",
+            "Integración del portal",
             sgpi + "/commit/252c00f9672a843228b5155eabd782654bf03746",
           ],
-        ],
-      },
-      {
-        title: "Reportes PDF",
-        detail:
-          "Implementé un generador de informes con estilos institucionales, tablas y numeración de páginas. El componente incluye pruebas de generación.",
-        evidence: [
           [
-            "Motor de informes",
-            sgpi + "/commit/7801ddba58daaaacd29dd817738e0fee06bdc3f6",
+            "Sincronización en la versión posterior",
+            "https://github.com/luisdem01/JPS-SAC-backup/pull/1",
+          ],
+          [
+            "Reporte de despliegue",
+            sgpi + "/commit/f5eaad7c6f33fce4dad7b6c2a52d181eae99e2df",
           ],
         ],
       },
@@ -346,12 +423,16 @@ export const projects: Project[] = [
     context:
       "El personal de investigación de la FISI necesita relacionar proyectos con personas, grupos y publicaciones. La búsqueda unificada permite consultar distintos tipos de registro desde la misma pantalla.",
     architecture:
-      "El conector de importación extrae entidades de archivos Excel, limpia nombres y contrasta perfiles con RENACYT. Pydantic valida los datos antes de cargarlos en PostgreSQL mediante Supabase. Next.js presenta los resultados de la API de FastAPI.",
+      "El proceso de extracción, transformación y carga (ETL) lee archivos Excel, normaliza nombres y contrasta perfiles con RENACYT. Pydantic valida los datos antes de cargarlos en PostgreSQL mediante Supabase. Next.js presenta los resultados de la API de FastAPI.",
     decision:
       "Los conectores separan la lectura de cada fuente de las consultas del portal. Así se puede incorporar una planilla del Vicerrectorado de Investigación y Posgrado (VRIP) sin trasladar sus reglas de formato al buscador.",
     challenge:
-      "Las celdas combinadas, los títulos académicos y los saltos de línea dificultan las coincidencias. El importador normaliza esos campos. Para revisar hitos asociados a tesis, el sistema también puede consultar Cybertesis y contrastar la evidencia disponible.",
+      "Las fechas de una convocatoria no siempre aparecen en la página web. En la versión de julio adapté el extractor para localizar el cronograma enlazado y buscar las fechas de inscripción dentro del PDF.",
     sources: [
+      [
+        "Extracción de fechas en la versión de julio",
+        "https://github.com/luisdem01/JPS-SAC-backup/commit/4ec45628d519c4e559022a0ffe762bc9c4b285b1",
+      ],
       [
         "Documentación del importador",
         sgpi +
