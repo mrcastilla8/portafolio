@@ -74,6 +74,21 @@ node scripts/optimizar-demo.mjs
 
 Las seis imágenes pasaron de 276 484 a 202 984 bytes. Las tres versiones de 800 px suman 77 796 bytes frente a 80 142. Se mantienen srcset, sizes, dimensiones reservadas, carga diferida en portada y ampliación por enlace local. Estas medidas corresponden a archivos, no a métricas de usuarios reales.
 
+## Verificación local de SGPI
+
+`npm run test` incluye `node scripts/capturas-demo.mjs --verificar-fixtures`. Este modo termina antes de abrir Chrome, escribir imágenes o iniciar solicitudes. Sin `q`, con `q=` o solo espacios devuelve las seis entradas, respetando los filtros activos. «agua» devuelve dos proyectos, una investigadora y una publicación. Una consulta sin coincidencias devuelve cero resultados.
+
+## Revisión de publicación
+
+Aplica también a las variantes de 800 px y a las vistas del portafolio que reproducen estas imágenes. Los datos ficticios y la visibilidad de un repositorio no acreditan autorización para divulgar la interfaz.
+
+| Imagen | Origen y datos | Restricciones documentadas | Decisión pendiente antes de publicar |
+| --- | --- | --- | --- |
+| live-whisper.webp | mrcastilla8/Live-Whisper-Assistant · texto ficticio | [Licencia MIT](https://github.com/mrcastilla8/Live-Whisper-Assistant/blob/47d5f1856cfc60bc96ad3e9c0b92c058807b2987/LICENSE) del proyecto. La interfaz corresponde a un PR abierto. | Confirmar la presentación de la versión en revisión. |
+| marketing-crm.webp | mrcastilla8/Marketing-CRM · campaña y llamadas ficticias | El [README](https://github.com/mrcastilla8/Marketing-CRM/blob/67ce868cb1c0eb119d4e6141bd775f80ba68e9ea/README.md#L102-L103) atribuye la propiedad a Wankas y señala uso interno y desarrollo académico/profesional. | Obtener confirmación de Wankas para exhibir la pantalla públicamente o acordar una alternativa. |
+| sgpi.webp | mrcastilla8/JP-SAC · registros y validaciones ficticios | La pantalla pertenece al área autenticada. El [directorio de políticas](https://github.com/mrcastilla8/JP-SAC/tree/08bba01c2204b847320cd274e6992b98f6b87252/Documentos/Politicas) solo contiene .gitkeep. No se encontró permiso expreso de difusión en la documentación revisada. | Confirmar con el equipo y la institución el uso externo de la vista y de la identidad institucional. |
+| productos-ofertas.webp | Taller-SW-Web/G6-Productos-Ofertas-frontend · catálogo de prueba | El [README](https://github.com/Taller-SW-Web/G6-Productos-Ofertas-frontend/blob/7cf09e82d77f6923e86fa57fd4c0d4a6e06bd191/README.md#L261-L264) delimita el modo de prueba. El [plan H6](https://github.com/Taller-SW-Web/G6-Productos-Ofertas-docs/blob/97999060072f5fe357c54f48d85ef85cac4736ce/hitos/h6/PLAN_EVIDENCIAS_Y_DEMOS_H6.md) exige trazabilidad y excluir secretos y datos reales. | Confirmar con G6 y los responsables del taller la difusión externa de la captura y mantener la identificación de datos de prueba. |
+
 ## Alcance de las atribuciones
 
 - **Live Whisper**. [Entrega inicial](https://github.com/mrcastilla8/Live-Whisper-Assistant/commit/f3e88474362a042268488e07fbb05d311fb09b1c) con main.py, process_capture.py y native/process_loopback.cpp. worker.py filtra la señal para calcular energía. ai_engine.py activa VAD.

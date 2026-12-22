@@ -2,7 +2,6 @@
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 const out = "private/demo";
-mkdirSync(out, { recursive: true });
 const campaign = { id: 7, nombre: "Órbita · Datos de demostración" };
 const agent = "Demo Aurora";
 const calls = [
@@ -105,6 +104,7 @@ function fixture(url) {
       },
     };
   if (path.endsWith("/search")) {
+    const query = (url.searchParams.get("q") ?? "").trim().toLowerCase();
     const items = records.filter(
       (row) =>
         ["type", "source", "status"].every(
@@ -114,7 +114,7 @@ function fixture(url) {
         ) &&
         (row.title + " " + row.excerpt)
           .toLowerCase()
-          .includes(url.searchParams.get("q").toLowerCase()),
+          .includes(query),
     );
     return {
       items,
@@ -132,6 +132,26 @@ function fixture(url) {
   }
   return { data: [] };
 }
+if (process.argv.includes("--verificar-fixtures")) {
+  const { default: assert } = await import("node:assert/strict");
+  const search = (params) => fixture(new URL("/search" + params, "http://localhost"));
+  assert.deepEqual(search("").items, records);
+  assert.deepEqual(search("?q="), search(""));
+  assert.deepEqual(search("?q=+"), search(""));
+  assert.equal(search("?type=projects").total, 2);
+  assert.equal(search("?q=agua").total, 4);
+  assert.deepEqual(search("?q=+AGUA+").counts, {
+    projects: 2,
+    investigators: 1,
+    publications: 1,
+  });
+  assert.equal(search("?q=agua&type=publications").total, 1);
+  assert.equal(search("?q=inexistente").total, 0);
+  console.log("SGPI: 8 comprobaciones locales correctas");
+  process.exit(0);
+}
+
+mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   for (const [name, port, path] of [

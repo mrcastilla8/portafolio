@@ -6,7 +6,7 @@
     "dev": "vite",
     "lint": "eslint src tests",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/render.test.tsx",
+    "test": "tsx --test src/render.test.tsx && node scripts/capturas-demo.mjs --verificar-fixtures",
     "build": "vite build && tsx scripts/render.tsx",
     "preview": "vite preview",
     "e2e": "playwright test"
