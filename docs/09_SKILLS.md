@@ -12,7 +12,7 @@ npx skills add alper-dev/build-for-good-ux-skill
 # Diseño, coherencia y revisión
 npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max
 npx skills add https://github.com/pbakaus/impeccable --skill impeccable
-npx skills add https://github.com/pbakaus/impeccable --skill animate
+# animate está integrado en impeccable (reference/animate.md)
 npx skills add https://github.com/vercel-labs/agent-skills --skill web-design-guidelines
 
 # NO instalar por ahora. Solo si se aprueba un experimento 3D posterior:
@@ -37,6 +37,19 @@ Por tanto, ninguna skill puede reintroducir KPIs en portada, convertir el amaril
 - https://github.com/alper-dev/build-for-good-ux-skill
 - https://skills.sh/nextlevelbuilder/ui-ux-pro-max-skill/ui-ux-pro-max
 - https://skills.sh/pbakaus/impeccable/impeccable
-- https://skills.sh/pbakaus/impeccable/animate
+- https://github.com/pbakaus/impeccable/blob/ac0f0b594bf1e2a704d8629cfa7b3e4f0b347f9f/.agents/skills/impeccable/reference/animate.md
 - https://skills.sh/vercel-labs/agent-skills/web-design-guidelines
 - https://skills.sh/cloudai-x/threejs-skills/threejs-react-three-fiber
+
+## Revisiones locales utilizadas en fase 3
+
+El instalador de Codex instaló estas rutas por revisión en el directorio personal `~/.codex/skills`. No se ejecutaron instaladores, hooks ni herramientas de terceros incluidas en las skills. Para reproducir, usar `install-skill-from-github.py --repo propietario/repositorio --ref SHA --path ruta` con el instalador de Codex. Para la ruta raíz añadir `--name build-for-good-ux`.
+
+| Fuente | Revisión | Ruta | Licencia declarada |
+| --- | --- | --- | --- |
+| alper-dev/build-for-good-ux-skill | bccebf181a95770b2c3810440056d621952c118a | . | Apache 2.0 |
+| nextlevelbuilder/ui-ux-pro-max-skill | 1752d28c14474ef8e2240e8732898e0fe8de7c71 | .claude/skills/ui-ux-pro-max | MIT |
+| pbakaus/impeccable | ac0f0b594bf1e2a704d8629cfa7b3e4f0b347f9f | .agents/skills/impeccable | Apache 2.0 y avisos de terceros |
+| vercel-labs/agent-skills | 18e8440f8e9eebe072fe1617bf19af957e942a97 | skills/web-design-guidelines | MIT según README |
+
+Web Design Guidelines 1.1.0 incluye su referencia local. Se comprobó su SHA-256 contra SKILL.md. La capacidad animate está en la guía de Impeccable. Las instrucciones del repositorio y el alcance acordado prevalecen.
