@@ -45,14 +45,15 @@ for (const [width, height, name] of [
           .locator("aside")
           .screenshot({ path: "evidencias/esquema.png" });
       const cards = page.locator(".collection article");
-      await expect(cards).toHaveCount(4);
+      await expect(cards).toHaveCount(1);
       await expect(cards.locator(".blueprint")).toHaveCount(0);
       for (const [i, p] of projects.entries()) {
-        await expect(cards.nth(i).locator("h3")).toHaveText(p.name);
-        await expect(cards.nth(i)).toContainText(p.highlight);
+        await page.locator(".pages button").nth(i).click();
+        await expect(cards.locator("h3")).toHaveText(p.name);
+        await expect(cards).toContainText(p.highlight);
       }
       const shots = page.locator(".collection img");
-      await expect(shots).toHaveCount(4);
+      await expect(shots).toHaveCount(1);
       for (const shot of await shots.all()) {
         await expect(shot).toHaveAttribute("loading", "lazy");
         await shot.scrollIntoViewIfNeeded();
@@ -84,6 +85,7 @@ for (const [width, height, name] of [
         await page.reload();
       }
     }
+    await page.goto("/?inicio");
     await page.keyboard.press("Tab");
     await expect(page.locator(".skip")).toBeFocused();
     await page.keyboard.press("Enter");
@@ -134,6 +136,11 @@ test("contenido sin JavaScript", async ({ browser }) => {
   await expect(page.locator(".collection article")).toHaveCount(4);
   await expect(page.locator(".pipeline li")).toHaveCount(4);
   for (const p of projects) {
+    await page.goto("/");
+    await page.getByRole("radio", { name: p.name, exact: true }).check();
+    await expect(page.locator(".collection article:visible h3")).toHaveText(
+      p.name,
+    );
     await page.goto(casePath(p));
     await expect(page.locator("h1")).toHaveText(p.name);
     await expect(page.locator(".study")).toContainText(p.role);
@@ -161,8 +168,9 @@ for (const project of projects) {
       if (msg.type() === "error") errors.push(msg.text());
     });
     await page.goto("/");
+    await page.locator(".pages button").nth(projects.indexOf(project)).click();
     const link = page.getByRole("link", {
-      name: "Ver caso de " + project.name,
+      name: "Explorar proyecto de " + project.name,
       exact: true,
     });
     await link.focus();
@@ -270,7 +278,8 @@ test("Ampliar en portada, leer a tamaño real y recuperar la posición", async (
   });
   await page.goto("/");
   for (const [i, p] of projects.entries()) {
-    const link = page.locator(".photo").nth(i);
+    await page.locator(".pages button").nth(i).tap();
+    const link = page.locator(".photo");
     await link.evaluate((el) => el.scrollIntoView({ block: "center" }));
     const before = await page.evaluate(() => scrollY);
     await link.locator("img").tap();
