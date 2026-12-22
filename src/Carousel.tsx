@@ -37,6 +37,7 @@ export function Carousel({ card }: { card: Card }) {
   const [ready, setReady] = useState(false);
   const [visible, setVisible] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const [failed, setFailed] = useState(false);
   const [visits, setVisits] = useState<number[]>([]);
   const [reward, setReward] = useState(false);
@@ -103,6 +104,7 @@ export function Carousel({ card }: { card: Card }) {
   }
   function move(delta: number) {
     drag.current = null;
+    root.current?.style.removeProperty("--pull");
     position.current += delta;
     const m = motion.current;
     m.target = position.current;
@@ -155,16 +157,32 @@ export function Carousel({ card }: { card: Card }) {
       m.wake();
     }
   }
-  const scene =
+  const attach = useRef((node: HTMLCanvasElement | null) => {
+    if (!node) return;
+    if (
+      node.getContext("webgl2", {
+        alpha: true,
+        antialias: true,
+        powerPreference: "low-power",
+      })
+    )
+      setCanvas(node);
+    else setFailed(true);
+  });
+  const display =
     loaded && !failed ? (
       <Boundary>
-        <Suspense fallback={null}>
-          <Scene
-            motion={motion.current}
-            visible={visible}
-            fail={() => setFailed(true)}
-          />
-        </Suspense>
+        <canvas ref={attach.current} hidden={!visible} aria-hidden="true" />
+        {canvas && (
+          <Suspense fallback={null}>
+            <Scene
+              canvas={canvas}
+              motion={motion.current}
+              visible={visible}
+              fail={() => setFailed(true)}
+            />
+          </Suspense>
+        )}
       </Boundary>
     ) : null;
   return (
@@ -261,11 +279,13 @@ export function Carousel({ card }: { card: Card }) {
                 aria-current={i === index ? "true" : undefined}
                 onClick={() => choose(i)}
               >
-                <span>{visits.includes(i) ? "✓" : i + 1}</span>
+                <span key={i === index ? tick : -1}>
+                  {visits.includes(i) ? "✓" : i + 1}
+                </span>
               </button>
             ))}
           </div>
-          <span role="status" className="progress">
+          <span role="status" className="progress" data-reward={reward}>
             <span className="spoken">{projects[index].name}. </span>
             {reward
               ? "¡Exploraste los cuatro proyectos!"
@@ -289,7 +309,15 @@ export function Carousel({ card }: { card: Card }) {
       )}
       <div className="slides">
         {(ready ? [projects[index]] : projects).map((p, i) => (
-          <article key={i}>{card(p, scene)}</article>
+          <article key={i}>
+            {card(
+              p,
+              <>
+                {display}
+                {tick > 0 && <span aria-hidden key={tick} className="flash" />}
+              </>,
+            )}
+          </article>
         ))}
         {tick > 0 && (
           <span className="spark" aria-hidden key={"spark" + tick}>

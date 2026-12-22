@@ -11,10 +11,32 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { projects } from "./content";
 import type { Motion } from "./Carousel";
 
-import {AmbientLight,DirectionalLight,Mesh,MeshBasicMaterial,MeshStandardMaterial,BoxGeometry,PlaneGeometry} from "three"
-extend({Group,AmbientLight,DirectionalLight,Mesh,MeshBasicMaterial,MeshStandardMaterial,BoxGeometry,PlaneGeometry})
+import {
+  AmbientLight,
+  DirectionalLight,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  BoxGeometry,
+  PlaneGeometry,
+} from "three";
+extend({
+  Group,
+  AmbientLight,
+  DirectionalLight,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  BoxGeometry,
+  PlaneGeometry,
+});
 const Rounded = extend(RoundedBoxGeometry);
-type Props = { motion: Motion; visible: boolean; fail: () => void };
+type Props = {
+  canvas: HTMLCanvasElement;
+  motion: Motion;
+  visible: boolean;
+  fail: () => void;
+};
 function Screens({
   motion,
   textures,
@@ -39,6 +61,11 @@ function Screens({
     if (canvas.hidden) return;
     const s = value.current;
     const dt = Math.min(delta, 0.045);
+    if (Math.abs(s.pos - motion.target) > 2.5) {
+      s.pos +=
+        textures.length * Math.round((motion.target - s.pos) / textures.length);
+      s.v = 0;
+    }
     // Subpasos para que un fotograma lento no desestabilice el resorte.
     const steps = Math.ceil(dt * 120) || 1;
     for (let i = 0; i < steps; i++) {
@@ -123,12 +150,15 @@ function Screens({
   );
 }
 
-export default function ProjectCarousel3D({ motion, visible, fail }: Props) {
-  const ref = useRef<HTMLCanvasElement>(null);
+export default function ProjectCarousel3D({
+  canvas,
+  motion,
+  visible,
+  fail,
+}: Props) {
   const failRef = useRef(fail);
   failRef.current = fail;
   useEffect(() => {
-    const canvas = ref.current!;
     const context = canvas.getContext("webgl2", {
       alpha: true,
       antialias: true,
@@ -185,10 +215,9 @@ export default function ProjectCarousel3D({ motion, visible, fail }: Props) {
       root.unmount();
       textures.forEach((t) => t.dispose());
     };
-  }, [motion]);
+  }, [motion, canvas]);
   useEffect(() => {
     if (visible) motion.wake();
   }, [visible, motion]);
-  return <canvas aria-hidden="true" hidden={!visible} ref={ref} />;
+  return <></>;
 }
-
