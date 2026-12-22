@@ -76,15 +76,12 @@ export function Projects() {
             <Capture project={project} />
             <small>{project.category}</small>
             <h3>{project.name}</h3>
-            <p>
-              {project.problem} {project.solution}
-            </p>
-            <Flow project={project} />
+            <p>{project.summary}</p>
             <p>
               <strong>Mi aporte. </strong>
-              {project.role}
+              {project.highlight}
             </p>
-            <code>{project.stack}</code>
+            <code>{project.technologies.join(" · ")}</code>
             <div className="actions">
               <a
                 className="btn"
@@ -101,6 +98,25 @@ export function Projects() {
     </section>
   );
 }
+function References({
+  links,
+  project,
+}: {
+  links: Project["sources"];
+  project?: Project;
+}) {
+  return (
+    <div className="sources">
+      {project && <CodeLink project={project} />}
+      {links.map(([label, url]) => (
+        <a key={url} href={url}>
+          {label}
+          <ArrowUpRight />
+        </a>
+      ))}
+    </div>
+  );
+}
 export function Study({ project: p }: { project: Project }) {
   const next = projects[(projects.indexOf(p) + 1) % projects.length];
   return (
@@ -113,28 +129,38 @@ export function Study({ project: p }: { project: Project }) {
       <p className="lead">
         {p.problem} {p.solution}
       </p>
-      <code>{p.stack}</code>
+      <div className="reading">
+        <p>{p.context}</p>
+        <h2>Mi rol y alcance</h2>
+        <p>{p.role}</p>
+        {p.team && <p>{p.team}</p>}
+      </div>
       <Capture project={p} large />
       <div className="reading">
-        <h2>Quién lo usa</h2>
-        <p>{p.context}</p>
-        <h2>Cómo funciona</h2>
-        <Flow project={p} />
-        <p>{p.architecture}</p>
-        <h2>Decisiones de diseño</h2>
+        <h2>Mis contribuciones</h2>
+        {p.contributions.map(({ title, detail, evidence }) => (
+          <div className="contribution" key={title}>
+            <h3>{title}</h3>
+            <p>{detail}</p>
+            <References links={evidence} />
+          </div>
+        ))}
+        <h2>Decisiones técnicas</h2>
         <p>{p.decision}</p>
         <h2>El reto técnico</h2>
         <p>{p.challenge}</p>
-        <h2>Mi participación</h2>
-        <p>{p.role}</p>
-        <div className="sources">
-          <CodeLink project={p} />
-          {p.sources.map(([label, url]) => (
-            <a key={url} href={url}>
-              {label} <ArrowUpRight />
-            </a>
-          ))}
-        </div>
+        <h2>Arquitectura y tecnologías</h2>
+        <Flow project={p} />
+        <p>{p.architecture}</p>
+        <code>{p.stack}</code>
+        {p.result && (
+          <>
+            <h2>Resultados comprobables</h2>
+            <p>{p.result}</p>
+          </>
+        )}
+        <h2>Código y referencias</h2>
+        <References links={p.sources} project={p} />
       </div>
       <a className="next" href={casePath(next)}>
         Siguiente caso · {next.name}

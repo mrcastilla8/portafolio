@@ -44,6 +44,13 @@ for (const [width, height, name] of [
         await page
           .locator("aside")
           .screenshot({ path: "evidencias/esquema.png" });
+      const cards = page.locator(".collection article");
+      await expect(cards).toHaveCount(4);
+      await expect(cards.locator(".flow")).toHaveCount(0);
+      for (const [i, p] of projects.entries()) {
+        await expect(cards.nth(i).locator("h3")).toHaveText(p.name);
+        await expect(cards.nth(i)).toContainText(p.highlight);
+      }
       const shots = page.locator(".collection img");
       await expect(shots).toHaveCount(4);
       for (const shot of await shots.all()) {
@@ -129,7 +136,10 @@ test("contenido sin JavaScript", async ({ browser }) => {
   for (const p of projects) {
     await page.goto(casePath(p));
     await expect(page.locator("h1")).toHaveText(p.name);
-    await expect(page.locator(".reading")).toContainText(p.role);
+    await expect(page.locator(".study")).toContainText(p.role);
+    await expect(page.locator(".contribution")).toHaveCount(
+      p.contributions.length,
+    );
   }
   await page.close();
 });

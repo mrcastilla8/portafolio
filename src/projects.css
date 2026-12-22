@@ -6,7 +6,7 @@
 .collection article {
   display: grid;
   grid-template-rows: subgrid;
-  grid-row: span 8;
+  grid-row: span 7;
   align-items: start;
   padding-bottom: 64px;
 }
@@ -58,7 +58,6 @@ figure,
   font-size: 14px;
   font-weight: 500;
   padding: 12px 0;
-  border-bottom: 1px solid var(--line);
 }
 .legend span {
   color: var(--highlight);
@@ -72,11 +71,11 @@ figure,
   flex: none;
 }
 .collection small {
-  margin: 26px 0 12px;
+  margin: 12px 0 10px;
 }
 .collection p {
   font-size: 17px;
-  margin-top: 14px;
+  margin-top: 10px;
 }
 .flow {
   padding: 16px 0;
@@ -92,7 +91,7 @@ figure,
   color: var(--highlight);
 }
 .collection code {
-  margin: 16px 0 24px;
+  margin: 14px 0 18px;
   font-size: 13px;
 }
 .collection .actions {
@@ -210,6 +209,24 @@ figure,
 .reading p {
   margin: 12px 0;
   max-width: none;
+}
+.contribution {
+  margin-top: 26px;
+}
+.contribution h3 {
+  font-size: 21px;
+  letter-spacing: -0.035em;
+}
+.contribution .sources {
+  margin-top: 0;
+  font-size: 15px;
+}
+.contribution p {
+  margin-bottom: 4px;
+}
+.reading code {
+  display: block;
+  line-height: 1.6;
 }
 .sources {
   flex-wrap: wrap;
