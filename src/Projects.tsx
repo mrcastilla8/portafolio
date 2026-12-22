@@ -1,4 +1,11 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2 } from "lucide-react";
+import { useRef, useState } from "react";
+import {
+  X,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Maximize2,
+} from "lucide-react";
 import { casePath, projects, type Project } from "./content";
 
 function Capture({
@@ -9,10 +16,34 @@ function Capture({
   large?: boolean;
 }) {
   const { slug, image } = project;
+  const viewer = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const [zoom, setZoom] = useState(false);
   const file = "/proyectos/" + slug;
   return (
     <figure>
-      <a className="photo" href={file + ".webp"}>
+      <a
+        className="photo"
+        href={file + ".webp"}
+        target="_blank"
+        rel="noopener"
+        aria-haspopup="dialog"
+        onClick={(event) => {
+          const dialog = viewer.current;
+          if (
+            !dialog?.showModal ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            event.altKey
+          )
+            return;
+          event.preventDefault();
+          event.currentTarget.focus({ preventScroll: true });
+          setOpen(true);
+          dialog.showModal();
+        }}
+      >
         <span className="capture">
           <img
             src={file + ".webp"}
@@ -39,6 +70,52 @@ function Capture({
           </span>
         </span>
       </a>
+      <dialog
+        className="viewer"
+        ref={viewer}
+        aria-label={"Captura de " + project.name}
+        onClose={() => {
+          setOpen(false);
+          setZoom(false);
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <div className="viewer-bar">
+          <strong>{project.name}</strong>
+          <button
+            type="button"
+            onClick={() => viewer.current?.close()}
+            aria-label="Cerrar captura"
+          >
+            <X aria-hidden="true" />
+          </button>
+        </div>
+        {open && (
+          <div
+            className="viewer-body"
+            key={String(zoom)}
+            tabIndex={zoom ? 0 : undefined}
+            role="region"
+            aria-label="Imagen de la aplicación"
+          >
+            <img
+              src={file + ".webp"}
+              alt={image.alt}
+              width={image.width}
+              height={image.height}
+              className={zoom ? "original" : undefined}
+            />
+          </div>
+        )}
+        <div className="viewer-controls">
+          <span>{image.caption}</span>
+          <button type="button" onClick={() => setZoom(!zoom)}>
+            {zoom ? "Ajustar" : "Ver al 100 %"}
+          </button>
+        </div>
+      </dialog>
     </figure>
   );
 }

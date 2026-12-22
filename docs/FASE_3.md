@@ -25,7 +25,7 @@ El hero entraba como un bloque de 400 ms. Las cuatro fichas ya separaban sus tre
 | Interacción | Cambio respecto a la auditoría | Propósito | Sin movimiento |
 | --- | --- | --- | --- |
 | Hero | Saludo, título, descripción, acciones y esquema, cada 60 ms. Desde 88 % de opacidad y 6 px durante 420 ms. Termina en 660 ms. | Expresivo, presenta la jerarquía una sola vez por carga | Todo visible de inmediato |
-| Ampliar | Marco activo, subrayado y énfasis del icono. Sin escalado de la imagen al presionar | Funcional, señala el destino WebP | Marco, subrayado y contorno |
+| Ampliar | Marco activo, subrayado y énfasis del icono. Sin escalado de la imagen al presionar | Funcional, abre la captura en el visor | Marco, subrayado y contorno |
 | Ver caso y Código | Flecha horizontal para el caso, diagonal para el repositorio. Al pulsar vuelve al origen | Funcional, diferencia acciones independientes | Fondo, subrayado y contorno |
 | Menú | Abre en 300 ms y sale en 140 ms. Al cerrar se vuelve inerte inmediatamente. Escape restaura el foco. Se reinicia al cruzar 900 px | Funcional, muestra el estado y mantiene el orden de tabulación | Icono, borde y aria-expanded inmediatos |
 | Tema | Revelado lateral de 210 ms desde el lado del selector. Cada superficie conserva el contraste con su texto. Si falla localStorage se intenta sessionStorage y luego queda el estado del documento | Funcional, confirma el nuevo estado con icono y nombre accesible. El barrido es expresivo | Cambio directo |
@@ -53,3 +53,9 @@ Chrome 159 en Windows, compilación de producción servida localmente, sin limit
 En una ejecución sin grabación se observaron entradas de layout-shift y longtask mediante PerformanceObserver desde la carga, durante la alternancia de tema, apertura y cierre del menú, interacción con capturas y navegación al primer caso. Antes de precargar las tres fuentes latinas ya utilizadas se registraron desplazamientos iniciales de 0,0265 en móvil y hasta 0,0553 en el caso. Tras la precarga no se registraron desplazamientos ni tareas de 50 ms o más en esa pasada. Con grabación sí se observaron tres tareas iniciales de 86 a 116 ms. No se aisló su causa. Son muestras de laboratorio, sin estimación de métricas de campo.
 
 CSS comprimido de 3,28 a 3,90 kB y JavaScript de 78,27 a 78,48 kB según Vite. Sin cambios en dependencias, archivos de fuentes ni WebP. Los permisos de difusión siguen [pendientes](FASE_2.md#revisión-de-publicación). Quedan por probar dispositivos físicos, lector de pantalla y otros motores.
+
+## Ampliación de capturas en portada y casos
+
+La activación del enlace abre un diálogo nativo sin cambiar la URL. La imagen completa se carga al abrir. «Ver al 100 %» permite recorrer los detalles con desplazamiento táctil o teclado y «Ajustar» recupera la vista completa. Escape, el botón de cierre y la pulsación en el fondo devuelven el foco al enlace. Sin JavaScript o sin soporte para el diálogo, el enlace abre el WebP en otra pestaña y conserva la página de lectura.
+
+[Visor en móvil](../evidencias/aportes/visor-390.png) · [Visor en escritorio](../evidencias/aportes/visor-1440.png)

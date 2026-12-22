@@ -200,6 +200,9 @@ test("Portada y caso con movimiento normal y enlace nativo", async ({
   await page.goto("/");
   await page.locator(".collection .btn").first().click();
   await expect(page.locator(".study h1")).toBeVisible();
+  await page.evaluate(async () => {
+    await Promise.allSettled(document.getAnimations().map((a) => a.finished));
+  });
   await page.locator(".back").click();
   await expect(page).toHaveURL(/#proyectos$/);
   await expect(page.locator("#proyectos h2")).toBeInViewport();

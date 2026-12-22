@@ -293,3 +293,76 @@ figure,
     gap: 18px;
   }
 }
+
+html:has(.viewer[open]) {
+  overflow: hidden;
+}
+.viewer {
+  width: min(96vw, 1480px);
+  max-width: none;
+  max-height: 96dvh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.viewer::backdrop {
+  background: rgb(4 14 34 / 82%);
+}
+.viewer-bar,
+.viewer-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.viewer-controls {
+  font-size: 14px;
+  color: var(--body);
+}
+.viewer button {
+  flex: none;
+  color: var(--ink);
+}
+.viewer-controls button {
+  width: auto;
+  padding: 0 10px;
+}
+.viewer-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 64px;
+  background: var(--chart);
+}
+.viewer-body:focus-visible {
+  outline-offset: -4px;
+}
+.viewer-body img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 64dvh;
+  margin: auto;
+}
+.viewer-body img.original {
+  max-width: none;
+  max-height: none;
+}
+@media (max-height: 460px) {
+  .viewer-bar,
+  .viewer-controls {
+    padding-block: 8px;
+    font-size: 13px;
+  }
+  .viewer-body img {
+    max-height: 45dvh;
+  }
+}

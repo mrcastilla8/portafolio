@@ -203,21 +203,82 @@ for (const project of projects) {
     }
     const image = page.getByAltText(project.image.alt);
     await image.evaluate((img) => (img as HTMLImageElement).decode());
+    const readingUrl = page.url();
     await page.locator(".photo").focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL("/proyectos/" + project.slug + ".webp");
-    await expect(page.locator("img")).toHaveJSProperty(
+    await expect(page).toHaveURL(readingUrl);
+    const viewer = page.getByRole("dialog", {
+      name: "Captura de " + project.name,
+    });
+    await expect(viewer).toBeVisible();
+    await expect(
+      viewer.getByRole("button", { name: "Cerrar captura" }),
+    ).toBeFocused();
+    await viewer
+      .locator("img")
+      .evaluate((img) => (img as HTMLImageElement).decode());
+    await expect(viewer.locator("img")).toHaveJSProperty(
       "naturalWidth",
       project.image.width,
     );
-    await expect(page.locator("img")).toHaveJSProperty(
+    await expect(viewer.locator("img")).toHaveJSProperty(
       "naturalHeight",
       project.image.height,
     );
-    await page.goBack();
+    await page.keyboard.press("Escape");
+    await expect(viewer).toBeHidden();
+    await expect(page.locator(".photo")).toBeFocused();
     await page.locator(".back").click();
     await expect(page).toHaveURL("/#proyectos");
     expect(errors).toEqual([]);
     await context.close();
   });
 }
+
+test("Ampliar en portada, leer a tamaño real y recuperar la posición", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  await page.goto("/");
+  for (const [i, p] of projects.entries()) {
+    const link = page.locator(".photo").nth(i);
+    await link.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    const before = await page.evaluate(() => scrollY);
+    await link.locator("img").tap();
+    const viewer = page.getByRole("dialog", { name: "Captura de " + p.name });
+    await expect(viewer).toBeVisible();
+    await expect(page).toHaveURL("/");
+    const img = viewer.locator("img");
+    await img.evaluate((el) => (el as HTMLImageElement).decode());
+    expect((await img.boundingBox())!.width).toBeLessThanOrEqual(390);
+    await viewer.getByText("Ver al 100 %").tap();
+    await expect(img).toHaveCSS("width", p.image.width + "px");
+    const area = viewer.locator(".viewer-body");
+    expect(await area.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+      true,
+    );
+    if (i === 0) {
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map((v) => v.id)).toEqual([]);
+    }
+    await viewer.getByText("Ajustar").tap();
+    if (i % 2 === 0)
+      await viewer.getByRole("button", { name: "Cerrar captura" }).tap();
+    else await page.touchscreen.tap(2, 2);
+    await expect(viewer).toBeHidden();
+    await expect(link).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+  }
+  expect(errors).toEqual([]);
+  await context.close();
+});
