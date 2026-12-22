@@ -1,3 +1,4 @@
+import { memo, useEffect, useRef, useState, type PointerEvent } from "react";
 import {
   AudioLines,
   ArrowUpRight,
@@ -8,7 +9,7 @@ import {
 } from "lucide-react";
 import { projects } from "./content";
 
-function Wave() {
+const Wave = memo(function Wave() {
   return (
     <svg
       className="wave"
@@ -30,7 +31,8 @@ function Wave() {
         return (
           <path
             key={i}
-            stroke={x < 292 ? "var(--wave)" : "var(--cream)"}
+            data-zone={Math.floor(i / 25)}
+            stroke={"var(--cream)"}
             strokeWidth="2.6"
             strokeLinecap="round"
             d={
@@ -39,12 +41,58 @@ function Wave() {
           />
         );
       })}
-      <path stroke="var(--yellow)" d="M292 10V210" />
-      <circle cx="292" cy="10" r="5" fill="var(--yellow)" />
     </svg>
   );
-}
+});
+const stages = [
+  [
+    AppWindow,
+    "Captura",
+    "Audio por aplicación",
+    "La biblioteca nativa aísla el audio del proceso elegido.",
+  ],
+  [
+    SlidersHorizontal,
+    "Proceso",
+    "Filtros DSP en Python",
+    "Python convierte la señal a mono a 16 kHz y agrupa la voz.",
+  ],
+  [
+    Cpu,
+    "Inferencia",
+    "Voz a texto con Whisper",
+    "Whisper transcribe cada fragmento de voz en el equipo local.",
+  ],
+  [
+    Captions,
+    "Salida",
+    "Subtítulos en pantalla",
+    "La interfaz actualiza el segmento hasta recibir el texto final.",
+  ],
+] as const;
 export default function Signal() {
+  const [active, setActive] = useState(0);
+  const [ready, setReady] = useState(false);
+  const grid = useRef<HTMLDivElement>(null);
+  const frame = useRef(0);
+  useEffect(() => {
+    setReady(true);
+    return () => cancelAnimationFrame(frame.current);
+  }, []);
+  function select(i: number, x = (i + 0.5) / 4) {
+    cancelAnimationFrame(frame.current);
+    grid.current?.style.setProperty("--position", x * 100 + "%");
+    setActive(i);
+  }
+  function explore({ clientX }: PointerEvent) {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      const box = grid.current?.getBoundingClientRect();
+      if (!box?.width || box.bottom < 0 || box.top > innerHeight) return;
+      const x = Math.min(0.999, Math.max(0, (clientX - box.left) / box.width));
+      select(Math.floor(x * 4), x);
+    });
+  }
   return (
     <aside aria-label="Esquema de Live Whisper">
       <div className="panel">
@@ -58,30 +106,40 @@ export default function Signal() {
           <ArrowUpRight />
         </a>
       </div>
-      <div className="grid">
+      <div
+        className="grid"
+        ref={grid}
+        data-stage={active}
+        onPointerMove={explore}
+        onPointerDown={explore}
+      >
         <Wave />
+
+        {ready && <i />}
+        <div
+          onPointerMove={(e) => e.stopPropagation()}
+          onPointerDown={(e) => e.stopPropagation()}
+          className="signal-note"
+          aria-live="polite"
+        >
+          <span key={active}>{stages[active][3]}</span>
+        </div>
       </div>
       <ol className="pipeline" aria-label="Del audio a los subtítulos">
-        <li>
-          <AppWindow />
-          <strong>Captura</strong>
-          <span>Audio por aplicación</span>
-        </li>
-        <li>
-          <SlidersHorizontal />
-          <strong>Proceso</strong>
-          <span>Filtros DSP en Python</span>
-        </li>
-        <li>
-          <Cpu />
-          <strong>Inferencia</strong>
-          <span>Voz a texto con Whisper</span>
-        </li>
-        <li>
-          <Captions />
-          <strong>Salida</strong>
-          <span>Subtítulos en pantalla</span>
-        </li>
+        {stages.map(([Icon, name, detail], i) => (
+          <li key={name}>
+            <Icon />
+            <strong>{name}</strong>
+            <span>{detail}</span>
+            {ready && (
+              <button
+                aria-label={i === 1 ? "Procesamiento" : name}
+                aria-pressed={active === i}
+                onClick={() => select(i)}
+              />
+            )}
+          </li>
+        ))}
       </ol>
     </aside>
   );

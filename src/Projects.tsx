@@ -1,4 +1,11 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2 } from "lucide-react";
+import { Fragment, useRef, useState } from "react";
+import {
+  X,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Maximize2,
+} from "lucide-react";
 import { casePath, projects, type Project } from "./content";
 
 function Capture({
@@ -9,11 +16,46 @@ function Capture({
   large?: boolean;
 }) {
   const { slug, image } = project;
+  const viewer = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const [zoom, setZoom] = useState(false);
+  const [current, setCurrent] = useState(project);
+  const start = useRef<[number, number] | null>(null);
+  const index = projects.indexOf(current);
+  function step(delta: number) {
+    setZoom(false);
+    setCurrent(projects[(index + delta + projects.length) % projects.length]);
+  }
   const file = "/proyectos/" + slug;
   return (
     <figure>
-      <a className="photo" href={file + ".webp"}>
-        <span className="capture">
+      <a
+        className="photo"
+        href={file + ".webp"}
+        target="_blank"
+        rel="noopener"
+        aria-haspopup="dialog"
+        onClick={(event) => {
+          const dialog = viewer.current;
+          if (
+            !dialog?.showModal ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            event.altKey
+          )
+            return;
+          event.preventDefault();
+          event.currentTarget.focus({ preventScroll: true });
+          setCurrent(project);
+          setOpen(true);
+          dialog.showModal();
+        }}
+      >
+        <span
+          className="capture"
+          style={{ "--shot": "foto-" + slug } as React.CSSProperties}
+        >
           <img
             src={file + ".webp"}
             srcSet={
@@ -33,25 +75,197 @@ function Capture({
         </span>
         <span className="legend">
           {image.caption}
-          <span>
-            <Maximize2 />
+          <span className="enlarge">
+            <Maximize2 aria-hidden="true" />
             Ampliar
           </span>
         </span>
       </a>
+      <dialog
+        className="viewer"
+        ref={viewer}
+        onKeyDown={(e) => {
+          if (
+            zoom &&
+            e.target instanceof HTMLElement &&
+            e.target.closest(".viewer-body")
+          )
+            return;
+          if (!e.altKey && ["ArrowLeft", "ArrowRight"].includes(e.key)) {
+            e.preventDefault();
+            step(e.key === "ArrowLeft" ? -1 : 1);
+          }
+        }}
+        aria-label={"Captura de " + current.name}
+        onClose={() => {
+          setOpen(false);
+          setZoom(false);
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <div className="viewer-bar">
+          <strong>{current.name}</strong>
+          <button
+            type="button"
+            onClick={() => viewer.current?.close()}
+            aria-label="Cerrar captura"
+          >
+            <X aria-hidden="true" />
+          </button>
+        </div>
+        {open && (
+          <div
+            className="viewer-body"
+            key={current.slug + zoom}
+            onTouchStart={({ touches: t }) => {
+              start.current =
+                !zoom && t.length === 1 ? [t[0].clientX, t[0].clientY] : null;
+            }}
+            onTouchEnd={({ changedTouches }) => {
+              const point = changedTouches[0];
+              if (!start.current || zoom) return;
+              const dx = point.clientX - start.current[0];
+              if (
+                Math.abs(dx) >
+                Math.max(55, 2 * Math.abs(point.clientY - start.current[1]))
+              )
+                step(dx < 0 ? 1 : -1);
+              start.current = null;
+            }}
+            tabIndex={zoom ? 0 : undefined}
+            role="region"
+            aria-label="Imagen de la aplicación"
+          >
+            <img
+              src={"/proyectos/" + current.slug + ".webp"}
+              alt={current.image.alt}
+              width={current.image.width}
+              height={current.image.height}
+              className={zoom ? "original" : undefined}
+            />
+          </div>
+        )}
+        <div className="viewer-controls">
+          <span role="status">
+            {index + 1} de {projects.length} · {current.name} ·{" "}
+            {current.image.caption}
+          </span>
+          <button aria-label="Anterior" onClick={() => step(-1)}>
+            <ArrowLeft />
+          </button>
+          <button aria-label="Siguiente" onClick={() => step(1)}>
+            <ArrowRight />
+          </button>
+          <button type="button" onClick={() => setZoom(!zoom)}>
+            {zoom ? "Ajustar" : "Ver al 100 %"}
+          </button>
+        </div>
+      </dialog>
     </figure>
   );
 }
-function Flow({ project }: { project: Project }) {
+function Architecture({ project }: { project: Project }) {
+  const [pulse, setPulse] = useState("");
+  const tiers = project.diagram.map((row) =>
+    Array.isArray(row) ? row : [row],
+  );
+  const proofs = new Map(
+    project.contributions.flatMap((item) => item.evidence),
+  );
   return (
-    <ol className="flow" aria-label={"Flujo de " + project.name}>
-      {project.flow.map((step, index) => (
-        <li key={step}>
-          {index !== 0 && <ArrowRight aria-hidden="true" />}
-          {step}
-        </li>
-      ))}
-    </ol>
+    <div
+      className="blueprint"
+      style={{
+        gridTemplateRows: "auto auto " + "28px auto ".repeat(tiers.length - 1),
+      }}
+      role="radiogroup"
+      aria-label={"Arquitectura de " + project.name}
+    >
+      <div className="map-hint">
+        Selecciona un componente para explorar sus conexiones y mi aporte.
+      </div>
+      {tiers.map((row, i) => {
+        const next = tiers[i + 1];
+        const paths =
+          row.length === 2
+            ? ["M25 0V12H50", "M50 12V28", "M75 0V12H50"]
+            : next?.length === 2
+              ? ["M50 12H25V28", "M50 0V12", "M50 12H75V28"]
+              : ["M50 0V28"];
+        return (
+          <Fragment key={row[0].name}>
+            <div className="tier">
+              {row.map((node, j) => {
+                const id = "pieza-" + i + "-" + j;
+                return (
+                  <div className="unit" key={node.name}>
+                    <label
+                      className="piece"
+                      style={{
+                        gridRow: i * 2 + 2,
+                        gridColumn: row.length === 2 ? String(j + 1) : "1 / 3",
+                      }}
+                    >
+                      <input
+                        type="radio"
+                        name="arquitectura"
+                        onChange={() => setPulse(id)}
+                        defaultChecked={i === 0 && j === 0}
+                        aria-describedby={id}
+                      />
+                      <span>
+                        {node.name}
+                        <small>{node.tech}</small>
+                      </span>
+                    </label>
+                    <div className="explanation">
+                      <h3>{node.name}</h3>
+                      <div id={id}>
+                        <p>{node.connection}</p>
+                        <strong>Mi aporte</strong>
+                        <p>{node.work}</p>
+                      </div>
+                      <a href={proofs.get(node.proof)}>
+                        {node.proof}
+                        <ArrowUpRight aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {next && (
+              <div
+                className="wires"
+                aria-hidden="true"
+                style={{ gridRow: i * 2 + 3 }}
+              >
+                <svg
+                  key={pulse}
+                  data-pulse={!!pulse}
+                  viewBox="0 0 100 28"
+                  preserveAspectRatio="none"
+                >
+                  {paths.map((path) => (
+                    <path
+                      key={path}
+                      d={path}
+                      pathLength="100"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  ))}
+                </svg>
+                {next.map((item) => (
+                  <span key={item.name} />
+                ))}
+              </div>
+            )}
+          </Fragment>
+        );
+      })}
+    </div>
   );
 }
 function CodeLink({ project }: { project: Project }) {
@@ -76,15 +290,12 @@ export function Projects() {
             <Capture project={project} />
             <small>{project.category}</small>
             <h3>{project.name}</h3>
-            <p>
-              {project.problem} {project.solution}
-            </p>
-            <Flow project={project} />
+            <p>{project.summary}</p>
             <p>
               <strong>Mi aporte. </strong>
-              {project.role}
+              {project.highlight}
             </p>
-            <code>{project.stack}</code>
+            <code>{project.technologies.join(" · ")}</code>
             <div className="actions">
               <a
                 className="btn"
@@ -101,6 +312,25 @@ export function Projects() {
     </section>
   );
 }
+function References({
+  links,
+  project,
+}: {
+  links: Project["sources"];
+  project?: Project;
+}) {
+  return (
+    <div className="sources">
+      {project && <CodeLink project={project} />}
+      {links.map(([label, url]) => (
+        <a key={url} href={url}>
+          {label}
+          <ArrowUpRight />
+        </a>
+      ))}
+    </div>
+  );
+}
 export function Study({ project: p }: { project: Project }) {
   const next = projects[(projects.indexOf(p) + 1) % projects.length];
   return (
@@ -113,28 +343,38 @@ export function Study({ project: p }: { project: Project }) {
       <p className="lead">
         {p.problem} {p.solution}
       </p>
-      <code>{p.stack}</code>
+      <div className="reading">
+        <p>{p.context}</p>
+        <h2>Mi rol y alcance</h2>
+        <p>{p.role}</p>
+        {p.team && <p>{p.team}</p>}
+      </div>
       <Capture project={p} large />
       <div className="reading">
-        <h2>Quién lo usa</h2>
-        <p>{p.context}</p>
-        <h2>Cómo funciona</h2>
-        <Flow project={p} />
-        <p>{p.architecture}</p>
-        <h2>Decisiones de diseño</h2>
+        <h2>Mis contribuciones</h2>
+        {p.contributions.map(({ title, detail, evidence }) => (
+          <div className="contribution" key={title}>
+            <h3>{title}</h3>
+            <p>{detail}</p>
+            <References links={evidence} />
+          </div>
+        ))}
+        <h2>Decisiones técnicas</h2>
         <p>{p.decision}</p>
         <h2>El reto técnico</h2>
         <p>{p.challenge}</p>
-        <h2>Mi participación</h2>
-        <p>{p.role}</p>
-        <div className="sources">
-          <CodeLink project={p} />
-          {p.sources.map(([label, url]) => (
-            <a key={url} href={url}>
-              {label} <ArrowUpRight />
-            </a>
-          ))}
-        </div>
+        <h2 id="arquitectura">Arquitectura y tecnologías</h2>
+        <Architecture project={p} />
+        <p>{p.architecture}</p>
+        <code>{p.stack}</code>
+        {p.result && (
+          <>
+            <h2>Resultados comprobables</h2>
+            <p>{p.result}</p>
+          </>
+        )}
+        <h2>Código y referencias</h2>
+        <References links={p.sources} project={p} />
       </div>
       <a className="next" href={casePath(next)}>
         Siguiente caso · {next.name}

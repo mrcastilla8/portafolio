@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -8,21 +8,106 @@ import {
   Menu,
   X,
   Mail,
+  Copy,
+  Check,
 } from "lucide-react";
 import Signal from "./Signal";
 import { Projects, Study } from "./Projects";
 import { type Project, profile } from "./content";
 
+function CopyEmail() {
+  const [state, setState] = useState("idle");
+  const timer = useRef<number>(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  async function copy() {
+    clearTimeout(timer.current);
+    setState("pending");
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setState("done");
+      timer.current = window.setTimeout(() => setState("idle"), 2400);
+    } catch {
+      setState("failed");
+    }
+  }
+  return (
+    <div className="copy">
+      <button disabled={state === "pending"} onClick={copy}>
+        {state === "done" ? (
+          <>
+            <Check aria-hidden />
+            ¡Copiado!
+            <i aria-hidden />
+          </>
+        ) : (
+          <>
+            <Copy aria-hidden />
+            {state === "pending" ? "Copiando…" : "Copiar correo"}
+          </>
+        )}
+      </button>
+      <div role="status">
+        {state === "done" ? (
+          "¡Copiado!"
+        ) : state === "failed" ? (
+          <>
+            Copia manualmente{" "}
+            <input
+              aria-label="Correo"
+              readOnly
+              value={profile.email}
+              onFocus={(e) => e.target.select()}
+            />
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
+}
 function Header({ home }: { home: string }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const query = matchMedia("(max-width: 900px)");
+    function sync() {
+      setCompact(query.matches);
+      setOpen(false);
+    }
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+
   function change() {
     const el = document.documentElement;
-    el.dataset.tema = el.dataset.tema === "oscuro" ? "claro" : "oscuro";
+    const next = el.dataset.tema === "oscuro" ? "claro" : "oscuro";
+    function update() {
+      el.dataset.tema = next;
+    }
+    if (
+      document.startViewTransition &&
+      CSS.supports("selector(:active-view-transition-type(tema))") &&
+      matchMedia("(prefers-reduced-motion: no-preference)").matches
+    ) {
+      document.startViewTransition({ update, types: ["tema"] });
+    } else {
+      update();
+    }
     try {
-      localStorage.setItem("tema", el.dataset.tema);
+      localStorage.setItem("tema", next);
     } catch {
-      /* El tema sigue activo en la página */
+      try {
+        sessionStorage.setItem("tema", next);
+      } catch {
+        /* Con ambos almacenes bloqueados se conserva el tema del documento. */
+      }
+      return;
+    }
+    try {
+      sessionStorage.removeItem("tema");
+    } catch {
+      /* La preferencia ya está guardada en el almacenamiento local. */
     }
   }
   return (
@@ -62,11 +147,11 @@ function Header({ home }: { home: string }) {
           aria-label="Menú"
           aria-expanded={open}
           aria-controls="nav"
-          onClick={() => setOpen(!open)}
+          onClick={() => setOpen((visible) => !visible)}
         >
           {open ? <X /> : <Menu />}
         </button>
-        <nav id="nav" className={open ? "open" : ""}>
+        <nav id="nav" inert={compact && !open} className={open ? "open" : ""}>
           <a href={home + "#proyectos"}>Proyectos</a>
           <a href={home + "#enfoque"}>Enfoque</a>
           <a href={home + "#contacto"}>Contacto</a>
@@ -138,6 +223,7 @@ export default function App({ project }: { project?: Project }) {
                   {profile.email}
                   <Mail />
                 </a>
+                <CopyEmail />
                 <a href={profile.github}>
                   GitHub <ArrowUpRight />
                 </a>

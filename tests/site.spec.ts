@@ -39,11 +39,18 @@ for (const [width, height, name] of [
       if (mobile)
         expect(
           (await page.locator("aside").boundingBox())!.height,
-        ).toBeLessThan(270);
+        ).toBeLessThan(470);
       if (width === 1440 && mode === "oscuro")
         await page
           .locator("aside")
           .screenshot({ path: "evidencias/esquema.png" });
+      const cards = page.locator(".collection article");
+      await expect(cards).toHaveCount(4);
+      await expect(cards.locator(".blueprint")).toHaveCount(0);
+      for (const [i, p] of projects.entries()) {
+        await expect(cards.nth(i).locator("h3")).toHaveText(p.name);
+        await expect(cards.nth(i)).toContainText(p.highlight);
+      }
       const shots = page.locator(".collection img");
       await expect(shots).toHaveCount(4);
       for (const shot of await shots.all()) {
@@ -129,7 +136,14 @@ test("contenido sin JavaScript", async ({ browser }) => {
   for (const p of projects) {
     await page.goto(casePath(p));
     await expect(page.locator("h1")).toHaveText(p.name);
-    await expect(page.locator(".reading")).toContainText(p.role);
+    await expect(page.locator(".study")).toContainText(p.role);
+    await page.getByRole("radio").last().check();
+    await expect(page.locator(".explanation:visible")).toContainText(
+      p.diagram.flat().at(-1)!.work,
+    );
+    await expect(page.locator(".contribution")).toHaveCount(
+      p.contributions.length,
+    );
   }
   await page.close();
 });
@@ -171,6 +185,21 @@ for (const project of projects) {
         "data-tema",
         width === 390 || width === 768 ? "oscuro" : "claro",
       );
+      const map = page.getByRole("radiogroup");
+      const nodes = map.getByRole("radio");
+      await nodes.first().check();
+      await nodes.first().focus();
+      const panel = map.locator(".explanation:visible");
+      for (const [index, node] of project.diagram.flat().entries()) {
+        if (index) await page.keyboard.press("ArrowDown");
+        await expect(nodes.nth(index)).toBeChecked();
+        await expect(panel).toContainText(node.connection);
+        await expect(panel).toContainText(node.work);
+        await expect(
+          panel.getByRole("link", { name: node.proof }),
+        ).toHaveAttribute("href", /^https:\/\/github.com\//);
+        await expect(panel).toHaveCSS("animation-name", "none");
+      }
       await page.evaluate(() => document.fonts.ready);
       expect(
         await page.evaluate(
@@ -193,21 +222,100 @@ for (const project of projects) {
     }
     const image = page.getByAltText(project.image.alt);
     await image.evaluate((img) => (img as HTMLImageElement).decode());
+    const readingUrl = page.url();
     await page.locator(".photo").focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL("/proyectos/" + project.slug + ".webp");
-    await expect(page.locator("img")).toHaveJSProperty(
+    await expect(page).toHaveURL(readingUrl);
+    const viewer = page.getByRole("dialog", {
+      name: "Captura de " + project.name,
+    });
+    await expect(viewer).toBeVisible();
+    await expect(
+      viewer.getByRole("button", { name: "Cerrar captura" }),
+    ).toBeFocused();
+    await viewer
+      .locator("img")
+      .evaluate((img) => (img as HTMLImageElement).decode());
+    await expect(viewer.locator("img")).toHaveJSProperty(
       "naturalWidth",
       project.image.width,
     );
-    await expect(page.locator("img")).toHaveJSProperty(
+    await expect(viewer.locator("img")).toHaveJSProperty(
       "naturalHeight",
       project.image.height,
     );
-    await page.goBack();
+    await page.keyboard.press("Escape");
+    await expect(viewer).toBeHidden();
+    await expect(page.locator(".photo")).toBeFocused();
     await page.locator(".back").click();
     await expect(page).toHaveURL("/#proyectos");
     expect(errors).toEqual([]);
     await context.close();
   });
 }
+
+test("Ampliar en portada, leer a tamaño real y recuperar la posición", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  await page.goto("/");
+  for (const [i, p] of projects.entries()) {
+    const link = page.locator(".photo").nth(i);
+    await link.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    const before = await page.evaluate(() => scrollY);
+    await link.locator("img").tap();
+    const viewer = page.getByRole("dialog", { name: "Captura de " + p.name });
+    await expect(viewer).toBeVisible();
+    await expect(page).toHaveURL("/");
+    const img = viewer.locator("img");
+    await img.evaluate((el) => (el as HTMLImageElement).decode());
+    expect((await img.boundingBox())!.width).toBeLessThanOrEqual(390);
+    await viewer.getByText("Ver al 100 %").tap();
+    await expect(img).toHaveCSS("width", p.image.width + "px");
+    const area = viewer.locator(".viewer-body");
+    expect(await area.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+      true,
+    );
+    if (i === 0) {
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map((v) => v.id)).toEqual([]);
+    }
+    await viewer.getByText("Ajustar").tap();
+    if (i % 2 === 0)
+      await viewer.getByRole("button", { name: "Cerrar captura" }).tap();
+    else await page.touchscreen.tap(2, 2);
+    await expect(viewer).toBeHidden();
+    await expect(link).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+  }
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
+test("Diagrama táctil con movimiento y altura estable", async ({ browser }) => {
+  const page = await browser.newPage({
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "no-preference",
+  });
+  await page.goto(casePath(projects[2]) + "#arquitectura");
+  await page.evaluate(() => document.fonts.ready);
+  const map = page.getByRole("radiogroup");
+  const height = await map.evaluate((el) => el.clientHeight);
+  await map.locator("label").nth(1).tap();
+  await expect(map.getByRole("radio").nth(1)).toBeChecked();
+  const panel = map.locator(".explanation:visible");
+  await expect(panel).toHaveCSS("animation-name", "reveal-node");
+  expect(await map.evaluate((el) => el.clientHeight)).toBe(height);
+  await page.close();
+});
