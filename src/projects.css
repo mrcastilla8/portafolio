@@ -461,6 +461,7 @@ html:has(.viewer[open]) {
 }
 .tier:has(:checked) + .wires,
 .wires:has(+ .tier :checked) {
+  --flow: flow;
   color: var(--highlight);
 }
 .wires path {
@@ -476,6 +477,7 @@ html:has(.viewer[open]) {
 .wires:has(+ .tier .unit:nth-child(2) :checked)
   :is(path:first-child, span:first-of-type) {
   color: var(--body);
+  --flow: none;
   stroke: currentColor;
 }
 .explanation {
@@ -547,5 +549,23 @@ html:has(.viewer[open]) {
   }
   .piece:has(:checked) {
     border: 2px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wires svg[data-pulse="true"] path {
+    animation: var(--flow, none) 320ms ease-out;
+  }
+  @keyframes flow {
+    from {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      stroke-width: 4;
+    }
+    to {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 0;
+      stroke-width: 1.5;
+    }
   }
 }

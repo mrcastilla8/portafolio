@@ -120,6 +120,7 @@ function Capture({
   );
 }
 function Architecture({ project }: { project: Project }) {
+  const [pulse, setPulse] = useState("");
   const tiers = project.diagram.map((row) =>
     Array.isArray(row) ? row : [row],
   );
@@ -163,6 +164,7 @@ function Architecture({ project }: { project: Project }) {
                       <input
                         type="radio"
                         name="arquitectura"
+                        onChange={() => setPulse(id)}
                         defaultChecked={i === 0 && j === 0}
                         aria-describedby={id}
                       />
@@ -193,11 +195,17 @@ function Architecture({ project }: { project: Project }) {
                 aria-hidden="true"
                 style={{ gridRow: i * 2 + 3 }}
               >
-                <svg viewBox="0 0 100 28" preserveAspectRatio="none">
+                <svg
+                  key={pulse}
+                  data-pulse={!!pulse}
+                  viewBox="0 0 100 28"
+                  preserveAspectRatio="none"
+                >
                   {paths.map((path) => (
                     <path
                       key={path}
                       d={path}
+                      pathLength="100"
                       vectorEffect="non-scaling-stroke"
                     />
                   ))}

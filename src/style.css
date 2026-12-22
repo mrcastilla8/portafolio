@@ -515,8 +515,8 @@ button:active {
   color: var(--yellow);
 }
 @media (max-width: 900px) {
-  .grid {
-    display: none;
+  .wave {
+    height: 82px;
   }
   .panel {
     padding: 0 14px;
@@ -571,5 +571,71 @@ button:active {
   .pipeline li {
     grid-template-columns: 24px 74px 1fr;
     gap: 6px;
+  }
+}
+
+.grid {
+  position: relative;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.grid i {
+  position: absolute;
+  left: clamp(5px, var(--position, 12.5%), 100% - 5px);
+  top: 8px;
+  height: calc(100% - 16px);
+  width: 2px;
+  background: var(--yellow);
+  pointer-events: none;
+}
+.grid i:before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  background: inherit;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.grid[data-stage="0"] [data-zone="0"],
+.grid[data-stage="1"] [data-zone="1"],
+.grid[data-stage="2"] [data-zone="2"],
+.grid[data-stage="3"] [data-zone="3"] {
+  stroke: var(--wave);
+  stroke-width: 4;
+}
+.signal-note {
+  display: flex;
+  align-items: center;
+  min-height: 72px;
+  padding: 6px 20px;
+  color: white;
+  background: var(--chart);
+  font-size: 14px;
+  line-height: 20px;
+  position: relative;
+  cursor: text;
+}
+.pipeline li {
+  min-height: 44px;
+}
+.pipeline button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+}
+.pipeline button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--rust) 10%, transparent);
+}
+.pipeline button[aria-pressed="true"] {
+  box-shadow: inset -4px 0 var(--rust);
+}
+.pipeline li:has([aria-pressed="true"]) {
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .signal-note span {
+    animation: enter 160ms;
   }
 }

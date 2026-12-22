@@ -39,7 +39,7 @@ for (const [width, height, name] of [
       if (mobile)
         expect(
           (await page.locator("aside").boundingBox())!.height,
-        ).toBeLessThan(270);
+        ).toBeLessThan(470);
       if (width === 1440 && mode === "oscuro")
         await page
           .locator("aside")
