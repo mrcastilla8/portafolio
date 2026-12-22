@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "editorialStatus": "borrador; verificar contribución y capturas antes de publicar",
+  "owner": {
+    "name": "Marco Castilla",
+    "title": "Estudiante de Ingeniería de Software",
+    "university": "Universidad Nacional Mayor de San Marcos",
+    "profile": "https://github.com/mrcastilla8",
+    "linkedin": "https://www.linkedin.com/in/marco-castillla/",
+    "email": "marecahu02@gmail.com"
+  },
+  "featured": [
+    {
+      "slug": "live-whisper-assistant",
+      "title": "Live Whisper Assistant",
+      "category": [
+        "Tiempo real",
+        "IA aplicada",
+        "Software de escritorio"
+      ],
+      "summary": "Captura selectiva de audio por proceso, procesamiento DSP y transcripción local con GPU.",
+      "tech": [
+        "C++17",
+        "WASAPI",
+        "Python",
+        "faster-whisper",
+        "CTranslate2",
+        "PyQt6"
+      ],
+      "sourceUrl": "https://github.com/mrcastilla8/Live-Whisper-Assistant",
+      "demoUrl": null,
+      "roleClaim": "Proyecto presentado como propio en perfil de GitHub; validar componentes individuales antes de titularlos",
+      "evidenceToVerify": [
+        "capturas reales de interfaz",
+        "trazado arquitectónico desde código",
+        "latencia contextualizada si se publica"
+      ]
+    },
+    {
+      "slug": "marketing-crm",
+      "title": "Marketing CRM",
+      "category": [
+        "Full-stack",
+        "Producto",
+        "Automatización"
+      ],
+      "summary": "Plataforma para gestionar campañas, leads y telemarketing con seguridad por roles e integración de IA.",
+      "tech": [
+        "Java",
+        "Spring Boot",
+        "React",
+        "TypeScript",
+        "MySQL",
+        "WebSockets",
+        "Gemini"
+      ],
+      "sourceUrl": "https://github.com/mrcastilla8/Marketing-CRM",
+      "demoUrl": "https://marketing-crm-pearl.vercel.app",
+      "demoStatus": "No verificada accesibilidad y autenticación en esta auditoría",
+      "roleClaim": "Participación full-stack declarada; atribuir módulos específicos solo con evidencia",
+      "evidenceToVerify": [
+        "capturas sin datos personales",
+        "demo pública/login",
+        "PRs o commits de contribución"
+      ]
+    },
+    {
+      "slug": "sgpi",
+      "title": "SGPI · Investigación FISI-UNMSM",
+      "category": [
+        "Datos",
+        "Software",
+        "ETL"
+      ],
+      "summary": "Centralización y conciliación de datos de investigadores, proyectos y publicaciones académicas.",
+      "tech": [
+        "Python",
+        "FastAPI",
+        "Next.js",
+        "PostgreSQL",
+        "OCR",
+        "ETL"
+      ],
+      "sourceUrl": "https://github.com/mrcastilla8/JP-SAC",
+      "demoUrl": null,
+      "roleClaim": "Descripción tomada del perfil del propietario; revisar estructura y autoría",
+      "evidenceToVerify": [
+        "estructura actual de repositorio",
+        "fuentes ETL y cifras",
+        "capturas/diagrama propio"
+      ]
+    }
+  ],
+  "secondaryCandidates": [
+    {
+      "name": "Wankas E-Commerce",
+      "sourceUrl": "https://github.com/mrcastilla8/deploy-wankas",
+      "publicationStatus": "pendiente de validación de aportes y permisos"
+    },
+    {
+      "name": "Proyecto BI Olist",
+      "sourceUrl": "https://github.com/mrcastilla8/Proyecto-BI",
+      "publicationStatus": "no mostrar como sistema terminado; README indica bootstrap"
+    }
+  ]
+}
