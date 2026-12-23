@@ -11,7 +11,7 @@ import {
   Copy,
   Check,
 } from "lucide-react";
-import Signal from "./Signal";
+import HeroPendant from "./HeroPendant";
 import { Projects, Study } from "./Projects";
 import { type Project, profile } from "./content";
 
@@ -179,13 +179,14 @@ export default function App({ project }: { project?: Project }) {
               <div>
                 <small>Hola, soy Marco Castilla</small>
                 <h1>
-                  Construyo
-                  <br />
-                  software que
-                  <br />
-                  <u>resuelve</u>
-                  <br />
-                  <em>problemas reales.</em>
+                  <span>Construyo</span>
+                  <span>software que</span>
+                  <span>
+                    <u>resuelve</u>
+                  </span>
+                  <span>
+                    <em>problemas reales.</em>
+                  </span>
                 </h1>
                 <p>
                   Soy estudiante de{" "}
@@ -202,7 +203,7 @@ export default function App({ project }: { project?: Project }) {
                   </a>
                 </div>
               </div>
-              <Signal />
+              <HeroPendant />
             </section>
             <Projects />
             <section tabIndex={-1} id="enfoque">

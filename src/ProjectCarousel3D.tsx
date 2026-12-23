@@ -1,3 +1,4 @@
+import { PendantScene } from "./PendantScene";
 import { useEffect, useRef } from "react";
 import { extend, createRoot, useFrame, useThree } from "@react-three/fiber";
 import {
@@ -43,6 +44,7 @@ function readingDpr(width: number, height: number) {
 }
 const Rounded = extend(RoundedBoxGeometry);
 type Props = {
+  portrait: HTMLElement | null;
   solo?: Project;
   ready: () => void;
   canvas: HTMLCanvasElement;
@@ -100,7 +102,8 @@ function Screens({
     };
   }, [motion, invalidate, canvas]);
   useFrame(({ size, camera, setDpr }, delta) => {
-    if (canvas.hidden || !canvas.isConnected) return;
+    if (canvas.hidden || !canvas.isConnected || !canvas.closest(".capture"))
+      return;
     // Contar solo cuadros consecutivos de una animación, nunca la pausa en reposo.
     if (canvas.dataset.moving === "true" && slow.current >= 0) {
       slow.current =
@@ -360,79 +363,107 @@ export default function ProjectCarousel3D({
   canvas,
   motion,
   visible,
+  portrait,
   fail,
   solo,
   ready,
 }: Props) {
-  const failRef = useRef(fail);
-  failRef.current = fail;
+  const callbacks = useRef({ fail, ready });
+  callbacks.current = { fail, ready };
+  const renderer = useRef<ReturnType<typeof createRoot> | null>(null);
   useEffect(() => {
-    const context = canvas.getContext("webgl2", {
-      alpha: true,
-      antialias: true,
-      powerPreference: "low-power",
-    });
-    if (!context) {
-      failRef.current();
-      return;
-    }
     const root = createRoot(canvas);
-    let disposed = false;
-    const error = () => {
-      if (!disposed) failRef.current();
+    renderer.current = root;
+    const lost = () => callbacks.current.fail();
+    canvas.addEventListener("webglcontextlost", lost);
+    return () => {
+      canvas.removeEventListener("webglcontextlost", lost);
+      root.unmount();
+      renderer.current = null;
     };
-    canvas.addEventListener("webglcontextlost", error);
+  }, [canvas]);
+
+  useEffect(() => {
+    const root = renderer.current!;
+    const host = portrait ?? canvas.parentElement;
+    if (!host) return;
+    let disposed = false;
+    let mounted = false;
+    delete canvas.dataset.ready;
+    delete canvas.dataset.moving;
+    const error = () => {
+      if (!disposed && !portrait) callbacks.current.fail();
+    };
+    async function resize() {
+      if (disposed || !host) return;
+      const { clientWidth: width, clientHeight: height } = host;
+      if (!width || !height) return;
+      await root.configure({
+        gl: {
+          context: canvas.getContext("webgl2")!,
+          alpha: true,
+          antialias: true,
+        },
+        camera: { position: [0, 0, 12], fov: 27 },
+        size: { width, height, top: 0, left: 0 },
+        dpr: portrait
+          ? Math.min(devicePixelRatio, 1.5)
+          : readingDpr(width, height),
+        frameloop: "demand",
+      });
+    }
+    const observer = new ResizeObserver(() => void resize().catch(error));
+    observer.observe(host);
     const loader = new TextureLoader();
     const items = solo ? [solo] : projects;
-    const textures = items.map((p) =>
+    const paths = portrait
+      ? ["/marco.webp", "/relieve.webp"]
+      : items.map((p) => "/proyectos/" + p.slug + "-800.webp");
+    const textures = paths.map((path) =>
       loader.load(
-        "/proyectos/" + p.slug + "-800.webp",
+        path,
         () => {
           if (disposed || !textures.every((t) => t.image)) return;
-          root.render(
-            <Screens
-              items={items}
-              ready={ready}
-              motion={motion}
-              textures={textures}
-              canvas={canvas}
-            />,
-          );
+          resize()
+            .then(() => {
+              if (disposed) return;
+              mounted = true;
+              root.render(
+                portrait ? (
+                  <PendantScene
+                    host={portrait}
+                    textures={textures}
+                    canvas={canvas}
+                  />
+                ) : (
+                  <Screens
+                    items={items}
+                    ready={() => callbacks.current.ready()}
+                    motion={motion}
+                    textures={textures}
+                    canvas={canvas}
+                  />
+                ),
+              );
+            })
+            .catch(error);
         },
         undefined,
         error,
       ),
     );
-    textures.forEach((t) => {
-      t.colorSpace = SRGBColorSpace;
+    textures.forEach((t, i) => {
+      if (!portrait || !i) t.colorSpace = SRGBColorSpace;
     });
-    function resize() {
-      if (disposed || !canvas.parentElement) return;
-      const { clientWidth: width, clientHeight: height } = canvas.parentElement;
-      if (!width || !height) return;
-      root
-        .configure({
-          gl: { context: context!, alpha: true, antialias: true },
-          camera: { position: [0, 0, 12], fov: 27 },
-          size: { width, height, top: 0, left: 0 },
-          dpr: readingDpr(width, height),
-          frameloop: "demand",
-        })
-        .catch(error);
-    }
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas.parentElement!);
     return () => {
       disposed = true;
       observer.disconnect();
-      canvas.removeEventListener("webglcontextlost", error);
-      root.unmount();
+      if (mounted && renderer.current) root.render(null);
       textures.forEach((t) => t.dispose());
     };
-  }, [motion, canvas]);
+  }, [motion, canvas, portrait, solo]);
   useEffect(() => {
     if (visible) motion.wake();
   }, [visible, motion]);
-  return <></>;
+  return null;
 }

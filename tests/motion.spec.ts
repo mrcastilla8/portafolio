@@ -22,7 +22,7 @@ for (const reduced of [false, true]) {
       });
       await page.addInitScript(() => {
         document.addEventListener("animationstart", (e) => {
-          if (e.animationName !== "enter") return;
+          if (!["enter", "arrive"].includes(e.animationName)) return;
           const el = e.target as HTMLElement;
           Object.assign(el, {
             entry: {
@@ -33,7 +33,7 @@ for (const reduced of [false, true]) {
         });
       });
       await page.goto("/");
-      const blocks = page.locator(".hero > div > *, .hero > aside");
+      const blocks = page.locator(".hero > div > *, .hero > figure");
       await expect(blocks).toHaveCount(5);
       await page.evaluate(async () => {
         await Promise.all(document.getAnimations().map((a) => a.finished));
@@ -50,10 +50,10 @@ for (const reduced of [false, true]) {
       expect(states.map((s) => s.delay)).toEqual(
         reduced
           ? Array(5).fill(null)
-          : ["0s", "0.06s", "0.12s", "0.18s", "0.24s"],
+          : ["0s", "0.06s", "0.35s", "0.43s", "0.1s"],
       );
       for (const state of states) {
-        if (!reduced) expect(state.initial).toBeGreaterThan(0.8);
+        if (!reduced) expect(state.initial).toBeLessThan(1);
         expect(state.opacity).toBe("1");
         expect(state.transform).toBe("none");
       }

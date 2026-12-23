@@ -1,3 +1,4 @@
+import Signal from "./Signal";
 import { useStage, type Motion } from "./useStage";
 import { Carousel } from "./Carousel";
 import { Fragment, useRef, useState } from "react";
@@ -443,6 +444,7 @@ export function Study({ project: p }: { project: Project }) {
         <h2>Tecnologías y recorrido de datos</h2>
         <p>{p.architecture}</p>
         <code>{p.stack}</code>
+        {p.slug === "live-whisper" && <Signal />}
         {p.result && (
           <>
             <h2>Resultados comprobables</h2>
