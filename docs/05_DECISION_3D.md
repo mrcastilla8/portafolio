@@ -6,7 +6,13 @@ El propietario aprueba expresamente Three.js para explorar los cuatro proyectos 
 
 Véanse [implementación, medición y límites](FASE_4.md).
 
-## Hero · propuesta pendiente de aprobación
+## Portada · experimento aprobado para revisión
+
+Marco eligió el colgante personal a la derecha del texto, con balanceo desde la cadena y luz que responde al puntero o al toque. El esquema de cuatro etapas pasa al caso de Live Whisper. Se mantienen los criterios de accesibilidad, rendimiento y revisión humana antes de integrar.
+
+La fotografía con transparencia y el mapa de profundidad provienen de los adjuntos del propietario. Ambos usan el mismo recorte proporcional. El material calcula las normales por diferencias de altura y simula un relieve frontal. La imagen HTML permanece disponible sin WebGL, sin JavaScript y con movimiento reducido. El carrusel tiene prioridad cuando ambos elementos son visibles y reutiliza el mismo lienzo y contexto. La escena deja de solicitar cuadros al estabilizarse.
+
+## Antecedentes del hero · propuestas anteriores
 
 La primera maqueta usaba una escultura genérica, rechazada por carecer de vínculo personal y función. La segunda presenta una arquitectura isométrica/WebGL del pipeline de Live Whisper con etapas seleccionables. Al propietario le gusta el concepto general V2, pero **el 3D aún no convence al 100%**. Está prohibido presentar el 3D del hero como requisito cerrado.
 

@@ -107,6 +107,14 @@ test("WebGL2, interrupción, reposo y pérdida de contexto", async ({
       if (e.type() === "error") errors.push(e.text());
     });
     await page.goto("/");
+    const portrait = page.locator(".pendant canvas");
+    await expect(portrait).toBeVisible({ timeout: 15000 });
+    const original = await portrait.evaluateHandle((el) => el);
+    await expect(portrait).toHaveAttribute("data-moving", "false", {
+      timeout: 15000,
+    });
+    await page.locator(".pendant").hover({ position: { x: 240, y: 270 } });
+    await expect(portrait).toHaveAttribute("data-moving", "true");
     await page
       .locator(".collection")
       .evaluate((el) =>
@@ -116,6 +124,10 @@ test("WebGL2, interrupción, reposo y pérdida de contexto", async ({
     await expect(canvas).toHaveAttribute("data-ready", "true", {
       timeout: 15000,
     });
+    await expect(page.locator(".capture canvas")).toBeVisible();
+    expect(await canvas.evaluate((el, first) => el === first, original)).toBe(
+      true,
+    );
     await drag(page, 0.09);
     await drag(page, 0.36);
     await expect(page.locator(".meter")).toHaveText("02/04");
@@ -133,9 +145,10 @@ test("WebGL2, interrupción, reposo y pérdida de contexto", async ({
       timeout: 10000,
     });
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    await expect(canvas).toBeHidden();
+    await expect(page.locator(".capture canvas")).toHaveCount(0);
+    await expect(page.locator(".pendant canvas")).toBeVisible();
     await page.locator(".collection").scrollIntoViewIfNeeded();
-    await expect(canvas).toBeVisible();
+    await expect(page.locator(".capture canvas")).toBeVisible();
     await canvas.evaluate((el) =>
       (el as HTMLCanvasElement)
         .getContext("webgl2")!

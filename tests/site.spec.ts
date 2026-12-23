@@ -34,16 +34,12 @@ for (const [width, height, name] of [
         "scroll-behavior",
         reduced ? "auto" : "smooth",
       );
-      await expect(page.locator(".pipeline li")).toHaveCount(4);
+      await expect(page.locator(".pendant img")).toBeVisible();
       await expect(page.locator(".hero .actions")).toBeInViewport({ ratio: 1 });
       if (mobile)
         expect(
-          (await page.locator("aside").boundingBox())!.height,
+          (await page.locator(".pendant").boundingBox())!.height,
         ).toBeLessThan(470);
-      if (width === 1440 && mode === "oscuro")
-        await page
-          .locator("aside")
-          .screenshot({ path: "evidencias/esquema.png" });
       const cards = page.locator(".collection article");
       await expect(cards).toHaveCount(1);
       await expect(cards.locator(".blueprint")).toHaveCount(0);
@@ -134,7 +130,7 @@ test("contenido sin JavaScript", async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto("/");
   await expect(page.locator(".collection article")).toHaveCount(4);
-  await expect(page.locator(".pipeline li")).toHaveCount(4);
+  await expect(page.locator(".pendant img")).toBeVisible();
   for (const p of projects) {
     await page.goto("/");
     await page.getByRole("radio", { name: p.name, exact: true }).check();
@@ -142,6 +138,9 @@ test("contenido sin JavaScript", async ({ browser }) => {
       p.name,
     );
     await page.goto(casePath(p));
+    await expect(page.locator(".pipeline li")).toHaveCount(
+      p.slug === "live-whisper" ? 4 : 0,
+    );
     await expect(page.locator("h1")).toHaveText(p.name);
     await expect(page.locator(".study")).toContainText(p.role);
     await page.getByRole("radio").last().check();

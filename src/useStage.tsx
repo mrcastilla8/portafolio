@@ -4,6 +4,7 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type PointerEvent,
@@ -123,7 +124,9 @@ export function useStage(project: Project, shared?: Motion) {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const [active, setActive] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const [portraitActive, setPortraitActive] = useState(false);
+  const [pendant, setPendant] = useState<HTMLElement | null>(null);
+  const slot = useRef<HTMLSpanElement>(null);
   const [usable, setUsable] = useState(false);
   const [failed, setFailed] = useState(false);
   const [enabled, setEnabled] = useState(true);
@@ -156,18 +159,30 @@ export function useStage(project: Project, shared?: Motion) {
     setEnhanced(true);
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     let inside = false;
+    let portraitVisible = false;
+    const portrait = solo
+      ? null
+      : document.querySelector<HTMLElement>(".pendant");
     function sync() {
       const allowed = !media.matches && "WebGL2RenderingContext" in window;
       setUsable(allowed);
       const show = inside && allowed && !document.hidden;
       setVisible(show);
-      if (show) setLoaded(true);
+      const showPortrait =
+        !show && portraitVisible && allowed && !document.hidden;
+      setPortraitActive(showPortrait);
+      // Conservar la escena en reposo al ocultar la pestaña o salir de ambas zonas.
+      if (show || showPortrait) setPendant(showPortrait ? portrait : null);
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      inside = entry.isIntersecting;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === portrait) portraitVisible = entry.isIntersecting;
+        else inside = entry.isIntersecting;
+      }
       sync();
     });
     observer.observe(frame.current!);
+    if (portrait) observer.observe(portrait);
     media.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     function anchor() {
@@ -220,8 +235,11 @@ export function useStage(project: Project, shared?: Motion) {
     document.addEventListener("keydown", escape);
     return () => document.removeEventListener("keydown", escape);
   }, [inspect, m]);
-  const attach = useRef((el: HTMLCanvasElement | null) => {
-    if (!el) return;
+  // Un único lienzo se desplaza entre los dos contenedores sin perder el contexto.
+  useEffect(() => {
+    if (failed || canvas || (!visible && !portraitActive)) return;
+    const el = document.createElement("canvas");
+    el.setAttribute("aria-hidden", "true");
     if (
       el.getContext("webgl2", {
         alpha: true,
@@ -231,19 +249,27 @@ export function useStage(project: Project, shared?: Motion) {
     )
       setCanvas(el);
     else setFailed(true);
-  });
-  const layer = loaded && !failed && (
+  }, [visible, portraitActive, failed, canvas]);
+  useLayoutEffect(() => {
+    if (!canvas || failed) return;
+    const host = pendant ?? slot.current;
+    if (!host) return;
+    delete canvas.dataset.ready;
+    host.appendChild(canvas);
+    return () => canvas.remove();
+  }, [canvas, pendant, failed]);
+  useLayoutEffect(() => {
+    if (canvas) canvas.hidden = !portraitActive && (!visible || !enabled);
+  }, [canvas, portraitActive, visible, enabled]);
+  const layer = !failed && (
     <>
-      <canvas
-        ref={attach.current}
-        hidden={!visible || !enabled}
-        aria-hidden="true"
-      />
+      <span ref={slot} className="stage-slot" aria-hidden="true" />
       {canvas && (
         <Boundary fail={() => setFailed(true)}>
           <Suspense fallback={null}>
             <Scene
               canvas={canvas}
+              portrait={pendant}
               motion={m}
               visible={visible && enabled}
               solo={solo ? project : undefined}

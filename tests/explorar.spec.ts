@@ -9,7 +9,7 @@ for (const reduced of [true, false]) {
     });
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto("/");
+    await page.goto(casePath(projects[0]));
     const stages = page.locator(".pipeline button");
     await stages.nth(1).press("Enter");
     await expect(page.locator(".signal-note")).toContainText("16 kHz");
@@ -17,6 +17,7 @@ for (const reduced of [true, false]) {
     await expect(stages.last()).toHaveAttribute("aria-pressed", "true");
     await page.locator(".wave").tap({ position: { x: 15, y: 30 } });
     await expect(stages.first()).toHaveAttribute("aria-pressed", "true");
+    await page.goto("/");
     const photo = page.locator(".photo").first();
     await photo.tap();
     const modal = page.locator("dialog[open]");

@@ -33,7 +33,7 @@ for (const reduced of [false, true]) {
         });
       });
       await page.goto("/");
-      const blocks = page.locator(".hero > div > *, .hero > aside");
+      const blocks = page.locator(".hero > div > *, .hero > figure");
       await expect(blocks).toHaveCount(5);
       await page.evaluate(async () => {
         await Promise.all(document.getAnimations().map((a) => a.finished));

@@ -164,7 +164,7 @@ section {
 }
 .hero {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: 1.15fr minmax(0, 1fr);
   align-items: center;
   gap: 5%;
   padding: clamp(64px, 7vw, 108px) 0;
@@ -395,7 +395,7 @@ button:active {
     scroll-behavior: smooth;
   }
   .hero > div > *,
-  .hero > aside {
+  .hero > figure {
     animation: enter var(--entrance) var(--ease) backwards;
   }
   .hero h1 {
@@ -407,7 +407,7 @@ button:active {
   .hero .actions {
     animation-delay: 180ms;
   }
-  .hero aside {
+  .hero figure {
     animation-delay: 240ms;
   }
   .hero .actions:focus-within {
@@ -636,4 +636,49 @@ button:active {
   .signal-note span {
     animation: enter 160ms;
   }
+}
+
+.pendant {
+  --shadow: #45241636;
+  position: relative;
+  width: min(100%, clamp(250px, 21.55vw, 320px));
+  min-width: 0;
+  aspect-ratio: 416 / 792;
+  margin: calc(-1 * clamp(64px, 7vw, 108px)) auto 0;
+  align-self: start;
+  filter: drop-shadow(4px 14px 12px var(--shadow));
+}
+[data-tema="oscuro"] .pendant {
+  --shadow: #020c2480;
+}
+.pendant img,
+.pendant canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pendant:has(canvas[data-ready]:not([hidden])) img {
+  opacity: 0;
+}
+.study aside {
+  margin: 32px auto;
+  max-width: 560px;
+}
+@media (max-width: 900px) {
+  .pendant {
+    width: min(51vw, 206px);
+    margin: max(-12vw, -48px) auto 0;
+    clip-path: inset(18% -40% -40%);
+  }
+  .pendant img,
+  .pendant canvas {
+    mask-image: linear-gradient(transparent 18%, black 26%);
+  }
+}
+
+.stage-slot canvas:not([data-ready]),
+.pendant canvas:not([data-ready]) {
+  visibility: hidden;
 }

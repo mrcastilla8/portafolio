@@ -11,7 +11,7 @@ import {
   Copy,
   Check,
 } from "lucide-react";
-import Signal from "./Signal";
+import HeroPendant from "./HeroPendant";
 import { Projects, Study } from "./Projects";
 import { type Project, profile } from "./content";
 
@@ -202,7 +202,7 @@ export default function App({ project }: { project?: Project }) {
                   </a>
                 </div>
               </div>
-              <Signal />
+              <HeroPendant />
             </section>
             <Projects />
             <section tabIndex={-1} id="enfoque">
