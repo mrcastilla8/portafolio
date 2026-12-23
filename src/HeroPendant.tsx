@@ -1,9 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { Smartphone } from "lucide-react";
 
-type OrientationAPI = typeof DeviceOrientationEvent & {
-  requestPermission?: () => Promise<"granted" | "denied">;
-};
+import { trackPendant, requestSensors, hasSensors } from "./pendantMotion";
 
 export default function HeroPendant() {
   const host = useRef<HTMLElement>(null);
@@ -12,11 +10,7 @@ export default function HeroPendant() {
     "off" | "pending" | "on" | "denied" | "missing"
   >("off");
   useEffect(() => {
-    if (
-      !window.isSecureContext ||
-      !window.DeviceOrientationEvent ||
-      !navigator.maxTouchPoints
-    )
+    if (!window.isSecureContext || !hasSensors() || !navigator.maxTouchPoints)
       return;
     const media = matchMedia("(prefers-reduced-motion: no-preference)");
     const update = () => {
@@ -32,11 +26,9 @@ export default function HeroPendant() {
       setMode("off");
       return;
     }
-    const api = window.DeviceOrientationEvent as OrientationAPI;
     setMode("pending");
     try {
-      const allowed =
-        !api.requestPermission || (await api.requestPermission()) === "granted";
+      const allowed = await requestSensors();
       setMode(allowed ? "on" : "denied");
     } catch {
       setMode("denied");
@@ -44,64 +36,7 @@ export default function HeroPendant() {
   }
   useEffect(() => {
     if (!available || mode !== "on" || !host.current) return;
-    const element = host.current;
-    let baseline: number | undefined;
-    let last = 0;
-    let rotation = 0;
-    let timer = 0;
-    let visible = false;
-    function tilt(value: number) {
-      last = value;
-      element.style.setProperty("--tilt", value + "");
-      element.dispatchEvent(new CustomEvent("pendant-tilt", { detail: value }));
-    }
-    function read(event: DeviceOrientationEvent) {
-      const { beta, gamma } = event;
-      if (
-        beta === null ||
-        gamma === null ||
-        !Number.isFinite(beta) ||
-        !Number.isFinite(gamma)
-      )
-        return;
-      clearTimeout(timer);
-      const angle = screen.orientation?.angle ?? window.orientation ?? 0;
-      if (rotation !== angle) {
-        rotation = angle;
-        baseline = undefined;
-        tilt(0);
-      }
-      const rad = Math.PI / 180;
-      // Proyectar la gravedad sobre el eje horizontal de la pantalla.
-      const horizontal =
-        Math.sin(gamma * rad) * Math.cos(beta * rad) * Math.cos(angle * rad) +
-        Math.sin(beta * rad) * Math.sin(angle * rad);
-      baseline ??= horizontal;
-      const value = Math.max(-1, Math.min(1, (horizontal - baseline) * 2.4));
-      if (Math.abs(last - value) > 0.025) tilt(value);
-    }
-    function sync() {
-      clearTimeout(timer);
-      window.removeEventListener("deviceorientation", read);
-      baseline = undefined;
-      tilt(0);
-      if (visible && !document.hidden) {
-        timer = window.setTimeout(() => setMode("missing"), 4500);
-        window.addEventListener("deviceorientation", read);
-      }
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    });
-    observer.observe(element);
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", sync);
-      visible = false;
-      sync();
-    };
+    return trackPendant(host.current, () => setMode("missing"));
   }, [available, mode]);
 
   return (

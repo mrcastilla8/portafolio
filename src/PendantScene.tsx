@@ -60,7 +60,8 @@ export function PendantScene({
     () => ({
       target: new Vector2(),
       angle: 0,
-      tilt: 0,
+      sensor: new Vector2(),
+      light: new Vector2(),
       limit: 0.28,
       dragging: false,
       speed: 0.105,
@@ -169,7 +170,10 @@ export function PendantScene({
       state.speed += 0.075 * (state.target.x || 0.5);
     }
     function tilt() {
-      state.tilt = Number(host.style.getPropertyValue("--tilt"));
+      state.sensor.set(
+        Number(host.style.getPropertyValue("--swing")),
+        Number(host.style.getPropertyValue("--pitch")),
+      );
       invalidate();
     }
     tilt();
@@ -204,14 +208,9 @@ export function PendantScene({
     if (canvas.hidden || canvas.parentElement !== host) return;
     const { aim } = state.uniforms;
     const dt = Math.min(delta, 0.05);
-    aim.value.lerp(state.target, 1 - Math.exp(-9 * dt));
-    const equilibrium = Math.max(
-      -state.limit,
-      Math.min(
-        state.limit,
-        aim.value.x * 0.024 + state.tilt * state.limit * 0.88,
-      ),
-    );
+    state.light.copy(state.target).add(state.sensor).clampScalar(-1, 1);
+    aim.value.lerp(state.light, 1 - Math.exp(-9 * dt));
+    const equilibrium = state.target.x * 0.024;
     if (!state.dragging) {
       state.speed +=
         (-16 * Math.sin(state.angle - equilibrium) - 2.35 * state.speed) * dt;
@@ -226,7 +225,7 @@ export function PendantScene({
     const moving =
       (!state.dragging &&
         Math.abs(state.speed) + Math.abs(state.angle - equilibrium) > 0.002) ||
-      aim.value.distanceTo(state.target) > 0.001;
+      aim.value.distanceTo(state.light) > 0.001;
     canvas.dataset.ready = "true";
     canvas.dataset.moving = String(moving);
     if (moving) invalidate();

@@ -42,6 +42,40 @@ test("Inclinación opcional, permisos y movimiento reducido", async ({
       );
   });
   await expect(figure).toHaveCSS("--tilt", "1");
+  const readAxis = (name: string) =>
+    figure.evaluate(
+      (el, key) => Number((el as HTMLElement).style.getPropertyValue(key)),
+      name,
+    );
+  await expect.poll(() => readAxis("--swing")).toBeGreaterThan(0.5);
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new DeviceOrientationEvent("deviceorientation", { beta: 29, gamma: 0 }),
+    ),
+  );
+  await expect.poll(() => readAxis("--pitch")).toBeGreaterThan(0.45);
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new DeviceOrientationEvent("deviceorientation", { beta: 11, gamma: 0 }),
+    ),
+  );
+  await expect.poll(() => readAxis("--pitch")).toBeLessThan(-0.45);
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new DeviceOrientationEvent("deviceorientation", { beta: 20, gamma: 0 }),
+    ),
+  );
+  await expect.poll(() => readAxis("--pitch")).toBe(0);
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new DeviceMotionEvent("devicemotion", {
+        acceleration: { x: 0, y: 0, z: -9 },
+      }),
+    ),
+  );
+  await expect
+    .poll(() => readAxis("--pitch"), { intervals: [40, 50, 60] })
+    .toBeGreaterThan(0.45);
   await button.tap();
   await expect(figure).toHaveCSS("--tilt", "0");
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -68,11 +102,9 @@ test("Sobre mí y enlace real de WhatsApp", async ({ page }) => {
       await page
         .locator("#sobre-mi img")
         .evaluate((el) => (el as HTMLImageElement).decode());
-      await page
-        .locator("#sobre-mi")
-        .screenshot({
-          path: "evidencias/perfil/" + width + "-" + tema + ".png",
-        });
+      await page.locator("#sobre-mi").screenshot({
+        path: "evidencias/perfil/" + width + "-" + tema + ".png",
+      });
     }
   }
 });
