@@ -809,44 +809,14 @@ button:active {
   }
 }
 
-.pendant:has(figcaption) {
-  margin-bottom: 88px;
-  clip-path: inset(0 -100% -120px);
-}
-.pendant figcaption {
-  position: absolute;
-  inset: calc(100% + 12px) -12px auto;
-  text-align: center;
-  cursor: auto;
-  font-size: 13px;
-}
-.pendant figcaption button {
-  width: fit-content;
-  padding: 0 12px;
-  margin: 0 auto 4px;
-  background: var(--page);
-  font-size: 14px;
-}
-.pendant figcaption button[aria-pressed="true"] {
-  background: var(--rust);
-  color: var(--white);
-}
-@media (max-width: 900px) {
-  .pendant:has(figcaption) {
-    clip-path: inset(18% -100% -120px);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .pendant:has(figcaption) :is(img, canvas) {
+@media (prefers-reduced-motion: no-preference) and (any-pointer: coarse) {
+  .pendant :is(img, canvas) {
     transform-origin: 50% 0;
     transform: rotateZ(calc(var(--swing, 0) * 0.18rad)) perspective(2100px)
       rotateX(calc(var(--pitch, 0) * 0.49rad));
   }
-  .pendant:has(figcaption button[aria-pressed="true"]) figcaption {
-    top: calc(100% + 40px);
-  }
   @media (max-width: 900px) {
-    .pendant:has(figcaption) :is(img, canvas) {
+    .pendant :is(img, canvas) {
       transform: rotateZ(calc(var(--swing, 0) * 0.18rad)) perspective(1250px)
         rotateX(calc(var(--pitch, 0) * 0.49rad));
     }
@@ -861,9 +831,6 @@ button:active {
   @container (max-width: 800px) {
     .hero .pendant {
       animation-name: enter;
-    }
-    .pendant figcaption {
-      inset-inline: 0;
     }
     .bar {
       gap: 10px;

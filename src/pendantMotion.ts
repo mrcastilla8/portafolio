@@ -1,9 +1,76 @@
 type SensorAPI = { requestPermission?: () => Promise<"granted" | "denied"> };
-export function hasSensors() {
-  return Boolean(window.DeviceOrientationEvent || window.DeviceMotionEvent);
+export function connectPendant(host: HTMLElement) {
+  const orientation = window.DeviceOrientationEvent as SensorAPI | undefined;
+  const motion = window.DeviceMotionEvent as SensorAPI | undefined;
+  if (
+    !window.isSecureContext ||
+    !navigator.maxTouchPoints ||
+    !(orientation || motion)
+  )
+    return;
+  const media = matchMedia("(prefers-reduced-motion: no-preference)");
+  let disposed = false;
+  let stop: (() => void) | undefined;
+  let permission: "waiting" | "pending" | "allowed" | "denied" =
+    orientation?.requestPermission || motion?.requestPermission
+      ? "waiting"
+      : "allowed";
+
+  async function ask() {
+    if (permission !== "waiting" || !media.matches) return;
+    permission = "pending";
+    try {
+      permission = (await requestSensors()) ? "allowed" : "denied";
+    } catch {
+      permission = "denied";
+    }
+    if (!disposed) sync();
+  }
+  function sync() {
+    document.removeEventListener("click", ask, true);
+    if (!media.matches) {
+      stop?.();
+      stop = undefined;
+      return;
+    }
+    if (permission === "waiting")
+      document.addEventListener("click", ask, { once: true, capture: true });
+    if (permission === "allowed") stop ??= trackPendant(host);
+  }
+  // Algunos navegadores exponen requestPermission incluso con acceso ya concedido.
+  if (permission === "waiting" && navigator.permissions?.query) {
+    Promise.all(
+      ["accelerometer", "gyroscope"].map(
+        async (name) =>
+          (await navigator.permissions.query({ name: name as PermissionName }))
+            .state,
+      ),
+    )
+      .then((states) => {
+        if (
+          !disposed &&
+          permission === "waiting" &&
+          states.every((state) => state === "granted")
+        ) {
+          permission = "allowed";
+          sync();
+        }
+      })
+      .catch(() => {
+        /* Sin consulta de permisos, esperar al primer gesto. */
+      });
+  }
+  media.addEventListener("change", sync);
+  sync();
+  return () => {
+    disposed = true;
+    document.removeEventListener("click", ask, true);
+    media.removeEventListener("change", sync);
+    stop?.();
+  };
 }
 
-export async function requestSensors() {
+async function requestSensors() {
   // iOS exige que ambas solicitudes partan del mismo gesto del usuario.
   const orientation = window.DeviceOrientationEvent as SensorAPI | undefined;
   const motion = window.DeviceMotionEvent as SensorAPI | undefined;
@@ -24,12 +91,11 @@ function screenAxes(x: number, y: number, angle: number): Pair {
 }
 
 // La inclinación fija el equilibrio. Los golpes cambian la velocidad, no la posición.
-export function trackPendant(host: HTMLElement, missing: () => void) {
+function trackPendant(host: HTMLElement) {
   let baseline: Pair | undefined;
   let gravity: Pair | undefined;
   let rotation = 0,
     frame = 0,
-    timer = 0,
     previous = 0,
     lastImpulse = -Infinity;
   let visible = false;
@@ -103,7 +169,6 @@ export function trackPendant(host: HTMLElement, missing: () => void) {
     return current;
   }
   function orient(horizontal: number, forward: number) {
-    clearTimeout(timer);
     baseline ??= [horizontal, forward];
     const nextX = clamp((horizontal - baseline[0]) * 5.6);
     const delta = forward - baseline[1];
@@ -162,19 +227,16 @@ export function trackPendant(host: HTMLElement, missing: () => void) {
       gravity[1] += dz * 0.16;
     }
     if (Math.hypot(dx, dz) < 1.35 || e.timeStamp - lastImpulse < 85) return;
-    clearTimeout(timer);
     lastImpulse = e.timeStamp;
     vx = clamp(vx - dx * 1.25, 11);
     vz = clamp(vz - dz * 1.35, 12);
     wake();
   }
   function sync() {
-    clearTimeout(timer);
     window.removeEventListener("deviceorientation", read);
     window.removeEventListener("devicemotion", motion);
     reset();
     if (visible && !document.hidden) {
-      timer = window.setTimeout(missing, 4500);
       window.addEventListener("deviceorientation", read);
       window.addEventListener("devicemotion", motion);
     }

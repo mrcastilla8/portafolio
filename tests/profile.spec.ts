@@ -1,32 +1,21 @@
 import { expect, test } from "@playwright/test";
 import { projects, casePath } from "../src/content";
 
-test("Inclinación opcional, permisos y movimiento reducido", async ({
+test("Sensores automáticos sin controles y movimiento reducido", async ({
   browser,
 }) => {
   const page = await browser.newPage({
     hasTouch: true,
     viewport: { width: 390, height: 844 },
   });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "permissions", {
+      value: { query: async () => ({ state: "granted" }) },
+    });
+  });
   await page.goto("/");
   const button = page.locator(".pendant button");
-  await page.evaluate(() =>
-    Object.defineProperty(DeviceOrientationEvent, "requestPermission", {
-      configurable: true,
-      value: async () => "denied",
-    }),
-  );
-  await button.tap();
-  await expect(page.locator(".pendant [role=status]")).toContainText(
-    "Permiso denegado",
-  );
-  await page.evaluate(() =>
-    Object.defineProperty(DeviceOrientationEvent, "requestPermission", {
-      value: async () => "granted",
-    }),
-  );
-  await button.tap();
-  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect(button).toHaveCount(0);
   const figure = page.locator(".pendant");
   await expect
     .poll(() =>
@@ -76,12 +65,40 @@ test("Inclinación opcional, permisos y movimiento reducido", async ({
   await expect
     .poll(() => readAxis("--pitch"), { intervals: [40, 50, 60] })
     .toBeGreaterThan(0.45);
-  await button.tap();
-  await expect(figure).toHaveCSS("--tilt", "0");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(button).toHaveCount(0);
+  await expect(figure).toHaveCSS("--tilt", "0");
+  await expect.poll(() => readAxis("--pitch")).toBe(0);
   await page.close();
 });
+
+for (const grant of ["granted", "denied"]) {
+  test("Permiso al primer toque · " + grant, async ({ browser }) => {
+    const page = await browser.newPage({
+      hasTouch: true,
+      viewport: { width: 390, height: 844 },
+    });
+    await page.addInitScript((result) => {
+      Object.defineProperty(navigator, "permissions", { value: undefined });
+      let requests = 0;
+      Object.defineProperty(DeviceOrientationEvent, "requestPermission", {
+        value: async () => {
+          document.documentElement.dataset.requests = String(++requests);
+          return result;
+        },
+      });
+    }, grant);
+    await page.goto("/");
+    const figure = page.locator(".pendant");
+    await expect(figure.locator("button")).toHaveCount(0);
+    await expect(page.locator("html")).not.toHaveAttribute("data-requests");
+    await figure.tap();
+    await expect(page.locator("html")).toHaveAttribute("data-requests", "1");
+    await figure.tap();
+    await expect(page.locator("html")).toHaveAttribute("data-requests", "1");
+    await expect(figure).toHaveCSS("--tilt", grant === "granted" ? "0" : "");
+    await page.close();
+  });
+}
 
 test("Sobre mí y enlace real de WhatsApp", async ({ page }) => {
   await page.goto("/");

@@ -167,7 +167,7 @@ export function useStage(project: Project, shared?: Motion) {
     function sync() {
       const allowed = !media.matches && "WebGL2RenderingContext" in window;
       setUsable(allowed);
-      // Al centrar el botón de inclinación puede asomar el borde del carrusel.
+      // Conservar el colgante mientras apenas asoma el carrusel.
       const reserveForPortrait =
         portraitVisible && navigator.maxTouchPoints > 0 && stageRatio < 0.2;
       const show = inside && !reserveForPortrait && allowed && !document.hidden;

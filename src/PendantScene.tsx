@@ -114,7 +114,6 @@ export function PendantScene({
       );
     }
     function grab(e: PointerEvent) {
-      if (e.target instanceof Element && e.target.closest("figcaption")) return;
       if (e.button !== 0 || !e.isPrimary || e.pointerType === "touch") return;
       e.preventDefault();
       pointer = e.pointerId;
