@@ -95,3 +95,11 @@ Tras cinco cuadros lentos acumulados durante movimiento se reduce la resolución
 ### Alcance de la verificación
 
 Playwright comprueba geometría a 320, 390, 768, 1024 y 1440 px. Comprueba identidad del contexto WebGL2 antes y después de la inspección, la galería y las perspectivas de cada caso, visibilidad simulada del documento, teclado, pérdida real del contexto con WEBGL_lose_context, alternativa sin JS y navegación rápida. Se probaron los enlaces por destino. Pendientes hardware móvil, GPU de gama media, pestaña oculta real, otros motores, lector de pantalla, zoom nativo y permisos de difusión. El aviso de tamaño de Vite y el de THREE.Clock continúan.
+
+## Ajuste de claridad y nitidez
+
+En reposo solo aparece «Ampliar». Con WebGL, la inspección reúne la apertura del original y el cambio a 2D. Sin WebGL o con movimiento reducido se abre el original directamente. En los casos, Arquitectura explica el recorrido y Mi contribución muestra el trabajo y la evidencia del nodo. El detalle por área queda plegado en esa pestaña y disponible en el HTML sin JavaScript.
+
+[Comparativa del texto, antes arriba](../evidencias/claridad/detalle.png) · [Escritorio](../evidencias/claridad/ahora1440.png) · [Móvil](../evidencias/claridad/ahora390.png)
+
+Chrome, compilación de producción y densidad emulada 2×. A 1440 × 1000 el búfer en reposo pasó de 1317 × 679 a 1969 × 1015. A 390 × 1000 pasó de 436 × 353 a 698 × 566. Se recupera la resolución al detener la escena y se limita la densidad a 2× con un objetivo de dos millones de píxeles. La textura central de alta resolución usa filtrado lineal. El mayor búfer supone más memoria y puede aumentar el coste de dibujo en equipos modestos. No se añadieron dependencias.
