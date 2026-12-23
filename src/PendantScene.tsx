@@ -207,14 +207,20 @@ export function PendantScene({
   useFrame((_, delta) => {
     if (canvas.hidden || canvas.parentElement !== host) return;
     const { aim } = state.uniforms;
-    const dt = Math.min(delta, 0.05);
+    const dt = Math.min(delta, 0.25);
     state.light.copy(state.target).add(state.sensor).clampScalar(-1, 1);
     aim.value.lerp(state.light, 1 - Math.exp(-9 * dt));
     const equilibrium = state.target.x * 0.024;
     if (!state.dragging) {
-      state.speed +=
-        (-16 * Math.sin(state.angle - equilibrium) - 2.35 * state.speed) * dt;
-      state.angle += state.speed * dt;
+      // Con pocos cuadros por segundo, integrar el tiempo transcurrido en pasos estables.
+      const steps = Math.max(1, Math.ceil(dt * 90));
+      const step = dt / steps;
+      for (let i = 0; i < steps; i++) {
+        state.speed +=
+          (-16 * Math.sin(state.angle - equilibrium) - 2.35 * state.speed) *
+          step;
+        state.angle += state.speed * step;
+      }
     }
     if (Math.abs(state.angle) > state.limit) {
       state.angle = Math.sign(state.angle) * state.limit;

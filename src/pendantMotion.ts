@@ -48,19 +48,23 @@ export function trackPendant(host: HTMLElement, missing: () => void) {
   }
   function step(time: number) {
     frame = 0;
-    const dt = Math.max(0, Math.min((time - previous) / 1000, 0.04));
+    const elapsed = Math.max(0, Math.min((time - previous) / 1000, 0.25));
     previous = time;
-    vx += ((targetX - x) * 68 - 4.2 * vx) * dt;
-    vz += ((targetZ - z) * 78 - 4.6 * vz) * dt;
-    x += vx * dt;
-    z += vz * dt;
-    if (Math.abs(x) > 1) {
-      x = clamp(x);
-      vx *= -0.32;
-    }
-    if (Math.abs(z) > 1) {
-      z = clamp(z);
-      vz *= -0.32;
+    const steps = Math.max(1, Math.ceil(elapsed * 90));
+    const dt = elapsed / steps;
+    for (let i = 0; i < steps; i++) {
+      vx += ((targetX - x) * 68 - 4.2 * vx) * dt;
+      vz += ((targetZ - z) * 78 - 4.6 * vz) * dt;
+      x += vx * dt;
+      z += vz * dt;
+      if (Math.abs(x) > 1) {
+        x = clamp(x);
+        vx *= -0.32;
+      }
+      if (Math.abs(z) > 1) {
+        z = clamp(z);
+        vz *= -0.32;
+      }
     }
     if (
       Math.abs(vx) +
