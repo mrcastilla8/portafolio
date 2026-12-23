@@ -1,15 +1,17 @@
+import { advance, axis, tick } from "./pendulum";
+import { pixels } from "./impactPixels";
+
 type SensorAPI = { requestPermission?: () => Promise<"granted" | "denied"> };
 export function connectPendant(host: HTMLElement) {
   const orientation = window.DeviceOrientationEvent as SensorAPI | undefined;
   const motion = window.DeviceMotionEvent as SensorAPI | undefined;
-  if (
-    !window.isSecureContext ||
-    !navigator.maxTouchPoints ||
-    !(orientation || motion)
-  )
-    return;
+  const sensors =
+    window.isSecureContext &&
+    navigator.maxTouchPoints &&
+    (orientation || motion);
   const media = matchMedia("(prefers-reduced-motion: no-preference)");
   let disposed = false;
+  let stage: ReturnType<typeof simulation> | undefined;
   let stop: (() => void) | undefined;
   let permission: "waiting" | "pending" | "allowed" | "denied" =
     orientation?.requestPermission || motion?.requestPermission
@@ -31,14 +33,18 @@ export function connectPendant(host: HTMLElement) {
     if (!media.matches) {
       stop?.();
       stop = undefined;
+      stage?.dispose();
+      stage = undefined;
       return;
     }
+    stage ??= simulation(host);
+    if (!sensors) return;
     if (permission === "waiting")
       document.addEventListener("click", ask, { once: true, capture: true });
-    if (permission === "allowed") stop ??= trackPendant(host);
+    if (permission === "allowed") stop ??= trackPendant(host, stage);
   }
   // Algunos navegadores exponen requestPermission incluso con acceso ya concedido.
-  if (permission === "waiting" && navigator.permissions?.query) {
+  if (sensors && permission === "waiting" && navigator.permissions?.query) {
     Promise.all(
       ["accelerometer", "gyroscope"].map(
         async (name) =>
@@ -67,6 +73,7 @@ export function connectPendant(host: HTMLElement) {
     document.removeEventListener("click", ask, true);
     media.removeEventListener("change", sync);
     stop?.();
+    stage?.dispose();
   };
 }
 
@@ -90,75 +97,192 @@ function screenAxes(x: number, y: number, angle: number): Pair {
   return [x * c + y * s, y * c - x * s];
 }
 
-// La inclinación fija el equilibrio. Los golpes cambian la velocidad, no la posición.
-function trackPendant(host: HTMLElement) {
-  let baseline: Pair | undefined;
-  let gravity: Pair | undefined;
-  let rotation = 0,
-    frame = 0,
+function simulation(host: HTMLElement) {
+  const lateral = axis(),
+    depth = axis();
+  const effects = pixels(host);
+  let frame = 0,
     previous = 0,
-    lastImpulse = -Infinity;
-  let visible = false;
-  let x = 0,
-    z = 0,
-    vx = 0,
-    vz = 0,
-    targetX = 0,
-    targetZ = 0;
+    remaining = 0,
+    limit = 0.18;
+  let sensorX = 0,
+    sensorZ = 0;
+  let grip: { id: number; x: number; y: number } | undefined;
+  let visible = true;
+  let pendingX = 0,
+    pendingZ = 0;
+  const angle = () =>
+    lateral.position * limit * (1 - 0.25 * Math.max(0, depth.position));
   function paint() {
-    // Al acercarse, la figura ocupa más ancho. Reservar espacio para sus hombros.
-    const swing = x * (1 - 0.25 * Math.max(0, z));
-    host.style.setProperty("--swing", String(swing));
-    host.style.setProperty("--pitch", String(z));
+    host.style.setProperty("--swing", String(lateral.position));
+    host.style.setProperty("--angle", angle() + "rad");
+    host.style.setProperty("--pitch", String(depth.position));
     host.dispatchEvent(new Event("pendant-tilt"));
+  }
+  function integrate(time: number) {
+    if (time <= previous) return;
+    remaining += Math.max(0, Math.min(0.25, (time - previous) / 1000));
+    previous = time;
+    while (remaining >= tick) {
+      remaining -= tick;
+      const x = advance(lateral, !!grip),
+        z = advance(depth, !!grip);
+      // Esperar un paso permite reunir contactos de ejes distintos en una ráfaga.
+      if (pendingX || pendingZ) {
+        effects.emit(pendingX || x, pendingZ || z, angle(), depth.position);
+        pendingX = pendingZ = 0;
+      } else {
+        pendingX = x;
+        pendingZ = z;
+      }
+    }
   }
   function step(time: number) {
     frame = 0;
-    const elapsed = Math.max(0, Math.min((time - previous) / 1000, 0.25));
-    previous = time;
-    const steps = Math.max(1, Math.ceil(elapsed * 90));
-    const dt = elapsed / steps;
-    for (let i = 0; i < steps; i++) {
-      vx += ((targetX - x) * 68 - 4.2 * vx) * dt;
-      vz += ((targetZ - z) * 78 - 4.6 * vz) * dt;
-      x += vx * dt;
-      z += vz * dt;
-      if (Math.abs(x) > 1) {
-        x = clamp(x);
-        vx *= -0.32;
-      }
-      if (Math.abs(z) > 1) {
-        z = clamp(z);
-        vz *= -0.32;
-      }
-    }
-    if (
-      Math.abs(vx) +
-        Math.abs(vz) +
-        Math.abs(x - targetX) +
-        Math.abs(z - targetZ) >
-      0.006
-    ) {
-      frame = requestAnimationFrame(step);
-    } else {
-      x = targetX;
-      z = targetZ;
-      vx = vz = 0;
-    }
+    integrate(time);
     paint();
+    if (
+      pendingX ||
+      pendingZ ||
+      [lateral, depth].some((a) => a.velocity || a.position !== a.target)
+    )
+      frame = requestAnimationFrame(step);
   }
   function wake() {
-    if (frame) return;
+    if (frame || !visible || document.hidden) return;
     previous = performance.now();
     frame = requestAnimationFrame(step);
   }
+  function measure() {
+    const box = host.getBoundingClientRect();
+    const gap = Math.min(
+      box.left,
+      document.documentElement.clientWidth - box.right,
+    );
+    limit = Math.max(
+      0.04,
+      Math.min(0.34, (gap - 12) / Math.max(1, host.clientHeight)),
+    );
+    paint();
+  }
+  function hover(e: PointerEvent) {
+    if (grip || navigator.maxTouchPoints || e.pointerType !== "mouse") return;
+    lateral.velocity +=
+      e.clientX < host.getBoundingClientRect().left + host.clientWidth / 2
+        ? 0.3
+        : -0.3;
+    wake();
+  }
+  function grab(e: PointerEvent) {
+    if (!e.isPrimary || e.button !== 0 || e.pointerType === "touch") return;
+    e.preventDefault();
+    measure();
+    host.setPointerCapture(e.pointerId);
+    grip = {
+      id: e.pointerId,
+      x: e.clientX + lateral.position * host.clientHeight * limit * 0.7,
+      y: e.clientY - depth.position * host.clientHeight * 0.25,
+    };
+    host.dataset.dragging = "true";
+    move(e);
+  }
+  function move(e: PointerEvent) {
+    if (!grip || e.pointerId !== grip.id) return;
+    // Conservar el tiempo de cada gesto aunque varios eventos lleguen entre cuadros.
+    if (frame) integrate(performance.now());
+    lateral.target = clamp(
+      (grip.x - e.clientX) / (host.clientHeight * limit * 0.7),
+    );
+    depth.target = clamp((e.clientY - grip.y) / (host.clientHeight * 0.25));
+    wake();
+  }
+  function release(e: PointerEvent) {
+    if (grip?.id !== e.pointerId) return;
+    if (frame) integrate(performance.now());
+    grip = undefined;
+    delete host.dataset.dragging;
+    lateral.target = sensorX;
+    depth.target = sensorZ;
+    wake();
+  }
   function reset() {
     cancelAnimationFrame(frame);
+    effects.clear();
+    if (grip && host.hasPointerCapture(grip.id))
+      host.releasePointerCapture(grip.id);
+    grip = undefined;
+    delete host.dataset.dragging;
+    remaining = frame = pendingX = pendingZ = sensorX = sensorZ = 0;
+    Object.assign(lateral, axis());
+    Object.assign(depth, axis());
+    paint();
+  }
+  function pause() {
+    if (!visible || document.hidden) reset();
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    pause();
+  });
+  observer.observe(host);
+  const size = new ResizeObserver(measure);
+  size.observe(host);
+  window.addEventListener("resize", measure);
+  document.addEventListener("visibilitychange", pause);
+  host.dataset.interactive = "true";
+  host.addEventListener("animationend", measure);
+  host.addEventListener("pointerenter", hover);
+  host.addEventListener("pointerdown", grab);
+  host.addEventListener("pointermove", move);
+  const ends = ["pointerup", "pointercancel", "lostpointercapture"] as const;
+  for (const event of ends) host.addEventListener(event, release);
+  measure();
+  return {
+    reset,
+    orient(x: number, z: number) {
+      sensorX = x;
+      sensorZ = z;
+      if (grip) return;
+      lateral.target = x;
+      depth.target = z;
+      wake();
+    },
+    impulse(dx: number, dz: number) {
+      if (grip) return;
+      lateral.velocity = clamp(lateral.velocity - dx * 1.25, 11);
+      depth.velocity = clamp(depth.velocity - dz * 1.35, 12);
+      wake();
+    },
+    dispose() {
+      reset();
+      effects.dispose();
+      observer.disconnect();
+      size.disconnect();
+      window.removeEventListener("resize", measure);
+      document.removeEventListener("visibilitychange", pause);
+      host.removeEventListener("animationend", measure);
+      host.removeEventListener("pointerenter", hover);
+      host.removeEventListener("pointerdown", grab);
+      host.removeEventListener("pointermove", move);
+      for (const event of ends) host.removeEventListener(event, release);
+      delete host.dataset.interactive;
+    },
+  };
+}
+
+function trackPendant(host: HTMLElement, stage: ReturnType<typeof simulation>) {
+  let baseline: Pair | undefined, gravity: Pair | undefined;
+  let rotation = 0,
+    lastImpulse = -Infinity,
+    visible = false,
+    targetX = 0,
+    targetZ = 0;
+  function reset() {
     baseline = gravity = undefined;
-    frame = x = z = vx = vz = targetX = targetZ = 0;
+    targetX = targetZ = 0;
     lastImpulse = -Infinity;
     host.style.setProperty("--tilt", "0");
-    paint();
+    stage.reset();
   }
   function angle() {
     const current = screen.orientation?.angle ?? window.orientation ?? 0;
@@ -177,7 +301,7 @@ function trackPendant(host: HTMLElement) {
     targetX = nextX;
     targetZ = nextZ;
     host.style.setProperty("--tilt", String(targetX));
-    wake();
+    stage.orient(targetX, targetZ);
   }
   function read({ beta, gamma }: DeviceOrientationEvent) {
     if (
@@ -228,9 +352,7 @@ function trackPendant(host: HTMLElement) {
     }
     if (Math.hypot(dx, dz) < 1.35 || e.timeStamp - lastImpulse < 85) return;
     lastImpulse = e.timeStamp;
-    vx = clamp(vx - dx * 1.25, 11);
-    vz = clamp(vz - dz * 1.35, 12);
-    wake();
+    stage.impulse(dx, dz);
   }
   function sync() {
     window.removeEventListener("deviceorientation", read);
