@@ -60,6 +60,7 @@ export function PendantScene({
     () => ({
       target: new Vector2(),
       angle: 0,
+      tilt: 0,
       limit: 0.28,
       dragging: false,
       speed: 0.105,
@@ -112,6 +113,7 @@ export function PendantScene({
       );
     }
     function grab(e: PointerEvent) {
+      if (e.target instanceof Element && e.target.closest("figcaption")) return;
       if (e.button !== 0 || !e.isPrimary || e.pointerType === "touch") return;
       e.preventDefault();
       pointer = e.pointerId;
@@ -166,6 +168,12 @@ export function PendantScene({
       follow(e);
       state.speed += 0.075 * (state.target.x || 0.5);
     }
+    function tilt() {
+      state.tilt = Number(host.style.getPropertyValue("--tilt"));
+      invalidate();
+    }
+    tilt();
+    host.addEventListener("pendant-tilt", tilt);
     host.dataset.interactive = "true";
     host.addEventListener("pointerdown", grab);
     host.addEventListener("pointerup", release);
@@ -179,6 +187,7 @@ export function PendantScene({
       observer.disconnect();
       bounds.disconnect();
       window.removeEventListener("resize", measure);
+      host.removeEventListener("pendant-tilt", tilt);
       delete host.dataset.interactive;
       delete host.dataset.dragging;
       canvas.style.removeProperty("rotate");
@@ -196,7 +205,13 @@ export function PendantScene({
     const { aim } = state.uniforms;
     const dt = Math.min(delta, 0.05);
     aim.value.lerp(state.target, 1 - Math.exp(-9 * dt));
-    const equilibrium = aim.value.x * 0.024;
+    const equilibrium = Math.max(
+      -state.limit,
+      Math.min(
+        state.limit,
+        aim.value.x * 0.024 + state.tilt * state.limit * 0.88,
+      ),
+    );
     if (!state.dragging) {
       state.speed +=
         (-16 * Math.sin(state.angle - equilibrium) - 2.35 * state.speed) * dt;
