@@ -122,7 +122,9 @@ test("WebGL2, interrupción, reposo y pérdida de contexto", async ({
     );
     await expect
       .poll(() =>
-        portrait.evaluate((el) => parseFloat((el as HTMLElement).style.rotate)),
+        portrait.evaluate((el) =>
+          parseFloat(getComputedStyle(el).getPropertyValue("--angle")),
+        ),
       )
       .toBeGreaterThan(0.18);
     await page.mouse.move(center + 460, y, { steps: 4 });
@@ -139,7 +141,9 @@ test("WebGL2, interrupción, reposo y pérdida de contexto", async ({
     );
     await expect
       .poll(() =>
-        portrait.evaluate((el) => parseFloat((el as HTMLElement).style.rotate)),
+        portrait.evaluate((el) =>
+          parseFloat(getComputedStyle(el).getPropertyValue("--angle")),
+        ),
       )
       .toBeLessThan(-0.02);
     await expect(portrait).toHaveAttribute("data-moving", "false", {

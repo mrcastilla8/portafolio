@@ -809,15 +809,15 @@ button:active {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) and (any-pointer: coarse) {
+@media (prefers-reduced-motion: no-preference) {
   .pendant :is(img, canvas) {
     transform-origin: 50% 0;
-    transform: rotateZ(calc(var(--swing, 0) * 0.18rad)) perspective(2100px)
+    transform: rotateZ(var(--angle, 0rad)) perspective(2100px)
       rotateX(calc(var(--pitch, 0) * 0.49rad));
   }
   @media (max-width: 900px) {
     .pendant :is(img, canvas) {
-      transform: rotateZ(calc(var(--swing, 0) * 0.18rad)) perspective(1250px)
+      transform: rotateZ(var(--angle, 0rad)) perspective(1250px)
         rotateX(calc(var(--pitch, 0) * 0.49rad));
     }
   }
@@ -842,4 +842,29 @@ button:active {
       padding-inline: 10px;
     }
   }
+}
+
+.pendant {
+  isolation: isolate;
+}
+.pixels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pixels.behind {
+  z-index: -1;
+}
+.pixels.ahead {
+  z-index: 1;
+}
+.pixels i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+.hero {
+  overflow: clip;
+  overflow-clip-margin: max(4vw, calc(50vw - 612px));
 }
