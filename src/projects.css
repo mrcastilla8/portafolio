@@ -1034,23 +1034,18 @@ html:has(.viewer[open]) {
 .exhibit[data-live="true"] .piece:has(:checked) span {
   transform: translateY(-4px);
 }
-.map-holder .explanation code {
-  display: block;
-  font-size: 13px;
-  margin: 8px 0 18px;
-  color: var(--body);
-}
 .exhibit[data-mode="2"] .explanation {
   border-left: 4px solid var(--rust);
 }
-.exhibit[data-mode="2"] .explanation strong {
-  display: block;
+.evidence-detail summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 16px 0;
   color: var(--highlight);
-  font-size: 19px;
+  border-bottom: 1px solid var(--line);
 }
-.exhibit[data-mode="2"] .explanation strong + p {
-  font-weight: 600;
-  font-size: 17px;
+.evidence-detail summary:focus-visible {
+  outline: 3px solid var(--focus);
 }
 .editorial {
   padding-block: 10px;
@@ -1136,17 +1131,6 @@ html:has(.viewer[open]) {
   }
 }
 
-.exhibit[data-mode="2"] .explanation > div {
-  display: flex;
-  flex-direction: column;
-}
-.exhibit[data-mode="2"] .explanation strong,
-.exhibit[data-mode="2"] .explanation strong + p {
-  order: -1;
-}
-.exhibit[data-mode="2"] .explanation strong {
-  margin-top: 12px;
-}
 .stage-actions button:first-child:not(.switch3d) {
   border-color: var(--highlight);
 }
@@ -1172,34 +1156,13 @@ html:has(.viewer[open]) {
 .stage .enlarge {
   min-height: 44px;
 }
-.exhibit[data-mode="0"]:not([data-inspect="true"]) .stage-actions:not(:empty) {
-  margin: 0;
-}
-@media (min-width: 961px) {
-  .exhibit[data-mode="0"][data-live="true"]:not([data-inspect="true"]) {
-    position: relative;
-  }
-  .exhibit[data-mode="0"][data-live="true"]:not([data-inspect="true"]) .legend {
-    padding-right: 288px;
-    min-height: 76px;
-  }
-  .exhibit[data-mode="0"][data-live="true"]:not([data-inspect="true"])
-    .stage-actions {
-    position: absolute;
-    right: 0;
-    transform: none;
-    margin-top: -60px;
-  }
-}
+
 @media (max-width: 600px) {
-  .exhibit .stage-actions {
-    justify-content: flex-start;
+  .stage .legend {
+    flex-direction: row;
+    align-items: center;
   }
-  .exhibit .legend {
-    gap: 10px;
-  }
-  .exhibit[data-mode="0"][data-live="true"]:not([data-inspect="true"])
-    .stage-actions {
-    margin-top: 0;
+  .stage .enlarge {
+    padding-inline: 8px;
   }
 }

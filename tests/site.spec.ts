@@ -205,11 +205,19 @@ for (const project of projects) {
         if (index) await page.keyboard.press("ArrowDown");
         await expect(nodes.nth(index)).toBeChecked();
         await expect(panel).toContainText(node.connection);
+        await expect(panel).not.toContainText(node.work);
+        await expect(panel).toHaveCSS("animation-name", "none");
+      }
+      await page
+        .getByRole("button", { name: "Mi contribución", exact: true })
+        .click();
+      for (const [i, node] of project.diagram.flat().entries()) {
+        await nodes.nth(i).check();
         await expect(panel).toContainText(node.work);
+        await expect(panel).not.toContainText(node.connection);
         await expect(
           panel.getByRole("link", { name: node.proof }),
         ).toHaveAttribute("href", /^https:\/\/github.com\//);
-        await expect(panel).toHaveCSS("animation-name", "none");
       }
       await page.getByRole("button", { name: "Interfaz", exact: true }).click();
       await page.evaluate(() => document.fonts.ready);

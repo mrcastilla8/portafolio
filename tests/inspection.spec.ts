@@ -86,6 +86,14 @@ test("Una escena persistente en la portada y en cada explorador", async ({
         await expect(page.locator(".explanation:visible")).toContainText(
           project.diagram.flat()[1].work,
         );
+        await expect(page.locator(".explanation:visible")).not.toContainText(
+          project.diagram.flat()[1].connection,
+        );
+        await expect(page.locator(".contribution:visible")).toHaveCount(0);
+        await page.locator(".evidence-detail summary").click();
+        await expect(page.locator(".contribution:visible")).toHaveCount(
+          project.contributions.length,
+        );
         await expect(page.locator(".explanation:visible a")).toHaveAttribute(
           "href",
           /^https:\/\/github.com\//,
@@ -102,6 +110,8 @@ test("Una escena persistente en la portada y en cada explorador", async ({
           context,
         ),
       ).toBe(true);
+      await expect(page.locator(".stage-actions button")).toHaveCount(0);
+      await photo.press("Enter");
       await page.locator(".switch3d").click();
       await expect(canvas).toBeHidden();
       await page.locator(".switch3d").click();
