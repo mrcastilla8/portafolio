@@ -130,6 +130,19 @@ test("WebGL2, interrupción, reposo y pérdida de contexto", async ({
     await page.mouse.move(center + 460, y, { steps: 4 });
     const figure = page.locator(".pendant");
     await expect(figure).toHaveCSS("--swing", "-1");
+    // El hombro derecho debe seguir visible al cruzar el ancho editorial.
+    expect(
+      await portrait.evaluate((el) => {
+        const hero = el.closest(".hero")!.getBoundingClientRect();
+        const rect = el.getBoundingClientRect();
+        const x = hero.right + 10;
+        const y = rect.bottom - 145;
+        return (
+          rect.right <= document.documentElement.clientWidth &&
+          document.elementFromPoint(x, y) === el
+        );
+      }),
+    ).toBe(true);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

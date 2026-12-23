@@ -51,6 +51,12 @@ body {
   width: min(90%, 1200px);
   margin: auto;
 }
+/* El colgante y los píxeles pueden recorrer los márgenes hasta el borde de la ventana. */
+main.wrap:has(> .hero) {
+  width: 100%;
+  padding-inline: max(5%, calc(50% - 600px));
+  overflow-x: clip;
+}
 header {
   position: sticky;
   top: 0;
@@ -863,8 +869,4 @@ button:active {
   left: 0;
   top: 0;
   opacity: 0;
-}
-.hero {
-  overflow: clip;
-  overflow-clip-margin: max(4vw, calc(50vw - 612px));
 }
