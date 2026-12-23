@@ -119,8 +119,8 @@ function simulation(host: HTMLElement) {
     host.style.setProperty("--pitch", String(depth.position));
     host.dispatchEvent(new Event("pendant-tilt"));
   }
-  function step(time: number) {
-    frame = 0;
+  function integrate(time: number) {
+    if (time <= previous) return;
     remaining += Math.max(0, Math.min(0.25, (time - previous) / 1000));
     previous = time;
     while (remaining >= tick) {
@@ -136,6 +136,10 @@ function simulation(host: HTMLElement) {
         pendingZ = z;
       }
     }
+  }
+  function step(time: number) {
+    frame = 0;
+    integrate(time);
     paint();
     if (
       pendingX ||
@@ -184,6 +188,8 @@ function simulation(host: HTMLElement) {
   }
   function move(e: PointerEvent) {
     if (!grip || e.pointerId !== grip.id) return;
+    // Conservar el tiempo de cada gesto aunque varios eventos lleguen entre cuadros.
+    if (frame) integrate(performance.now());
     lateral.target = clamp(
       (grip.x - e.clientX) / (host.clientHeight * limit * 0.7),
     );
@@ -192,6 +198,7 @@ function simulation(host: HTMLElement) {
   }
   function release(e: PointerEvent) {
     if (grip?.id !== e.pointerId) return;
+    if (frame) integrate(performance.now());
     grip = undefined;
     delete host.dataset.dragging;
     lateral.target = sensorX;
