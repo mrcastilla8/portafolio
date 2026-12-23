@@ -1172,3 +1172,48 @@ html:has(.viewer[open]) {
   inset: 0;
   pointer-events: none;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .study > small,
+  .study > h1,
+  .study > .lead,
+  .study > .reading:first-of-type {
+    animation: enter 600ms var(--ease) backwards;
+  }
+  .study > h1 {
+    animation: headline 700ms 70ms var(--ease) backwards;
+  }
+  .study > .lead {
+    animation-delay: 180ms;
+  }
+  .study > .reading:first-of-type {
+    animation-delay: 270ms;
+  }
+  .study .exhibit[data-mode="0"] .stage {
+    animation: interface-in 460ms var(--ease);
+  }
+  .study .exhibit[data-mode="1"] .stage {
+    animation: architecture-in 460ms var(--ease);
+  }
+  .study .exhibit[data-mode="2"] .stage {
+    animation: contribution-in 460ms var(--ease);
+  }
+  @keyframes interface-in {
+    from {
+      opacity: 0.4;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes architecture-in {
+    from {
+      opacity: 0.4;
+      transform: translateX(-12px);
+    }
+  }
+  @keyframes contribution-in {
+    from {
+      opacity: 0.4;
+      transform: translateX(12px);
+    }
+  }
+}

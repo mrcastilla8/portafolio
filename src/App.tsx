@@ -11,6 +11,7 @@ import {
   Copy,
   Check,
 } from "lucide-react";
+import { About, WhatsApp } from "./About";
 import HeroPendant from "./HeroPendant";
 import { Projects, Study } from "./Projects";
 import { type Project, profile } from "./content";
@@ -154,6 +155,7 @@ function Header({ home }: { home: string }) {
         <nav id="nav" inert={compact && !open} className={open ? "open" : ""}>
           <a href={home + "#proyectos"}>Proyectos</a>
           <a href={home + "#enfoque"}>Enfoque</a>
+          <a href={home + "#sobre-mi"}>Sobre mí</a>
           <a href={home + "#contacto"}>Contacto</a>
         </nav>
         <a className="btn talk" href={"mailto:" + profile.email}>
@@ -216,6 +218,7 @@ export default function App({ project }: { project?: Project }) {
                 audio de una aplicación y lo transcribe en el propio equipo.
               </p>
             </section>
+            <About />
             <section tabIndex={-1} id="contacto">
               <small>Contacto</small>
               <h2>Hablemos</h2>
@@ -225,6 +228,7 @@ export default function App({ project }: { project?: Project }) {
                   <Mail />
                 </a>
                 <CopyEmail />
+                <WhatsApp />
                 <a href={profile.github}>
                   GitHub <ArrowUpRight />
                 </a>

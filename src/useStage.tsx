@@ -160,13 +160,17 @@ export function useStage(project: Project, shared?: Motion) {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     let inside = false;
     let portraitVisible = false;
+    let stageRatio = 0;
     const portrait = solo
       ? null
       : document.querySelector<HTMLElement>(".pendant");
     function sync() {
       const allowed = !media.matches && "WebGL2RenderingContext" in window;
       setUsable(allowed);
-      const show = inside && allowed && !document.hidden;
+      // Conservar el colgante mientras apenas asoma el carrusel.
+      const reserveForPortrait =
+        portraitVisible && navigator.maxTouchPoints > 0 && stageRatio < 0.2;
+      const show = inside && !reserveForPortrait && allowed && !document.hidden;
       setVisible(show);
       const showPortrait =
         !show && portraitVisible && allowed && !document.hidden;
@@ -174,13 +178,19 @@ export function useStage(project: Project, shared?: Motion) {
       // Conservar la escena en reposo al ocultar la pestaña o salir de ambas zonas.
       if (show || showPortrait) setPendant(showPortrait ? portrait : null);
     }
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.target === portrait) portraitVisible = entry.isIntersecting;
-        else inside = entry.isIntersecting;
-      }
-      sync();
-    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.target === portrait) portraitVisible = entry.isIntersecting;
+          else {
+            inside = entry.isIntersecting;
+            stageRatio = entry.intersectionRatio;
+          }
+        }
+        sync();
+      },
+      { threshold: [0, 0.2] },
+    );
     observer.observe(frame.current!);
     if (portrait) observer.observe(portrait);
     media.addEventListener("change", sync);

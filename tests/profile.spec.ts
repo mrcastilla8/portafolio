@@ -1,0 +1,157 @@
+import { expect, test } from "@playwright/test";
+import { projects, casePath } from "../src/content";
+
+test("Sensores automáticos sin controles y movimiento reducido", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+  });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "permissions", {
+      value: { query: async () => ({ state: "granted" }) },
+    });
+  });
+  await page.goto("/");
+  const button = page.locator(".pendant button");
+  await expect(button).toHaveCount(0);
+  const figure = page.locator(".pendant");
+  await expect
+    .poll(() =>
+      figure.evaluate((el) =>
+        (el as HTMLElement).style.getPropertyValue("--tilt"),
+      ),
+    )
+    .toBe("0");
+  await page.evaluate(() => {
+    for (const gamma of [0, 35])
+      window.dispatchEvent(
+        new DeviceOrientationEvent("deviceorientation", { beta: 20, gamma }),
+      );
+  });
+  await expect(figure).toHaveCSS("--tilt", "1");
+  const readAxis = (name: string) =>
+    figure.evaluate(
+      (el, key) => Number((el as HTMLElement).style.getPropertyValue(key)),
+      name,
+    );
+  await expect.poll(() => readAxis("--swing")).toBeGreaterThan(0.5);
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new DeviceOrientationEvent("deviceorientation", { beta: 29, gamma: 0 }),
+    ),
+  );
+  await expect.poll(() => readAxis("--pitch")).toBeGreaterThan(0.45);
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new DeviceOrientationEvent("deviceorientation", { beta: 11, gamma: 0 }),
+    ),
+  );
+  await expect.poll(() => readAxis("--pitch")).toBeLessThan(-0.45);
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new DeviceOrientationEvent("deviceorientation", { beta: 20, gamma: 0 }),
+    ),
+  );
+  await expect.poll(() => readAxis("--pitch")).toBe(0);
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new DeviceMotionEvent("devicemotion", {
+        acceleration: { x: 0, y: 0, z: -9 },
+      }),
+    ),
+  );
+  await expect
+    .poll(() => readAxis("--pitch"), { intervals: [40, 50, 60] })
+    .toBeGreaterThan(0.45);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(figure).toHaveCSS("--tilt", "0");
+  await expect.poll(() => readAxis("--pitch")).toBe(0);
+  await page.close();
+});
+
+for (const grant of ["granted", "denied"]) {
+  test("Permiso al primer toque · " + grant, async ({ browser }) => {
+    const page = await browser.newPage({
+      hasTouch: true,
+      viewport: { width: 390, height: 844 },
+    });
+    await page.addInitScript((result) => {
+      Object.defineProperty(navigator, "permissions", { value: undefined });
+      let requests = 0;
+      Object.defineProperty(DeviceOrientationEvent, "requestPermission", {
+        value: async () => {
+          document.documentElement.dataset.requests = String(++requests);
+          return result;
+        },
+      });
+    }, grant);
+    await page.goto("/");
+    const figure = page.locator(".pendant");
+    await expect(figure.locator("button")).toHaveCount(0);
+    await expect(page.locator("html")).not.toHaveAttribute("data-requests");
+    await figure.tap();
+    await expect(page.locator("html")).toHaveAttribute("data-requests", "1");
+    await figure.tap();
+    await expect(page.locator("html")).toHaveAttribute("data-requests", "1");
+    await expect(figure).toHaveCSS("--tilt", grant === "granted" ? "0" : "");
+    await page.close();
+  });
+}
+
+test("Sobre mí y enlace real de WhatsApp", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Sobre mí" }).click();
+  await expect(page.locator("#sobre-mi")).toBeFocused();
+  await expect(page.locator("#sobre-mi")).toContainText("Beca Permanencia");
+  await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveAttribute(
+    "href",
+    "https://wa.me/51931497525",
+  );
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 960 });
+    for (const tema of ["claro", "oscuro"]) {
+      await page.evaluate(
+        (t) => (document.documentElement.dataset.tema = t),
+        tema,
+      );
+      await page
+        .locator("#sobre-mi img")
+        .evaluate((el) => (el as HTMLImageElement).decode());
+      await page.locator("#sobre-mi").screenshot({
+        path: "evidencias/perfil/" + width + "-" + tema + ".png",
+      });
+    }
+  }
+});
+
+test("Entradas en los cuatro casos y sus perspectivas", async ({ page }) => {
+  for (const project of projects) {
+    await page.goto(casePath(project));
+    await expect(page.locator(".study h1")).toHaveCSS(
+      "animation-name",
+      "headline",
+    );
+    for (const [i, name] of [
+      [1, "architecture-in"],
+      [2, "contribution-in"],
+      [0, "interface-in"],
+    ] as const) {
+      await page
+        .locator(".perspectives button")
+        .nth(i)
+        .evaluate((b) => (b as HTMLButtonElement).click());
+      await expect(page.locator(".study .stage")).toHaveCSS(
+        "animation-name",
+        name,
+      );
+    }
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".study h1")).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".study .stage")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+});
