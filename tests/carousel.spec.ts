@@ -110,6 +110,38 @@ test("WebGL2, interrupción, reposo y pérdida de contexto", async ({
     const portrait = page.locator(".pendant canvas");
     await expect(portrait).toBeVisible({ timeout: 15000 });
     const original = await portrait.evaluateHandle((el) => el);
+    const box = (await portrait.boundingBox())!;
+    const center = box.x + box.width / 2;
+    const y = box.y + box.height * 0.75;
+    await page.mouse.move(center, y);
+    await page.mouse.down();
+    await page.mouse.move(center - 200, y, { steps: 6 });
+    await expect(page.locator(".pendant")).toHaveAttribute(
+      "data-dragging",
+      "true",
+    );
+    await expect
+      .poll(() =>
+        portrait.evaluate((el) => parseFloat((el as HTMLElement).style.rotate)),
+      )
+      .toBeGreaterThan(0.18);
+    await page.mouse.move(center + 460, y, { steps: 4 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.mouse.move(center - 200, y, { steps: 4 });
+    await page.mouse.up();
+    await expect(page.locator(".pendant")).not.toHaveAttribute(
+      "data-dragging",
+      "true",
+    );
+    await expect
+      .poll(() =>
+        portrait.evaluate((el) => parseFloat((el as HTMLElement).style.rotate)),
+      )
+      .toBeLessThan(-0.02);
     await expect(portrait).toHaveAttribute("data-moving", "false", {
       timeout: 15000,
     });

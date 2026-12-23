@@ -179,13 +179,14 @@ export default function App({ project }: { project?: Project }) {
               <div>
                 <small>Hola, soy Marco Castilla</small>
                 <h1>
-                  Construyo
-                  <br />
-                  software que
-                  <br />
-                  <u>resuelve</u>
-                  <br />
-                  <em>problemas reales.</em>
+                  <span>Construyo</span>
+                  <span>software que</span>
+                  <span>
+                    <u>resuelve</u>
+                  </span>
+                  <span>
+                    <em>problemas reales.</em>
+                  </span>
                 </h1>
                 <p>
                   Soy estudiante de{" "}

@@ -8,7 +8,6 @@ const Ceramic = extend(ShaderMaterial);
 const vertexShader = `
   uniform sampler2D depthMap;
   uniform vec2 aim;
-  uniform float swing;
   varying vec2 vUv;
   void main() {
     vUv = uv;
@@ -16,8 +15,6 @@ const vertexShader = `
     float aspect = 416. / 792.;
     vec2 p = vec2(position.x * aspect, position.y - .5);
     p += aim * depth * .012 * smoothstep(.15,.45,1.-uv.y);
-    float c = cos(swing), s = sin(swing);
-    p = mat2(c,s,-s,c)*p;
     gl_Position = vec4(2.*p.x/aspect, 1.+2.*p.y, 0., 1.);
   }
 `;
@@ -62,12 +59,14 @@ export function PendantScene({
   const state = useMemo(
     () => ({
       target: new Vector2(),
+      angle: 0,
+      limit: 0.28,
+      dragging: false,
       speed: 0.105,
       uniforms: {
         photo: { value: textures[0] },
         depthMap: { value: textures[1] },
         aim: { value: new Vector2() },
-        swing: { value: 0 },
         dark: { value: 0 },
       },
     }),
@@ -86,12 +85,70 @@ export function PendantScene({
       attributeFilter: ["data-tema"],
     });
     theme();
+    let pointer: number | null = null;
+    let offset = 0;
+    let last = 0;
+    function measure() {
+      const box = host.getBoundingClientRect();
+      const gap = Math.min(
+        box.left,
+        document.documentElement.clientWidth - box.right,
+      );
+      state.limit = Math.max(
+        0.04,
+        Math.min(0.34, (gap - 12) / host.clientHeight),
+      );
+      invalidate();
+    }
+    const bounds = new ResizeObserver(measure);
+    bounds.observe(host);
+    window.addEventListener("resize", measure);
+    measure();
+    function angleAt(e: PointerEvent) {
+      const box = host.getBoundingClientRect();
+      return Math.atan2(
+        box.left + box.width / 2 - e.clientX,
+        Math.max(box.height * 0.24, e.clientY - box.top),
+      );
+    }
+    function grab(e: PointerEvent) {
+      if (e.button !== 0 || !e.isPrimary || e.pointerType === "touch") return;
+      e.preventDefault();
+      pointer = e.pointerId;
+      host.setPointerCapture(pointer);
+      measure();
+      offset = state.angle - angleAt(e);
+      last = e.timeStamp;
+      state.dragging = true;
+      state.speed = 0;
+      host.dataset.dragging = "true";
+      invalidate();
+    }
+    function release(e: PointerEvent) {
+      if (pointer !== e.pointerId) return;
+      pointer = null;
+      state.dragging = false;
+      delete host.dataset.dragging;
+      if (e.type !== "pointerup" || e.timeStamp - last > 80) state.speed = 0;
+      reset();
+    }
     function follow(e: PointerEvent) {
+      if (pointer !== null && pointer !== e.pointerId) return;
+      if (state.dragging) {
+        const max = state.limit;
+        const angle = Math.max(-max, Math.min(max, angleAt(e) + offset));
+        const velocity =
+          ((angle - state.angle) * 1000) / Math.max(8, e.timeStamp - last);
+        state.speed = Math.max(-0.95, Math.min(0.95, velocity));
+        state.angle = angle;
+        last = e.timeStamp;
+      }
       const box = host.getBoundingClientRect();
       state.target.set(
         (2 * (e.clientX - box.left)) / box.width - 1,
         1 - (2 * (e.clientY - box.top)) / box.height,
       );
+      state.target.clampScalar(-1, 1);
       invalidate();
     }
     let timer = 0;
@@ -109,34 +166,52 @@ export function PendantScene({
       follow(e);
       state.speed += 0.075 * (state.target.x || 0.5);
     }
+    host.dataset.interactive = "true";
+    host.addEventListener("pointerdown", grab);
+    host.addEventListener("pointerup", release);
+    host.addEventListener("pointercancel", release);
+    host.addEventListener("lostpointercapture", release);
     host.addEventListener("pointerenter", enter);
     host.addEventListener("pointermove", follow);
     host.addEventListener("pointerleave", leave);
     return () => {
       clearTimeout(timer);
       observer.disconnect();
+      bounds.disconnect();
+      window.removeEventListener("resize", measure);
+      delete host.dataset.interactive;
+      delete host.dataset.dragging;
+      canvas.style.removeProperty("rotate");
+      host.removeEventListener("pointerdown", grab);
+      host.removeEventListener("pointerup", release);
+      host.removeEventListener("pointercancel", release);
+      host.removeEventListener("lostpointercapture", release);
       host.removeEventListener("pointerenter", enter);
       host.removeEventListener("pointermove", follow);
       host.removeEventListener("pointerleave", leave);
     };
-  }, [host, invalidate, state]);
+  }, [host, invalidate, state, canvas]);
   useFrame((_, delta) => {
     if (canvas.hidden || canvas.parentElement !== host) return;
-    const { aim, swing } = state.uniforms;
+    const { aim } = state.uniforms;
     const dt = Math.min(delta, 0.05);
     aim.value.lerp(state.target, 1 - Math.exp(-9 * dt));
     const equilibrium = aim.value.x * 0.024;
-    state.speed +=
-      (-13 * Math.sin(swing.value - equilibrium) - 3 * state.speed) * dt;
-    swing.value = Math.max(
-      -0.047,
-      Math.min(0.047, swing.value + state.speed * dt),
-    );
+    if (!state.dragging) {
+      state.speed +=
+        (-16 * Math.sin(state.angle - equilibrium) - 2.35 * state.speed) * dt;
+      state.angle += state.speed * dt;
+    }
+    if (Math.abs(state.angle) > state.limit) {
+      state.angle = Math.sign(state.angle) * state.limit;
+      state.speed = 0;
+    }
+    // Rotar el lienzo desde el anclaje evita recortar el traje al arrastrarlo.
+    canvas.style.rotate = state.angle + "rad";
     const moving =
-      Math.abs(state.speed) +
-        Math.abs(swing.value - equilibrium) +
-        aim.value.distanceTo(state.target) >
-      0.001;
+      (!state.dragging &&
+        Math.abs(state.speed) + Math.abs(state.angle - equilibrium) > 0.002) ||
+      aim.value.distanceTo(state.target) > 0.001;
     canvas.dataset.ready = "true";
     canvas.dataset.moving = String(moving);
     if (moving) invalidate();
