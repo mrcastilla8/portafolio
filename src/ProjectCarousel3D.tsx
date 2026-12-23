@@ -6,6 +6,7 @@ import {
   TextureLoader,
   SRGBColorSpace,
   type Texture,
+  LinearFilter,
   MathUtils,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -32,6 +33,14 @@ extend({
   BoxGeometry,
   PlaneGeometry,
 });
+// Reservar el detalle para la lectura, con un límite de dos millones de píxeles.
+function readingDpr(width: number, height: number) {
+  return Math.min(
+    devicePixelRatio,
+    2,
+    Math.max(1, Math.sqrt(2000000 / (width * height))),
+  );
+}
 const Rounded = extend(RoundedBoxGeometry);
 type Props = {
   solo?: Project;
@@ -132,6 +141,15 @@ function Screens({
         Math.abs(s.x - motion.x) +
         Math.abs(s.y - motion.y) >
       0.001;
+    if (slow.current === -1 && canvas.dataset.moving !== String(moving)) {
+      setDpr(
+        moving
+          ? size.width > 900
+            ? 0.62
+            : 1
+          : readingDpr(size.width, size.height),
+      );
+    }
     if (!moving)
       Object.assign(s, { pos: motion.target, v: 0, x: motion.x, y: motion.y });
     const aspect = size.width / size.height;
@@ -150,7 +168,7 @@ function Screens({
       !moving &&
       !technical &&
       requested.current !== selected &&
-      (motion.inspect || canvas.width * 0.72 > 800)
+      (motion.inspect || size.width * devicePixelRatio >= 760)
     ) {
       requested.current = selected;
       new TextureLoader().load(
@@ -161,6 +179,8 @@ function Screens({
             return;
           }
           texture.colorSpace = SRGBColorSpace;
+          texture.minFilter = LinearFilter;
+          texture.generateMipmaps = false;
           if (high.current) {
             meshes.current[high.current.index].map =
               textures[high.current.index];
@@ -395,14 +415,7 @@ export default function ProjectCarousel3D({
           gl: { context: context!, alpha: true, antialias: true },
           camera: { position: [0, 0, 12], fov: 27 },
           size: { width, height, top: 0, left: 0 },
-          dpr: canvas.dataset.economy
-            ? width > 900
-              ? 0.62
-              : 1
-            : Math.min(
-                devicePixelRatio,
-                width < 500 ? 1.25 : width > 950 ? 1.1 : 1.4,
-              ),
+          dpr: readingDpr(width, height),
           frameloop: "demand",
         })
         .catch(error);

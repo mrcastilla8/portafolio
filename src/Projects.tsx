@@ -43,11 +43,11 @@ function Capture({
     setOpen(true);
     viewer.current.showModal();
   }
-  const actions = (
+  const actions = (stage.inspect || !stage.live) && !stage.mode && (
     <div className="stage-actions">
-      {stage.live || stage.mode ? (
+      {stage.inspect && (
         <button onClick={original}>Ver captura original</button>
-      ) : null}
+      )}
       {stage.toggle}
     </div>
   );
@@ -65,6 +65,7 @@ function Capture({
           className="photo"
           ref={stage.opener}
           inert={!!stage.mode}
+          aria-label={stage.inspect ? "Volver a la vista general" : undefined}
           aria-expanded={stage.live ? stage.inspect : undefined}
           href={file + ".webp"}
           target="_blank"
@@ -115,23 +116,37 @@ function Capture({
           </span>
           <span className="legend">
             {image.caption}
-            <span className="enlarge">
-              <Maximize2 aria-hidden="true" />
-              {stage.live
-                ? stage.inspect
-                  ? "Volver a la vista general"
-                  : "Inspeccionar en 3D"
-                : "Ver captura original"}
-            </span>
+            {!stage.inspect && (
+              <span className="enlarge">
+                <Maximize2 aria-hidden="true" />
+                Ampliar
+              </span>
+            )}
           </span>
         </a>
         {large && (
           <div hidden={stage.enhanced && !stage.mode} className="map-holder">
-            <Architecture project={project} select={stage.setNode} />
+            <Architecture
+              project={project}
+              select={stage.setNode}
+              mode={stage.mode}
+            />
           </div>
         )}
       </div>
       {!stage.inspect && actions}
+      {large && (!stage.enhanced || stage.mode === 2) && (
+        <details className="reading evidence-detail">
+          <summary>Detalle y evidencias por área</summary>
+          {project.contributions.map(({ title, detail, evidence }) => (
+            <div className="contribution" key={title}>
+              <h3>{title}</h3>
+              <p>{detail}</p>
+              <References links={evidence} />
+            </div>
+          ))}
+        </details>
+      )}
       {stage.spots}
       {stage.controls}
       {stage.inspect && actions}
@@ -223,7 +238,9 @@ function Capture({
 function Architecture({
   project,
   select,
+  mode,
 }: {
+  mode: number;
   project: Project;
   select: (index: number) => void;
 }) {
@@ -244,7 +261,9 @@ function Architecture({
       aria-label={"Arquitectura de " + project.name}
     >
       <div className="map-hint">
-        Selecciona un componente para explorar sus conexiones y mi aporte.
+        {mode === 2
+          ? "Selecciona un componente para consultar mi trabajo y su evidencia."
+          : "Selecciona un componente para seguir el recorrido de los datos."}
       </div>
       {tiers.map((row, i) => {
         const next = tiers[i + 1];
@@ -286,15 +305,15 @@ function Architecture({
                     <div className="explanation">
                       <h3>{node.name}</h3>
                       <div id={id}>
-                        <p>{node.connection}</p>
-                        <code>{node.tech}</code>
-                        <strong>Mi aporte</strong>
-                        <p>{node.work}</p>
+                        {mode !== 2 && <p>{node.connection}</p>}
+                        {mode !== 1 && <p>{node.work}</p>}
                       </div>
-                      <a href={proofs.get(node.proof)}>
-                        {node.proof}
-                        <ArrowUpRight aria-hidden="true" />
-                      </a>
+                      {mode !== 1 && (
+                        <a href={proofs.get(node.proof)}>
+                          {node.proof}
+                          <ArrowUpRight aria-hidden="true" />
+                        </a>
+                      )}
                     </div>
                   </div>
                 );
@@ -417,14 +436,6 @@ export function Study({ project: p }: { project: Project }) {
       </div>
       <Capture project={p} large />
       <div className="reading">
-        <h2>Mis contribuciones</h2>
-        {p.contributions.map(({ title, detail, evidence }) => (
-          <div className="contribution" key={title}>
-            <h3>{title}</h3>
-            <p>{detail}</p>
-            <References links={evidence} />
-          </div>
-        ))}
         <h2>Decisiones técnicas</h2>
         <p>{p.decision}</p>
         <h2>El reto técnico</h2>
