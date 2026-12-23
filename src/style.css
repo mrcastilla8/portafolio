@@ -753,6 +753,9 @@ button:active {
   gap: clamp(32px, 7vw, 110px);
 }
 #sobre-mi img {
+  aspect-ratio: 5 / 8;
+  object-fit: cover;
+  object-position: center top;
   display: block;
   width: 100%;
   height: auto;
@@ -838,5 +841,29 @@ button:active {
     transform-origin: 50% 0;
     rotate: calc(var(--tilt, 0) * 0.13rad);
     transition: rotate 220ms var(--ease);
+  }
+}
+
+@media (min-width: 901px) {
+  header,
+  .hero {
+    container-type: inline-size;
+  }
+  @container (max-width: 800px) {
+    .hero .pendant {
+      animation-name: enter;
+    }
+    .pendant figcaption {
+      inset-inline: 0;
+    }
+    .bar {
+      gap: 10px;
+    }
+    .bar nav {
+      gap: 14px;
+    }
+    .bar .talk {
+      padding-inline: 10px;
+    }
   }
 }
