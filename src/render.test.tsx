@@ -1,3 +1,4 @@
+import { projectAt } from "./timeline";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -95,4 +96,15 @@ test("El agarre sostenido rebota y acaba en reposo sin nuevos impactos", () => {
   assert.ok(hits.length > 1 && hits.every((v, i) => !i || v < hits[i - 1]));
   assert.equal(a.velocity, 0);
   assert.equal(advance(a, true), 0);
+});
+
+test("tramos de proyecto, extremos, inversión y tolerancia", () => {
+  assert.equal(projectAt(0.5, 0, 0), -1);
+  assert.equal(projectAt(1, 1, 0), 0);
+  assert.equal(projectAt(-0.1, 4, 3), 0);
+  assert.equal(projectAt(1.2, 4, 0), 3);
+  assert.equal(projectAt(0.251, 4, 0), 0);
+  assert.equal(projectAt(0.249, 4, 1), 1);
+  assert.equal(projectAt(0.28, 4, 0), 1);
+  assert.equal(projectAt(0.21, 4, 1), 0);
 });
