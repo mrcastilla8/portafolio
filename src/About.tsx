@@ -1,37 +1,8 @@
-import { useEffect, useRef } from "react";
-
 export function About() {
-  const portrait = useRef<HTMLImageElement>(null);
-
-  useEffect(() => {
-    const image = portrait.current;
-    if (!image || !window.IntersectionObserver ||
-        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const depth = new Image();
-    depth.src = "/marco-profundidad.webp";
-    let active = true;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio < 0.35) return;
-      observer.disconnect();
-      image.parentElement?.classList.add("illuminated");
-    }, { threshold: 0.35 });
-
-    Promise.all([image.decode(), depth.decode()])
-      .then(() => { if (active) observer.observe(image); })
-      .catch(() => {}); // Sin mapa se conserva el retrato estático.
-
-    return () => {
-      active = false;
-      observer.disconnect();
-    };
-  }, []);
-
   return (
     <section id="sobre-mi" tabIndex={-1} aria-labelledby="nombre">
-      <picture>
+      <span className="profile-photo">
         <img
-          ref={portrait}
           loading="lazy"
           decoding="async"
           width="640"
@@ -39,7 +10,7 @@ export function About() {
           src="/marco-castilla.webp"
           alt="Retrato de Marco Castilla"
         />
-      </picture>
+      </span>
       <div>
         <small>Sobre mí · Lima, Perú</small>
         <h2 id="nombre">

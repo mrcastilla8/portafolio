@@ -1,0 +1,32 @@
+import { test, expect } from "@playwright/test";
+test.use({ launchOptions: { args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] } });
+test.describe("Luz del retrato", () => {
+  for (const width of [1440, 390]) {
+    for (const theme of ["claro", "oscuro"]) {
+      test(`${width}px ${theme}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 960 });
+        await page.goto("/#sobre-mi");
+        await page.evaluate(t => document.documentElement.dataset.tema = t, theme);
+        const canvas = page.locator(".profile-photo canvas");
+        await expect(canvas).toHaveAttribute("data-moving", "true");
+        await expect(canvas).toHaveCSS("opacity", "1");
+        await page.waitForTimeout(680);
+        await page.locator("#sobre-mi").screenshot({
+          path: `evidencias/luz/${width}-${theme}.png`,
+        });
+        await expect(canvas).toHaveAttribute("data-moving", "false");
+        await expect(canvas).toHaveCSS("opacity", "0");
+        await expect(page.locator("canvas")).toHaveCount(1);
+      });
+    }
+  }
+});
+
+test("Retrato con teclado y movimiento reducido", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Sobre mí" }).press("Enter");
+  await expect(page.locator("#sobre-mi")).toBeFocused();
+  await expect(page.locator("#sobre-mi img")).toBeVisible();
+  await expect(page.locator("#sobre-mi canvas")).toHaveCount(0);
+});
