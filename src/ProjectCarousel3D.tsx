@@ -418,7 +418,15 @@ export default function ProjectCarousel3D({
     const loader = new TextureLoader();
     const items = solo ? [solo] : projects;
     const photo = portrait?.classList.contains("profile-photo");
-    const paths = photo ? ["/marco-profundidad.webp"] : portrait
+    const paths = photo
+      ? [
+          "/marco-profundidad.webp",
+          "/marco-albedo.webp",
+          "/marco-normal.webp",
+          "/marco-rugosidad.webp",
+          "/marco-especular.webp",
+        ]
+      : portrait
       ? ["/marco.webp", "/relieve.webp"]
       : items.map((p) => "/proyectos/" + p.slug + "-800.webp");
     const textures = paths.map((path) =>
@@ -432,7 +440,7 @@ export default function ProjectCarousel3D({
               mounted = true;
               root.render(
                 photo && portrait ? (
-                  <PortraitLight host={portrait} canvas={canvas} depth={textures[0]} />
+                  <PortraitLight host={portrait} canvas={canvas} textures={textures} />
                 ) : portrait ? (
                   <PendantScene
                     host={portrait}
@@ -457,7 +465,7 @@ export default function ProjectCarousel3D({
       ),
     );
     textures.forEach((t, i) => {
-      if (!photo && (!portrait || !i)) t.colorSpace = SRGBColorSpace;
+      if (photo ? i === 1 : !portrait || !i) t.colorSpace = SRGBColorSpace;
     });
     return () => {
       disposed = true;
