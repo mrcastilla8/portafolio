@@ -1,4 +1,4 @@
-import Signal from "./Signal";
+import Guide from "./Guide";
 import { useStage, type Motion } from "./useStage";
 import { Carousel } from "./Carousel";
 import { Fragment, useRef, useState } from "react";
@@ -436,21 +436,48 @@ export function Study({ project: p }: { project: Project }) {
       <a className="back" href="/#proyectos">
         <ArrowLeft /> Todos los proyectos
       </a>
-      <small>{p.category}</small>
+      <small>
+        Estudio 0{projects.indexOf(p) + 1} · {p.category}
+      </small>
       <h1 data-read={p.slug + "-titulo"}>{p.name}</h1>
       <p className="lead" data-read={p.slug + "-problema"}>
         {p.problem} {p.solution}
       </p>
-      <div className="reading">
-        <p id="demostracion" data-read={p.slug + "-context"}>
-          {p.context}
-        </p>
-        <h2>Mi rol y alcance</h2>
-        <p data-read={p.slug + "-role"}>{p.role}</p>
-        {p.team && <p data-read={p.slug + "-team"}>{p.team}</p>}
+      <div className="case-cover">
+        <div>
+          <code>{p.technologies.join(" · ")}</code>
+          <a className="btn" href="#demostracion">
+            Ver el recorrido <ArrowRight />
+          </a>
+        </div>
+        <img
+          width={p.image.width}
+          height={p.image.height}
+          src={"/proyectos/" + p.slug + "-800.webp"}
+          alt=""
+        />
       </div>
+      <div className="case-pair">
+        <div>
+          <small>El problema</small>
+          <h2>Contexto</h2>
+          <p data-read={p.slug + "-context"}>{p.context}</p>
+        </div>
+        <div>
+          <small>Mi contribución</small>
+          <h2>Mi rol y alcance</h2>
+          <p data-read={p.slug + "-role"}>{p.role}</p>
+          {p.team && <p data-read={p.slug + "-team"}>{p.team}</p>}
+          <a className="proof" href={p.contributions[0].evidence[0][1]}>
+            {p.contributions[0].evidence[0][0]}
+            <ArrowUpRight aria-hidden />
+          </a>
+        </div>
+      </div>
+      <Guide project={p} />
       <Capture project={p} large />
-      <div className="reading">
+      <div className="reading engineering">
+        <small>Ingeniería</small>
         <h2>Decisiones técnicas</h2>
         <p data-read={p.slug + "-decision"}>{p.decision}</p>
         <h2>El reto técnico</h2>
@@ -458,7 +485,7 @@ export function Study({ project: p }: { project: Project }) {
         <h2>Tecnologías y recorrido de datos</h2>
         <p data-read={p.slug + "-architecture"}>{p.architecture}</p>
         <code>{p.stack}</code>
-        {p.slug === "live-whisper" && <Signal />}
+
         {p.result && (
           <>
             <h2>Resultados comprobables</h2>
@@ -469,8 +496,14 @@ export function Study({ project: p }: { project: Project }) {
         <References links={p.sources} project={p} />
       </div>
       <a className="next" href={casePath(next)}>
-        Siguiente caso · {next.name}
+        <span>
+          <small>Siguiente caso</small>
+          {next.name}
+        </span>
         <ArrowRight />
+      </a>
+      <a className="proof" href="/#proyectos">
+        Volver a proyectos <ArrowLeft aria-hidden />
       </a>
     </article>
   );

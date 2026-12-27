@@ -48,7 +48,7 @@
 #enfoque h3,
 .case-pair h2 {
   font:
-    650 clamp(25px, 2.6vw, 38px)/1.12 Sora,
+    650 clamp(25px, 2.6vw, 38px)/1.12 "Sora Variable",
     sans-serif;
   letter-spacing: -0.045em;
   text-wrap: balance;
@@ -93,5 +93,170 @@
 @media (scripting: none) {
   .method-plate {
     display: none;
+  }
+}
+
+.study .back {
+  margin-bottom: clamp(22px, 4vh, 52px);
+}
+.study .lead {
+  max-width: 64ch;
+  text-wrap: pretty;
+}
+.case-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 6%;
+  padding: clamp(22px, 4vw, 58px);
+  margin-block: 34px 64px;
+  background:
+    radial-gradient(ellipse at 72% 40%, #244872, transparent 60%),
+    radial-gradient(#ffffff21 1px, transparent 1px) 0 0/18px 18px,
+    var(--navy);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.case-cover img,
+.stage-art > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 43vh;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 20px #06162f70);
+}
+.case-cover code {
+  color: var(--cream);
+  line-height: 1.8;
+  display: block;
+}
+.case-cover .btn {
+  margin-top: 24px;
+  width: fit-content;
+}
+.case-pair,
+.narrative {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7%;
+  align-items: start;
+}
+.case-pair {
+  padding-bottom: 52px;
+}
+.case-pair p {
+  font-size: 17px;
+}
+.story {
+  border-top: 1px solid var(--line);
+  padding: 52px 0;
+}
+.story h2 {
+  max-width: 22ch;
+  text-wrap: balance;
+}
+.narrative {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 6%;
+}
+.sequence {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sequence > li {
+  padding-block: 24px;
+  border-top: 1px solid var(--line);
+}
+.sequence h3 {
+  margin-top: 16px;
+}
+.sequence p {
+  margin-bottom: 0;
+}
+.study .stage-art aside {
+  margin: 0;
+}
+.study .stage-art .pipeline li {
+  grid-template-columns: 34px 29% 1fr;
+}
+.study .next {
+  font:
+    650 clamp(23px, 3.8vw, 47px)/1.2 "Sora Variable",
+    sans-serif;
+  letter-spacing: -0.045em;
+  padding-bottom: 24px;
+}
+.study .next small {
+  margin-bottom: 12px;
+}
+.study .next svg {
+  width: 34px;
+  height: 34px;
+}
+.engineering {
+  border-top: 1px solid var(--line);
+  padding-top: 40px;
+}
+.engineering > small + h2 {
+  margin-top: 18px;
+}
+@media (min-width: 901px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .stage-art {
+    position: sticky;
+    top: clamp(98px, 14vh, 180px);
+  }
+  .sequence > li {
+    min-height: 49vh;
+    padding-top: 6vh;
+  }
+  .sequence > li:last-child {
+    min-height: 65vh;
+  }
+  .sequence li small:before {
+    transition: width var(--panel) var(--ease);
+  }
+  .sequence li[data-active="true"] small:before {
+    width: 72px;
+  }
+  .sequence li[data-active="true"] h3 {
+    color: var(--highlight);
+  }
+  .case-cover img {
+    animation: reveal-cover 650ms var(--ease) backwards;
+  }
+  @keyframes reveal-cover {
+    from {
+      opacity: 0.35;
+      translate: 0 18px;
+      scale: 0.96;
+    }
+  }
+}
+@media (max-width: 900px) {
+  .case-cover,
+  .case-pair,
+  .narrative {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .case-cover img {
+    grid-row: 1;
+  }
+  .case-cover {
+    margin-bottom: 40px;
+  }
+  .case-cover .btn {
+    margin-top: 16px;
+  }
+  .case-pair {
+    padding-bottom: 28px;
+  }
+  .study .stage-art .pipeline li {
+    grid-template-columns: 24px 30% 1fr;
+  }
+  .story {
+    padding-block: 36px;
   }
 }
