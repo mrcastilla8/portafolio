@@ -1,6 +1,6 @@
-import { useMemo, useRef } from "react";
-import { extend, useFrame } from "@react-three/fiber";
-import { ShaderMaterial, type Texture } from "three";
+import { useEffect, useMemo, useRef } from "react";
+import { extend, useFrame, useThree } from "@react-three/fiber";
+import { ShaderMaterial, Vector3, type Texture } from "three";
 
 const LightMaterial = extend(ShaderMaterial);
 
@@ -15,6 +15,7 @@ const vertexShader = `
 const fragmentShader = `
   uniform sampler2D depthMap, albedoMap, normalMap, roughnessMap, specularMap;
   uniform float progress;
+  uniform vec3 pointer;
   varying vec2 vUv;
 
   void main() {
@@ -28,13 +29,18 @@ const fragmentShader = `
     float reflectance = texture2D(specularMap, vUv).r;
 
     float x = mix(-.5, 1.5, progress) - vUv.x + .24 * (vUv.y - .5);
-    vec3 light = normalize(vec3(x, .09, .63 - .26 * z));
+    vec2 offset = (pointer.xy - vUv) * vec2(1., 1.6);
+    float spot = pointer.z * exp(-8. * dot(offset, offset));
+    float sweep = (1. - step(1., progress)) * exp(-26. * x * x);
+    float weight = spot / max(.0001, sweep + spot);
+    vec2 direction = mix(vec2(x, .09), offset, weight);
+    vec3 light = normalize(vec3(direction, .63 - .26 * z));
     vec3 halfway = normalize(light + vec3(0., 0., 1.));
     float diffuse = max(dot(normal, light), 0.);
     float gloss = 1. - roughness;
     float highlight = pow(max(dot(normal, halfway), 0.), mix(6., 105., gloss * gloss));
     float specular = reflectance * (.12 + .72 * gloss) * highlight;
-    float beam = exp(-26. * x * x) * smoothstep(.04, .42, z);
+    float beam = (sweep + spot * (1. - sweep)) * smoothstep(.04, .42, z);
     float fill = diffuse * (.09 + .24 * sqrt(dot(base, vec3(.21, .72, .07))));
     vec3 tint = mix(vec3(1., .92, .79), vec3(1.), specular / max(.001, fill + specular));
     gl_FragColor = vec4(tint, beam * min(.72, fill + specular));
@@ -55,18 +61,61 @@ export function PortraitLight({ textures, canvas, host }: {
     roughnessMap: { value: textures[3] },
     specularMap: { value: textures[4] },
     progress: { value: 0 },
+    pointer: { value: new Vector3(.5, .6, 0) },
   }), [textures]);
 
-  useFrame(({ invalidate }) => {
-    if (canvas.hidden || canvas.parentElement !== host || host.dataset.lit) return;
+  const invalidate = useThree((state) => state.invalidate);
+  const target = useMemo(() => new Vector3(.5, .6, 0), []);
+
+  useEffect(() => {
+    function follow(event: PointerEvent) {
+      if (event.pointerType === "touch" || canvas.hidden) return;
+      const rect = host.getBoundingClientRect();
+      target.set(
+        (event.clientX - rect.left) / rect.width,
+        (rect.bottom - event.clientY) / rect.height,
+        1,
+      );
+      invalidate();
+    }
+    function leave() {
+      target.z = 0;
+      invalidate();
+    }
+    host.addEventListener("pointerenter", follow);
+    host.addEventListener("pointermove", follow);
+    host.addEventListener("pointerleave", leave);
+    host.addEventListener("pointercancel", leave);
+    window.addEventListener("blur", leave);
+    return () => {
+      host.removeEventListener("pointerenter", follow);
+      host.removeEventListener("pointermove", follow);
+      host.removeEventListener("pointerleave", leave);
+      host.removeEventListener("pointercancel", leave);
+      window.removeEventListener("blur", leave);
+      delete canvas.dataset.hover;
+    };
+  }, [canvas, host, invalidate, target]);
+
+  useFrame((_, delta) => {
+    if (canvas.hidden || canvas.parentElement !== host) return;
     const now = performance.now();
     start.current ??= now;
-    const progress = (now - start.current) / 1650;
-    material.current.uniforms.progress.value = progress;
+    const progress = host.dataset.lit ? 1 : Math.min(1, (now - start.current) / 1650);
+    if (progress === 1) host.dataset.lit = "true";
+    const values = material.current.uniforms;
+    values.progress.value = progress;
+    const pointer: Vector3 = values.pointer.value;
+    if (!pointer.z && target.z) pointer.set(target.x, target.y, 0);
+    pointer.lerp(target, 1 - Math.exp(-13 * Math.min(delta, .05)));
+    const settling = pointer.distanceToSquared(target) > 0.000001;
+    if (!settling) pointer.copy(target);
+    if (pointer.z) canvas.dataset.hover = "true";
+    else delete canvas.dataset.hover;
     canvas.dataset.ready = "true";
-    canvas.dataset.moving = String(progress < 1);
-    if (progress < 1) invalidate();
-    else host.dataset.lit = "true";
+    const moving = progress < 1 || settling;
+    canvas.dataset.moving = String(moving);
+    if (moving) invalidate();
   });
 
   return (

@@ -30,3 +30,25 @@ test("Retrato con teclado y movimiento reducido", async ({ page }) => {
   await expect(page.locator("#sobre-mi img")).toBeVisible();
   await expect(page.locator("#sobre-mi canvas")).toHaveCount(0);
 });
+
+test("El reflejo sigue al mouse, se estabiliza y se apaga al salir", async ({ page }) => {
+  await page.goto("/#sobre-mi");
+  const photo = page.locator(".profile-photo");
+  const canvas = photo.locator("canvas");
+  await expect(photo).toHaveAttribute("data-lit", "true");
+  await expect(canvas).toHaveCSS("opacity", "0");
+  const box = (await photo.boundingBox())!;
+  async function illuminate(x: number) {
+    await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.42);
+    await expect(canvas).toHaveCSS("opacity", "1");
+    await expect(canvas).toHaveAttribute("data-moving", "false");
+    return photo.screenshot();
+  }
+  const left = await illuminate(0.32);
+  const right = await illuminate(0.68);
+  expect(left.equals(right)).toBe(false);
+  await page.mouse.move(1, 1);
+  await expect(canvas).toHaveCSS("opacity", "0");
+  await expect(canvas).toHaveAttribute("data-moving", "false");
+  await illuminate(0.5);
+});

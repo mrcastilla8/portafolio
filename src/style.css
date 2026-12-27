@@ -771,7 +771,8 @@ button:active {
   pointer-events: none;
   opacity: 0;
 }
-.profile-photo canvas[data-ready][data-moving="true"] {
+.profile-photo canvas[data-ready][data-moving="true"],
+.profile-photo canvas[data-ready][data-hover] {
   opacity: 1;
 }
 #sobre-mi img {

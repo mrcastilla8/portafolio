@@ -183,7 +183,7 @@ export function useStage(project: Project, shared?: Motion) {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.target === photo) photoVisible = entry.intersectionRatio >= 0.35 && !photo.dataset.lit;
+          if (entry.target === photo) photoVisible = entry.intersectionRatio >= 0.35;
           else if (entry.target === portrait) portraitVisible = entry.isIntersecting;
           else {
             inside = entry.isIntersecting;
