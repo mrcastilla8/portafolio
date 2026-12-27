@@ -1,60 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
-import { key } from "../src/reading";
+import { test, expect } from "@playwright/test";
 import { projects, casePath } from "../src/content";
-
-const read = (page: Page) =>
-  page.evaluate(
-    (k) => JSON.parse(sessionStorage.getItem(k) ?? "[]") as string[],
-    key,
-  );
-test("Progreso por sesión, anclas y recorrido sin duplicados", async ({
-  page,
-  browser,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const bar = page.getByRole("progressbar", { name: "Contenido explorado" });
-  await expect(bar).toHaveCount(1);
-  await expect.poll(() => read(page)).toContain("inicio");
-  await page.locator('nav a[href="#contacto"]').click();
-  await expect.poll(() => read(page)).toContain("contacto");
-  const first = await read(page);
-  expect(
-    first.some(
-      (id) =>
-        id.startsWith("criterio-") ||
-        id.startsWith("perfil-") ||
-        id === "seleccion",
-    ),
-  ).toBe(false);
-  await page.goto("/#enfoque");
-  await expect(page.locator("#enfoque h2")).toBeInViewport();
-  await expect.poll(() => read(page)).toContain("criterio-live-whisper");
-  await page.goto(casePath(projects[2]) + "#demostracion");
-  await expect.poll(() => read(page)).toContain("sgpi-paso-0");
-  const now = await read(page);
-  expect(now).toContain("inicio");
-  expect(new Set(now).size).toBe(now.length);
-  await page.reload();
-  await expect.poll(() => read(page)).toContain("sgpi-paso-0");
-  await page.locator(".back").click();
-  await expect(page.locator(".pages button").nth(2)).toHaveAttribute(
-    "aria-current",
-    "true",
-  );
-  await expect(page.locator(".resume")).toBeVisible();
-  await expect.poll(() => read(page)).toContain("resumen-sgpi");
-  await page.locator(".pages button").last().click();
-  await expect.poll(() => read(page)).toContain("resumen-productos-ofertas");
-  expect(await read(page)).not.toContain("productos-ofertas-paso-0");
-  const fresh = await browser.newPage();
-  try {
-    await fresh.goto("/");
-    expect(await read(fresh)).not.toContain("contacto");
-  } finally {
-    await fresh.close();
-  }
-});
 test("Las guías retroceden y ofrecen los pasos completos en móvil", async ({
   page,
 }) => {
@@ -89,7 +34,50 @@ test("Las guías retroceden y ofrecen los pasos completos en móvil", async ({
     ).toBe(true);
   }
 });
-test("La memoria mantiene el avance cuando se deniega el almacenamiento", async ({
+
+test("El relleno sigue el desplazamiento y llega al final en Contacto", async ({
+  page,
+}) => {
+  for (const [width, height, path] of [
+    [1480, 730, "/"],
+    [390, 844, "/"],
+    [1440, 900, casePath(projects[2])],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const bar = page.getByRole("progressbar", {
+      name: "Progreso en la página",
+    });
+    await expect(bar).toHaveAttribute("aria-valuenow", "0");
+    await expect(bar.locator("i")).toHaveCount(0);
+    if (path === "/") {
+      await page.locator('.hero a[href="#contacto"]').click();
+      await expect(bar).toHaveAttribute("aria-valuenow", "100");
+      await expect(page.locator("#contacto h2")).toBeInViewport();
+    }
+    for (const part of [1, 0.5, 0.25, 1, 0]) {
+      await page.evaluate((t) => {
+        const target = document.querySelector("#contacto")?.parentElement;
+        const bottom = document.documentElement.scrollHeight - innerHeight;
+        const end = target
+          ? Math.min(bottom, target.getBoundingClientRect().top + scrollY - 85)
+          : bottom;
+        scrollTo({ top: t * end, behavior: "instant" });
+      }, part);
+      await expect
+        .poll(() =>
+          bar.evaluate(
+            (el) =>
+              el.querySelector("span")!.getBoundingClientRect().width /
+              el.getBoundingClientRect().width,
+          ),
+        )
+        .toBeCloseTo(part, 2);
+    }
+  }
+});
+test("Regreso desde un caso y acceso directo a Contacto sin almacenamiento", async ({
   page,
 }) => {
   await page.addInitScript(() =>
@@ -99,16 +87,29 @@ test("La memoria mantiene el avance cuando se deniega el almacenamiento", async 
       },
     }),
   );
-  await page.goto(casePath(projects[0]));
-  await expect
-    .poll(async () =>
-      Number(await page.getByRole("progressbar").getAttribute("aria-valuenow")),
-    )
-    .toBeGreaterThan(0);
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#contacto");
+  await expect(page.getByRole("progressbar")).toHaveAttribute(
+    "aria-valuenow",
+    "100",
+  );
+  await page.goto(casePath(projects[2]));
   await expect(page.locator(".narrative")).toHaveAttribute(
     "data-guided",
     "false",
   );
-  await expect(page.locator(".sequence>li")).toHaveCount(4);
+  await page.locator(".back").click();
+  await expect(page.locator("#proyectos h2")).toBeInViewport();
+});
+test("Se conserva la selección del carrusel al volver", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#enfoque");
+  await expect(page.locator("#enfoque h2")).toBeInViewport();
+  await page.goto(casePath(projects[2]) + "#demostracion");
+  await page.locator(".back").click();
+  await expect(page.locator(".pages button").nth(2)).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await expect(page.locator(".resume")).toBeVisible();
 });

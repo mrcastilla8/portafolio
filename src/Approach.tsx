@@ -65,9 +65,9 @@ export default function Approach() {
             <small>
               0{i + 1} / {a.title}
             </small>
-            <h3 data-read={"criterio-" + a.slug}>{a.question}</h3>
-            <p data-read={"tarea-" + a.slug}>{a.body}</p>
-            <p data-read={"ejemplo-" + a.slug}>{a.example}</p>
+            <h3>{a.question}</h3>
+            <p>{a.body}</p>
+            <p>{a.example}</p>
             <div className="actions">
               <a href={casePath(bySlug(a.slug)) + "#demostracion"}>
                 {a.link}

@@ -986,13 +986,14 @@ button:active {
   display: block;
   height: 100%;
   background: var(--rust);
+  transform: scaleX(var(--avance, 0));
   transform-origin: left;
 }
 [data-tema="oscuro"] .read-track span {
   background: var(--wave);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .read-track span {
-    transition: transform var(--panel) var(--ease);
+@media (scripting: none) {
+  .read-track {
+    display: none;
   }
 }

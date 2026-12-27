@@ -223,7 +223,7 @@ export default function App({ project }: { project?: Project }) {
               <section className="hero">
                 <div>
                   <small>Hola, soy Marco Castilla</small>
-                  <h1 data-read="inicio">
+                  <h1>
                     <span>Construyo</span>
                     <span>software que</span>
                     <span>
@@ -233,7 +233,7 @@ export default function App({ project }: { project?: Project }) {
                       <em>problemas reales.</em>
                     </span>
                   </h1>
-                  <p data-read="presentacion">
+                  <p>
                     Soy estudiante de{" "}
                     <strong>Ingeniería de Software en la UNMSM</strong>.
                     Desarrollo aplicaciones web y sistemas que combinan datos e
@@ -261,7 +261,7 @@ export default function App({ project }: { project?: Project }) {
             <Scene>
               <section tabIndex={-1} id="contacto">
                 <small>Contacto</small>
-                <h2 data-read="contacto">Hablemos</h2>
+                <h2>Hablemos</h2>
                 <div className="actions">
                   <a className="btn" href={"mailto:" + profile.email}>
                     {profile.email}
