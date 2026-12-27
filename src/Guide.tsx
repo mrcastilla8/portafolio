@@ -1,3 +1,4 @@
+import { StoryArt } from "./StoryArt";
 import { useEffect, useRef, useState } from "react";
 import Signal from "./Signal";
 import type { Project } from "./content";
@@ -58,17 +59,12 @@ export default function Guide({ project }: { project: Project }) {
     >
       <small>Demostración guiada · Ejemplo ilustrativo</small>
       <h2 id="guia">{story.title}</h2>
-      <div className="narrative">
+      <div className="narrative" data-guided={guided}>
         <div className="stage-art">
           {slug === "live-whisper" ? (
             <Signal step={guided ? step : undefined} />
           ) : (
-            <img
-              alt=""
-              width={project.image.width}
-              height={project.image.height}
-              src={"/proyectos/" + slug + "-800.webp"}
-            />
+            guided && <StoryArt slug={slug} step={step} />
           )}
         </div>
         <ol className="sequence">
@@ -77,6 +73,9 @@ export default function Guide({ project }: { project: Project }) {
               <small>Paso 0{i + 1}</small>
               <h3>{title}</h3>
               <p data-read={slug + "-paso-" + i}>{body}</p>
+              {slug !== "live-whisper" && !guided && (
+                <StoryArt slug={slug} step={i} />
+              )}
             </li>
           ))}
         </ol>
