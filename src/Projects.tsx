@@ -382,15 +382,17 @@ export function Projects() {
         card={(project, motion, tick) => (
           <>
             <Capture project={project} motion={motion} tick={tick} />
-            <div key={project.slug} className="editorial">
-              <small>{project.category}</small>
-              <h3>{project.name}</h3>
-              <p>{project.summary}</p>
-              <p>
-                <strong>Mi aporte. </strong>
-                {project.highlight}
-              </p>
-              <code>{project.technologies.join(" · ")}</code>
+            <div className="editorial">
+              <Fragment key={project.slug}>
+                <small>{project.category}</small>
+                <h3>{project.name}</h3>
+                <p>{project.summary}</p>
+                <p>
+                  <strong>Mi aporte. </strong>
+                  {project.highlight}
+                </p>
+                <code>{project.technologies.join(" · ")}</code>
+              </Fragment>
               <div className="actions">
                 <a
                   className="btn"

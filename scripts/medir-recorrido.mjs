@@ -35,6 +35,7 @@ try {
       await page.evaluate(async () => {
         const frame = () =>
           new Promise((resolve) => requestAnimationFrame(resolve));
+        const initialLcp = window.metrics.lcp;
         const intervals = [];
         let last = await frame();
         for (let i = 1; i <= 120; i++) {
@@ -51,6 +52,7 @@ try {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         return {
           ...window.metrics,
+          initialLcp,
           slow: intervals.filter((ms) => ms > 33.4).length,
           idleLong: window.metrics.long - before,
         };

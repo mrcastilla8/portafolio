@@ -1288,7 +1288,7 @@ html:has(.viewer[open]) {
     max-height: 100%;
   }
   .scene[data-pinned]:not([data-paused]) #proyectos .capture:not(:active) {
-    clip-path: inset(0 calc(2% * (1 - var(--scene))) round 14px);
+    scale: calc(0.98 + 0.02 * var(--scene));
   }
 }
 

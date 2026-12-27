@@ -16,6 +16,7 @@ export function Scene({
     );
     if (!("ResizeObserver" in window && "IntersectionObserver" in window))
       return;
+    const target = steps > 1;
     let frame = 0,
       near = false,
       dirty = true,
@@ -42,9 +43,10 @@ export function Scene({
       if (last === progress) return;
       last = progress;
       track.style.setProperty("--scene", String(progress));
-      track.dispatchEvent(
-        new CustomEvent("scene-progress", { detail: { progress, span } }),
-      );
+      if (target)
+        track.dispatchEvent(
+          new CustomEvent("scene-progress", { detail: { progress, span } }),
+        );
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
