@@ -15,7 +15,7 @@ import {
 import { About, WhatsApp } from "./About";
 import HeroPendant from "./HeroPendant";
 import { Projects, Study } from "./Projects";
-import { type Project, profile } from "./content";
+import { type Project, profile, projects } from "./content";
 
 function CopyEmail() {
   const [state, setState] = useState("idle");
@@ -210,7 +210,9 @@ export default function App({ project }: { project?: Project }) {
                 <HeroPendant />
               </section>
             </Scene>
-            <Projects />
+            <Scene steps={projects.length}>
+              <Projects />
+            </Scene>
             <Scene>
               <section tabIndex={-1} id="enfoque">
                 <small>Mi enfoque</small>
