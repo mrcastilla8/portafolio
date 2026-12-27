@@ -426,6 +426,10 @@ export default function ProjectCarousel3D({
           "/marco-rugosidad.webp",
           "/marco-especular.webp",
           "/marco-castilla.webp",
+          "/marco-oclusion.webp",
+          "/marco-dispersion.webp",
+          "/marco-zonas.webp",
+          "/marco-micro.webp",
         ]
       : portrait
       ? ["/marco.webp", "/relieve.webp"]

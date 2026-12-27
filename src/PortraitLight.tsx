@@ -14,7 +14,7 @@ const vertexShader = `
 
 const fragmentShader = `
   uniform sampler2D depthMap, albedoMap, normalMap, roughnessMap, specularMap;
-  uniform sampler2D photoMap;
+  uniform sampler2D photoMap, aoMap, scatterMap, zonesMap, microMap;
   uniform float progress;
   uniform vec3 pointer;
   varying vec2 vUv;
@@ -44,9 +44,15 @@ const fragmentShader = `
     return min(1.6, d * f / (4. * mix(k, 1., nl) * mix(k, 1., nv)));
   }
 
-  // Aproximación de la curva ACES en espacio lineal.
-  vec3 filmic(vec3 c) {
-    return clamp((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14), 0., 1.);
+  // Tolerancia a la compresión y al filtrado de los bordes de la máscara.
+  float region(vec3 label, vec3 reference) {
+    return 1. - smoothstep(.10, .40, distance(label, reference));
+  }
+
+  // Comprimir solo las altas luces para conservar el contraste de la foto.
+  vec3 highlights(vec3 c) {
+    vec3 excess = max(c - .72, 0.);
+    return min(c, .72) + excess / (1. + excess / .28);
   }
 
   void main() {
@@ -60,18 +66,35 @@ const fragmentShader = `
     float reflectance = texture2D(specularMap, vUv).r;
 
     vec3 photo = texture2D(photoMap, depthUv).rgb;
+    vec3 label = texture2D(zonesMap, vUv).rgb;
+    float skin = region(label, vec3(1., .5, 0.));
+    float frame = region(label, vec3(0., 1., 1.));
+    float eyes = region(label, vec3(1., 0., 0.));
+    float lips = region(label, vec3(1., 0., .5));
+    float ao = texture2D(aoMap, vUv).r;
+    vec3 scatter = texture2D(scatterMap, vUv).rgb;
+
+    // El mapa fino también contiene volumen facial. Aislar el detalle local.
+    vec2 micro = texture2D(microMap, vUv).xy - textureLod(microMap, vUv, 3.).xy;
+    normal = normalize(normal + vec3(micro * skin * 1.3, 0.));
+    roughness = mix(roughness, max(roughness, .62), skin);
     vec2 aim = (pointer.xy - vec2(.5, .57)) * vec2(2.8, 3.);
     vec2 sweep = vec2(mix(-.95, .95, progress), .48);
     vec3 sun = normalize(vec3(mix(sweep, aim, pointer.z), .62));
     float edge = vUv.x - .46 * (vUv.y - .5) - mix(-.62, 1.62, progress);
     float slit = 1. - smoothstep(.25, .28, abs(edge));
-    float direct = mix(slit, 1., pointer.z) * visibility(depthUv, z, sun);
+    float windowLight = mix(slit, 1., pointer.z);
+    float direct = windowLight * visibility(depthUv, z, sun);
     float diffuse = max(dot(normal, sun), 0.);
-    float glint = ggx(normal, sun, roughness, reflectance);
-    vec3 surface = mix(photo, base, .22);
-    vec3 ambient = photo * vec3(.19, .25, .37);
-    vec3 sunlight = vec3(1.8, 1.28, .82) * (surface + glint);
-    vec3 color = filmic(ambient + direct * diffuse * sunlight);
+    float gloss = .10 + .65 * frame + .26 * eyes + .12 * lips;
+    float glint = gloss * ggx(normal, sun, roughness, reflectance);
+    vec3 ambient = photo * vec3(.32, .36, .43) * mix(.80, 1., ao);
+    vec3 surface = mix(photo, base, .055);
+    vec3 sunlight = vec3(1.28, 1.12, .95) * (surface + glint);
+    // Difusión cálida aproximada en el límite entre luz y sombra.
+    float wrap = smoothstep(-.32, .35, dot(normal, sun)) * (1. - direct * diffuse);
+    vec3 bounce = photo * scatter * skin * windowLight * wrap * .23;
+    vec3 color = highlights(ambient + direct * diffuse * sunlight + bounce);
     float entrance = smoothstep(0., .12, progress) * (1. - smoothstep(.76, 1., progress));
     float strength = mix(entrance, 1., pointer.z) * smoothstep(.035, .24, z);
     gl_FragColor = vec4(color, .91 * strength);
@@ -93,6 +116,10 @@ export function PortraitLight({ textures, canvas, host }: {
     roughnessMap: { value: textures[3] },
     specularMap: { value: textures[4] },
     photoMap: { value: textures[5] },
+    aoMap: { value: textures[6] },
+    scatterMap: { value: textures[7] },
+    zonesMap: { value: textures[8] },
+    microMap: { value: textures[9] },
     progress: { value: 0 },
     pointer: { value: new Vector3(.5, .6, 0) },
   }), [textures]);
