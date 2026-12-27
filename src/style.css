@@ -52,7 +52,7 @@ body {
   margin: auto;
 }
 /* El colgante y los píxeles pueden recorrer los márgenes hasta el borde de la ventana. */
-main.wrap:has(> .hero) {
+main.wrap:has(.hero) {
   width: 100%;
   padding-inline: max(5%, calc(50% - 600px));
   overflow-x: clip;
@@ -869,4 +869,65 @@ button:active {
   left: 0;
   top: 0;
   opacity: 0;
+}
+
+.scene[data-pinned] {
+  height: calc(var(--panel-height) + var(--travel));
+}
+.scene[data-pinned] > section {
+  position: sticky;
+  top: 85px;
+}
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .scene > section {
+    padding-block: clamp(24px, 5vh, 64px);
+  }
+  .scene > .hero {
+    padding-block: clamp(28px, 5vh, 60px);
+  }
+}
+
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .scene[data-pinned] > section::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--rust);
+    transform-origin: left;
+    transform: scaleX(var(--scene));
+    pointer-events: none;
+  }
+  .scene[data-pinned] .hero h1 > span {
+    translate: calc(var(--scene) * var(--line-index) * 0.35vw) 0;
+  }
+  .scene[data-pinned] .hero .pendant {
+    translate: 0 calc(-3vh * var(--scene));
+  }
+  .scene[data-pinned] .signal-line {
+    background: linear-gradient(var(--rust), var(--rust)) left bottom /
+      calc(var(--scene) * 100%) 2px no-repeat;
+  }
+  .scene[data-pinned] #sobre-mi img {
+    clip-path: inset(0 calc((1 - var(--scene)) * 12%) 0 0 round 18px);
+  }
+  .scene[data-pinned] #sobre-mi p {
+    translate: 0 calc(16px * (1 - var(--scene)));
+  }
+  .scene[data-pinned] #sobre-mi .interests {
+    translate: 0 calc(30px * (1 - var(--scene)));
+  }
+  .scene > #contacto {
+    min-height: calc(100svh - 175px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .scene[data-pinned] #contacto h2 {
+    transform-origin: left;
+    scale: calc(1 + 0.15 * var(--scene));
+  }
+  .scene[data-pinned] #contacto .actions {
+    translate: 0 calc(32px * (1 - var(--scene)));
+  }
 }

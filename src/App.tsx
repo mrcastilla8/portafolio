@@ -1,3 +1,4 @@
+import { Scene } from "./Scene";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -177,66 +178,77 @@ export default function App({ project }: { project?: Project }) {
           <Study project={project} />
         ) : (
           <>
-            <section className="hero">
-              <div>
-                <small>Hola, soy Marco Castilla</small>
-                <h1>
-                  <span>Construyo</span>
-                  <span>software que</span>
-                  <span>
-                    <u>resuelve</u>
-                  </span>
-                  <span>
-                    <em>problemas reales.</em>
-                  </span>
-                </h1>
+            <Scene>
+              <section className="hero">
+                <div>
+                  <small>Hola, soy Marco Castilla</small>
+                  <h1>
+                    <span>Construyo</span>
+                    <span>software que</span>
+                    <span>
+                      <u>resuelve</u>
+                    </span>
+                    <span>
+                      <em>problemas reales.</em>
+                    </span>
+                  </h1>
+                  <p>
+                    Soy estudiante de{" "}
+                    <strong>Ingeniería de Software en la UNMSM</strong>.
+                    Desarrollo aplicaciones web y sistemas que combinan datos e
+                    inteligencia artificial.
+                  </p>
+                  <div className="actions">
+                    <a className="btn" href="#proyectos">
+                      Explorar proyectos <ArrowDown />
+                    </a>
+                    <a className="btn outline" href="#contacto">
+                      Contactar <Mail />
+                    </a>
+                  </div>
+                </div>
+                <HeroPendant />
+              </section>
+            </Scene>
+            <Projects />
+            <Scene>
+              <section tabIndex={-1} id="enfoque">
+                <small>Mi enfoque</small>
+                <h2>Cómo trabajo</h2>
                 <p>
-                  Soy estudiante de{" "}
-                  <strong>Ingeniería de Software en la UNMSM</strong>.
-                  Desarrollo aplicaciones web y sistemas que combinan datos e
-                  inteligencia artificial.
+                  Empiezo por lo que necesita hacer una persona. Para
+                  interpretar una llamada, por ejemplo, necesito escuchar solo
+                  esa conversación. En Live Whisper trabajé en un flujo que{" "}
+                  <span className="signal-line">
+                    aísla el audio de una aplicación
+                  </span>{" "}
+                  y lo transcribe en el propio equipo.
                 </p>
+              </section>
+            </Scene>
+            <Scene>
+              <About />
+            </Scene>
+            <Scene>
+              <section tabIndex={-1} id="contacto">
+                <small>Contacto</small>
+                <h2>Hablemos</h2>
                 <div className="actions">
-                  <a className="btn" href="#proyectos">
-                    Explorar proyectos <ArrowDown />
+                  <a className="btn" href={"mailto:" + profile.email}>
+                    {profile.email}
+                    <Mail />
                   </a>
-                  <a className="btn outline" href="#contacto">
-                    Contactar <Mail />
+                  <CopyEmail />
+                  <WhatsApp />
+                  <a href={profile.github}>
+                    GitHub <ArrowUpRight />
+                  </a>
+                  <a href={profile.linkedin}>
+                    LinkedIn <ArrowUpRight />
                   </a>
                 </div>
-              </div>
-              <HeroPendant />
-            </section>
-            <Projects />
-            <section tabIndex={-1} id="enfoque">
-              <small>Mi enfoque</small>
-              <h2>Cómo trabajo</h2>
-              <p>
-                Empiezo por lo que necesita hacer una persona. Para interpretar
-                una llamada, por ejemplo, necesito escuchar solo esa
-                conversación. En Live Whisper trabajé en un flujo que aísla el
-                audio de una aplicación y lo transcribe en el propio equipo.
-              </p>
-            </section>
-            <About />
-            <section tabIndex={-1} id="contacto">
-              <small>Contacto</small>
-              <h2>Hablemos</h2>
-              <div className="actions">
-                <a className="btn" href={"mailto:" + profile.email}>
-                  {profile.email}
-                  <Mail />
-                </a>
-                <CopyEmail />
-                <WhatsApp />
-                <a href={profile.github}>
-                  GitHub <ArrowUpRight />
-                </a>
-                <a href={profile.linkedin}>
-                  LinkedIn <ArrowUpRight />
-                </a>
-              </div>
-            </section>
+              </section>
+            </Scene>
           </>
         )}
       </main>
