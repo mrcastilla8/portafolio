@@ -37,6 +37,7 @@ test("Sensores automáticos sin controles y movimiento reducido", async ({
       name,
     );
   await expect.poll(() => readAxis("--swing")).toBeGreaterThan(0.5);
+  await expect(figure.locator(".pixels i").first()).toBeAttached();
   await page.evaluate(() =>
     window.dispatchEvent(
       new DeviceOrientationEvent("deviceorientation", { beta: 29, gamma: 0 }),
@@ -67,6 +68,7 @@ test("Sensores automáticos sin controles y movimiento reducido", async ({
     .toBeGreaterThan(0.45);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(figure).toHaveCSS("--tilt", "0");
+  await expect(figure.locator(".pixels")).toHaveCount(0);
   await expect.poll(() => readAxis("--pitch")).toBe(0);
   await page.close();
 });
@@ -154,4 +156,37 @@ test("Entradas en los cuatro casos y sus perspectivas", async ({ page }) => {
     "animation-name",
     "none",
   );
+});
+
+test("El arrastre diagonal combina los impactos y se estabiliza sin WebGL", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto("/");
+  const figure = page.locator(".pendant");
+  await figure.evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((a) => a.finished));
+  });
+  const box = (await figure.boundingBox())!;
+  const x = box.x + box.width / 2,
+    y = box.y + box.height * 0.65;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 280, y - 260);
+  for (const layer of ["behind", "ahead"])
+    await expect(
+      figure.locator(".pixels." + layer + " i").first(),
+    ).toBeAttached();
+  await expect
+    .poll(() =>
+      figure.evaluate((el) => el.getAnimations({ subtree: true }).length),
+    )
+    .toBe(0);
+  expect(await figure.locator(".pixels i").count()).toBeLessThanOrEqual(120);
+  await expect(figure).toHaveCSS("--pitch", "-1");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    1440,
+  );
+  await page.mouse.up();
+  await expect(figure).toHaveCSS("--pitch", "0", { timeout: 10000 });
 });

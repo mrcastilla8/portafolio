@@ -122,26 +122,53 @@ test("WebGL2, interrupción, reposo y pérdida de contexto", async ({
     );
     await expect
       .poll(() =>
-        portrait.evaluate((el) => parseFloat((el as HTMLElement).style.rotate)),
+        portrait.evaluate((el) =>
+          parseFloat(getComputedStyle(el).getPropertyValue("--angle")),
+        ),
       )
       .toBeGreaterThan(0.18);
     await page.mouse.move(center + 460, y, { steps: 4 });
+    const figure = page.locator(".pendant");
+    await expect(figure).toHaveCSS("--swing", "-1");
+    // El hombro derecho debe seguir visible al cruzar el ancho editorial.
+    expect(
+      await portrait.evaluate((el) => {
+        const hero = el.closest(".hero")!.getBoundingClientRect();
+        const rect = el.getBoundingClientRect();
+        const x = hero.right + 10;
+        const y = rect.bottom - 145;
+        return (
+          rect.right <= document.documentElement.clientWidth &&
+          document.elementFromPoint(x, y) === el
+        );
+      }),
+    ).toBe(true);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
     await page.mouse.move(center - 200, y, { steps: 4 });
+    // El resorte puede seguir cruzando la pantalla tras el último evento del mouse.
+    await expect(figure).toHaveCSS("--swing", "1");
+    const trajectory = await figure.evaluateHandle((el) => {
+      const path = { minimum: Infinity };
+      function record() {
+        const angle = parseFloat(
+          getComputedStyle(el).getPropertyValue("--angle"),
+        );
+        path.minimum = Math.min(path.minimum, angle);
+        if (angle === 0) el.removeEventListener("pendant-tilt", record);
+      }
+      el.addEventListener("pendant-tilt", record);
+      return path;
+    });
     await page.mouse.up();
-    await expect(page.locator(".pendant")).not.toHaveAttribute(
-      "data-dragging",
-      "true",
-    );
+    await expect(figure).not.toHaveAttribute("data-dragging", "true");
     await expect
-      .poll(() =>
-        portrait.evaluate((el) => parseFloat((el as HTMLElement).style.rotate)),
-      )
+      .poll(() => trajectory.evaluate((path) => path.minimum))
       .toBeLessThan(-0.02);
+    await expect(figure).toHaveCSS("--swing", "0");
     await expect(portrait).toHaveAttribute("data-moving", "false", {
       timeout: 15000,
     });

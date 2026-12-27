@@ -72,3 +72,27 @@ test("la portada distingue los cuatro aportes y reserva los flujos para los caso
     }
   }
 });
+
+import { axis, advance, travel, burst, tick } from "./pendulum";
+test("El impacto conserva la velocidad y refleja el recorrido restante", () => {
+  for (const sign of [-1, 1]) {
+    const a = { ...axis(), position: 0.99 * sign, velocity: 3 * sign };
+    assert.equal(travel(a, tick), 3 * sign);
+    assert.equal(a.velocity, -3 * sign);
+    assert.ok(Math.abs(a.position - 0.985 * sign) < 1e-8);
+  }
+  assert.deepEqual(burst(12, -4), [30, 10]);
+  assert.deepEqual(burst(0.1, 0), [0, 0]);
+});
+test("El agarre sostenido rebota y acaba en reposo sin nuevos impactos", () => {
+  const a = { ...axis(), target: 1 };
+  const hits: number[] = [];
+  for (let i = 0; i < 720; i++) {
+    const hit = advance(a, true);
+    if (hit) hits.push(hit);
+    assert.ok(Math.abs(a.position) <= 1);
+  }
+  assert.ok(hits.length > 1 && hits.every((v, i) => !i || v < hits[i - 1]));
+  assert.equal(a.velocity, 0);
+  assert.equal(advance(a, true), 0);
+});
