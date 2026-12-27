@@ -49,7 +49,7 @@ function observe(weights: Weights, show: (n: number) => void) {
     if (
       jumping ||
       document.hidden ||
-      document.querySelector("dialog[open]") ||
+      document.querySelector("dialog[open], nav.open") ||
       el.closest('[data-active="false"]')
     )
       return false;
@@ -78,7 +78,7 @@ function observe(weights: Weights, show: (n: number) => void) {
         el,
         window.setTimeout(() => {
           timers.delete(el);
-          if (!visible(el)) return;
+          if (!el.isConnected || !visible(el)) return;
           seen.add(id);
           show(fraction(weights, seen));
           try {
@@ -130,11 +130,36 @@ function observe(weights: Weights, show: (n: number) => void) {
     { rootMargin: "-85px 0px 0px" },
   );
   items.forEach((el) => observer.observe(el));
+  const cards = new MutationObserver((records) => {
+    for (const record of records) {
+      for (const node of record.removedNodes) {
+        if (!(node instanceof HTMLElement)) continue;
+        for (const el of [
+          node,
+          ...node.querySelectorAll<HTMLElement>("[data-read]"),
+        ]) {
+          observer.unobserve(el);
+          nearby.delete(el);
+          cancel(el);
+        }
+      }
+      for (const node of record.addedNodes) {
+        if (!(node instanceof HTMLElement)) continue;
+        if (node.matches("[data-read]")) observer.observe(node);
+        node
+          .querySelectorAll("[data-read]")
+          .forEach((el) => observer.observe(el));
+      }
+    }
+    schedule();
+  });
+  const slides = document.querySelector(".slides");
+  if (slides) cards.observe(slides, { childList: true, subtree: true });
   const mutations = new MutationObserver(schedule);
   mutations.observe(document.body, {
     subtree: true,
     attributes: true,
-    attributeFilter: ["data-active", "open"],
+    attributeFilter: ["data-active", "open", "aria-expanded"],
   });
   window.addEventListener("pageshow", restore);
   window.addEventListener("pagehide", suspend);
@@ -147,6 +172,7 @@ function observe(weights: Weights, show: (n: number) => void) {
   return () => {
     observer.disconnect();
     mutations.disconnect();
+    cards.disconnect();
     clearTimeout(settle);
     cancelAnimationFrame(frame);
     timers.forEach((_, el) => cancel(el));

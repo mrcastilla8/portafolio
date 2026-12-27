@@ -72,20 +72,8 @@ export function Scene({
     window.addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("resize", measure);
     update();
-    // La hidratación cambia la altura de las escenas anteriores al ancla.
-    const destination = location.hash.slice(1);
-    const nav = performance.getEntriesByType("navigation")[0] as
-      PerformanceNavigationTiming | undefined;
-    const anchor =
-      destination && panel.id === destination && nav?.type === "navigate"
-        ? requestAnimationFrame(() => {
-            if (location.hash.slice(1) === destination)
-              panel.scrollIntoView({ behavior: "instant", block: "start" });
-          })
-        : 0;
     return () => {
       cancelAnimationFrame(frame);
-      cancelAnimationFrame(anchor);
       resize.disconnect();
       observer.disconnect();
       media.removeEventListener("change", measure);

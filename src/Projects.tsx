@@ -386,8 +386,8 @@ export function Projects() {
               <Fragment key={project.slug}>
                 <small>{project.category}</small>
                 <h3>{project.name}</h3>
-                <p>{project.summary}</p>
-                <p>
+                <p data-read={"resumen-" + project.slug}>{project.summary}</p>
+                <p data-read={"aporte-" + project.slug}>
                   <strong>Mi aporte. </strong>
                   {project.highlight}
                 </p>
@@ -430,10 +430,19 @@ function References({
   );
 }
 export function Study({ project: p }: { project: Project }) {
+  function remember(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+      return;
+    try {
+      sessionStorage.setItem("regresar-proyecto", p.slug);
+    } catch {
+      /* El enlace nativo sigue disponible. */
+    }
+  }
   const next = projects[(projects.indexOf(p) + 1) % projects.length];
   return (
     <article className="study">
-      <a className="back" href="/#proyectos">
+      <a className="back" href="/#proyectos" onClick={remember}>
         <ArrowLeft /> Todos los proyectos
       </a>
       <small>
@@ -502,7 +511,7 @@ export function Study({ project: p }: { project: Project }) {
         </span>
         <ArrowRight />
       </a>
-      <a className="proof" href="/#proyectos">
+      <a className="proof" href="/#proyectos" onClick={remember}>
         Volver a proyectos <ArrowLeft aria-hidden />
       </a>
     </article>

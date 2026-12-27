@@ -175,6 +175,39 @@ function Header({ home }: { home: string }) {
   );
 }
 export default function App({ project }: { project?: Project }) {
+  useEffect(() => {
+    // Las escenas anteriores pueden cambiar de altura al hidratar el documento.
+    const hash = location.hash;
+    const nav = performance.getEntriesByType("navigation")[0] as
+      PerformanceNavigationTiming | undefined;
+    if (!hash || nav?.type === "back_forward") return;
+    let cancelled = false,
+      frame = 0;
+    const stop = () => {
+      cancelled = true;
+    };
+    window.addEventListener("wheel", stop, { passive: true });
+    window.addEventListener("touchstart", stop, { passive: true });
+    window.addEventListener("keydown", stop);
+    document.fonts.ready.then(() => {
+      if (cancelled) return;
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          if (!cancelled && hash === location.hash)
+            document
+              .getElementById(hash.slice(1))
+              ?.scrollIntoView({ behavior: "instant", block: "start" });
+        });
+      });
+    });
+    return () => {
+      stop();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+      window.removeEventListener("keydown", stop);
+    };
+  }, []);
   return (
     <>
       <a className="skip" href="#contenido">

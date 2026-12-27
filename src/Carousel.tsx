@@ -54,6 +54,18 @@ export function Carousel({ card }: { card: Card }) {
     } catch {
       /* La sesión puede estar bloqueada. */
     }
+    try {
+      const slug = sessionStorage.getItem("regresar-proyecto");
+      sessionStorage.removeItem("regresar-proyecto");
+      const restored = projects.findIndex((p) => p.slug === slug);
+      if (location.hash === "#proyectos" && restored >= 0)
+        history.replaceState(
+          { ...history.state, proyecto: restored, pausa: true },
+          "",
+        );
+    } catch {
+      /* Continuar con la selección del historial. */
+    }
     const previous = history.state?.proyecto;
     if (Number.isInteger(previous) && projects[previous]) {
       position.current = previous;
