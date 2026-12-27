@@ -55,3 +55,26 @@ test("El reflejo sigue al mouse, se estabiliza y se apaga al salir", async ({ pa
   await expect(canvas).toHaveAttribute("data-moving", "false");
   await illuminate(0.5);
 });
+
+test("La recarga conserva la sombra inicial mientras llegan las texturas", async ({ page }) => {
+  await page.goto("/#sobre-mi");
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/marco-micro.webp", async route => {
+    await gate;
+    await route.continue();
+  });
+  const pending = page.waitForRequest("**/marco-micro.webp");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await pending;
+  const image = page.locator(".profile-photo img");
+  try {
+    await image.evaluate(el => (el as HTMLImageElement).decode());
+    await expect(image).toHaveCSS("filter", "brightness(0.62)");
+    await image.screenshot({ path: "evidencias/luz/recarga.png" });
+  } finally {
+    release();
+  }
+  await expect(page.locator(".profile-photo")).toHaveAttribute("data-lit", "true");
+  await expect(image).toHaveCSS("filter", "none");
+});

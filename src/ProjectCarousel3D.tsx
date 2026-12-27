@@ -393,7 +393,9 @@ export default function ProjectCarousel3D({
     delete canvas.dataset.ready;
     delete canvas.dataset.moving;
     const error = () => {
-      if (!disposed && !portrait) callbacks.current.fail();
+      if (disposed) return;
+      if (portrait?.classList.contains("profile-photo")) portrait.dataset.lit = "true";
+      if (!portrait) callbacks.current.fail();
     };
     async function resize() {
       if (disposed || !host) return;

@@ -19,6 +19,17 @@ const fragmentShader = `
   uniform vec3 pointer;
   varying vec2 vUv;
 
+  // La montura fina produce sombras discontinuas entre pasos del rayo.
+  // Filtrar su relieve, manteniendo la nariz y el resto de la cara nítidos.
+  float shadowDepth(vec2 uv, float lod) {
+    float depth = textureLod(depthMap, uv, lod).r;
+    if (uv.y < .54 || uv.y > .71) return depth;
+    vec2 maskUv = vec2(uv.x, 1. - (1. - uv.y) * 1138. / 1024.);
+    vec3 zone = textureLod(zonesMap, maskUv, 3.).rgb;
+    float rim = smoothstep(.03, .24, min(zone.g, zone.b));
+    return mix(depth, textureLod(depthMap, uv, 4.).r, rim);
+  }
+
   // Se recorre el relieve hacia el sol, con sesgo para evitar autosombra plana.
   float visibility(vec2 uv, float z, vec3 sun) {
     float obstruction = 0.;
@@ -27,7 +38,7 @@ const fragmentShader = `
       float distanceToLight = .18 * t * t;
       vec2 sampleUv = uv + sun.xy * distanceToLight * vec2(1., 640. / 1138.);
       float ray = z + distanceToLight * sun.z / .22;
-      obstruction = max(obstruction, textureLod(depthMap, sampleUv, 1. + 2. * t).r - ray);
+      obstruction = max(obstruction, shadowDepth(sampleUv, 1. + 2. * t) - ray);
     }
     return 1. - smoothstep(.018, .048, obstruction);
   }
@@ -84,7 +95,7 @@ const fragmentShader = `
     float edge = vUv.x - .46 * (vUv.y - .5) - mix(-.62, 1.62, progress);
     float slit = 1. - smoothstep(.25, .28, abs(edge));
     float windowLight = mix(slit, 1., pointer.z);
-    float direct = windowLight * visibility(depthUv, z, sun);
+    float direct = windowLight * visibility(depthUv, shadowDepth(depthUv, 0.), sun);
     float diffuse = max(dot(normal, sun), 0.);
     float gloss = .10 + .65 * frame + .26 * eyes + .12 * lips;
     float glint = gloss * ggx(normal, sun, roughness, reflectance);
@@ -95,7 +106,7 @@ const fragmentShader = `
     float wrap = smoothstep(-.32, .35, dot(normal, sun)) * (1. - direct * diffuse);
     vec3 bounce = photo * scatter * skin * windowLight * wrap * .23;
     vec3 color = highlights(ambient + direct * diffuse * sunlight + bounce);
-    float entrance = smoothstep(0., .12, progress) * (1. - smoothstep(.76, 1., progress));
+    float entrance = 1. - smoothstep(.76, 1., progress);
     float strength = mix(entrance, 1., pointer.z) * smoothstep(.035, .24, z);
     gl_FragColor = vec4(color, .91 * strength);
     #include <colorspace_fragment>
