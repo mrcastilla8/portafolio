@@ -1,3 +1,4 @@
+import { PortraitLight } from "./PortraitLight";
 import { PendantScene } from "./PendantScene";
 import { useEffect, useRef } from "react";
 import { extend, createRoot, useFrame, useThree } from "@react-three/fiber";
@@ -416,7 +417,16 @@ export default function ProjectCarousel3D({
     observer.observe(host);
     const loader = new TextureLoader();
     const items = solo ? [solo] : projects;
-    const paths = portrait
+    const photo = portrait?.classList.contains("profile-photo");
+    const paths = photo
+      ? [
+          "/marco-profundidad.webp",
+          "/marco-albedo.webp",
+          "/marco-normal.webp",
+          "/marco-rugosidad.webp",
+          "/marco-especular.webp",
+        ]
+      : portrait
       ? ["/marco.webp", "/relieve.webp"]
       : items.map((p) => "/proyectos/" + p.slug + "-800.webp");
     const textures = paths.map((path) =>
@@ -429,7 +439,9 @@ export default function ProjectCarousel3D({
               if (disposed) return;
               mounted = true;
               root.render(
-                portrait ? (
+                photo && portrait ? (
+                  <PortraitLight host={portrait} canvas={canvas} textures={textures} />
+                ) : portrait ? (
                   <PendantScene
                     host={portrait}
                     textures={textures}
@@ -453,7 +465,7 @@ export default function ProjectCarousel3D({
       ),
     );
     textures.forEach((t, i) => {
-      if (!portrait || !i) t.colorSpace = SRGBColorSpace;
+      if (photo ? i === 1 : !portrait || !i) t.colorSpace = SRGBColorSpace;
     });
     return () => {
       disposed = true;

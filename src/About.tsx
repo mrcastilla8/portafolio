@@ -1,14 +1,16 @@
 export function About() {
   return (
     <section id="sobre-mi" tabIndex={-1} aria-labelledby="nombre">
-      <img
-        loading="lazy"
-        decoding="async"
-        width="640"
-        height="1138"
-        src="/marco-castilla.webp"
-        alt="Retrato de Marco Castilla"
-      />
+      <span className="profile-photo">
+        <img
+          loading="lazy"
+          decoding="async"
+          width="640"
+          height="1138"
+          src="/marco-castilla.webp"
+          alt="Retrato de Marco Castilla"
+        />
+      </span>
       <div>
         <small>Sobre mí · Lima, Perú</small>
         <h2 id="nombre">

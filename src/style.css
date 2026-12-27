@@ -758,6 +758,23 @@ button:active {
   align-items: center;
   gap: clamp(32px, 7vw, 110px);
 }
+#sobre-mi .profile-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+}
+.profile-photo canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.profile-photo canvas[data-ready][data-moving="true"],
+.profile-photo canvas[data-ready][data-hover] {
+  opacity: 1;
+}
 #sobre-mi img {
   aspect-ratio: 5 / 8;
   object-fit: cover;
@@ -790,7 +807,7 @@ button:active {
   #sobre-mi {
     display: block;
   }
-  #sobre-mi img {
+  #sobre-mi .profile-photo {
     float: right;
     width: clamp(75px, 21vw, 140px);
     margin: 0 0 12px 12px;
@@ -895,7 +912,7 @@ button:active {
     translate: 0 calc(-3vh * var(--scene));
   }
 
-  .scene[data-pinned] #sobre-mi img {
+  .scene[data-pinned] #sobre-mi .profile-photo {
     clip-path: inset(0 calc((1 - var(--scene)) * 12%) 0 0 round 18px);
   }
   .scene[data-pinned] #sobre-mi p {

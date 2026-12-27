@@ -164,6 +164,8 @@ export function useStage(project: Project, shared?: Motion) {
     const portrait = solo
       ? null
       : document.querySelector<HTMLElement>(".pendant");
+    const photo = solo ? null : document.querySelector<HTMLElement>(".profile-photo");
+    let photoVisible = false;
     function sync() {
       const allowed = !media.matches && "WebGL2RenderingContext" in window;
       setUsable(allowed);
@@ -173,15 +175,16 @@ export function useStage(project: Project, shared?: Motion) {
       const show = inside && !reserveForPortrait && allowed && !document.hidden;
       setVisible(show);
       const showPortrait =
-        !show && portraitVisible && allowed && !document.hidden;
+        !show && (portraitVisible || photoVisible) && allowed && !document.hidden;
       setPortraitActive(showPortrait);
       // Conservar la escena en reposo al ocultar la pestaña o salir de ambas zonas.
-      if (show || showPortrait) setPendant(showPortrait ? portrait : null);
+      if (show || showPortrait) setPendant(showPortrait ? (portraitVisible ? portrait : photo) : null);
     }
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.target === portrait) portraitVisible = entry.isIntersecting;
+          if (entry.target === photo) photoVisible = entry.intersectionRatio >= 0.35;
+          else if (entry.target === portrait) portraitVisible = entry.isIntersecting;
           else {
             inside = entry.isIntersecting;
             stageRatio = entry.intersectionRatio;
@@ -189,10 +192,11 @@ export function useStage(project: Project, shared?: Motion) {
         }
         sync();
       },
-      { threshold: [0, 0.2] },
+      { threshold: [0, 0.2, 0.35] },
     );
     observer.observe(frame.current!);
     if (portrait) observer.observe(portrait);
+    if (photo) observer.observe(photo);
     media.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     function anchor() {
@@ -245,7 +249,7 @@ export function useStage(project: Project, shared?: Motion) {
     document.addEventListener("keydown", escape);
     return () => document.removeEventListener("keydown", escape);
   }, [inspect, m]);
-  // Un único lienzo se desplaza entre los dos contenedores sin perder el contexto.
+  // Un único lienzo se desplaza entre los contenedores sin perder el contexto.
   useEffect(() => {
     if (failed || canvas || (!visible && !portraitActive)) return;
     const el = document.createElement("canvas");
