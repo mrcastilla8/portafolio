@@ -981,18 +981,44 @@ button:active {
   height: 3px;
   pointer-events: none;
   background: var(--line);
+  --travel-ink: var(--rust);
+}
+.read-track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--travel-ink);
+  opacity: 0.48;
+  transform-origin: left;
+  transform: scaleX(var(--position-page, 0));
+}
+.read-track i {
+  position: absolute;
+  top: 50%;
+  left: calc((100% - 8px) * var(--position-page, 0));
+  width: 8px;
+  height: 8px;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--travel-ink);
+  box-shadow: 0 0 0 2px var(--page);
 }
 .read-track span {
   display: block;
   height: 100%;
-  background: var(--rust);
+  background: var(--travel-ink);
   transform-origin: left;
 }
-[data-tema="oscuro"] .read-track span {
-  background: var(--wave);
+[data-tema="oscuro"] .read-track {
+  --travel-ink: var(--wave);
 }
 @media (prefers-reduced-motion: no-preference) {
   .read-track span {
     transition: transform var(--panel) var(--ease);
+  }
+}
+@media (scripting: none) {
+  .read-track {
+    display: none;
   }
 }

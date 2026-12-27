@@ -112,3 +112,37 @@ test("La memoria mantiene el avance cuando se deniega el almacenamiento", async 
   );
   await expect(page.locator(".sequence>li")).toHaveCount(4);
 });
+
+test("La posición sigue el scroll aunque se repita la lectura", async ({
+  page,
+}) => {
+  for (const [width, height, path] of [
+    [1480, 730, "/"],
+    [390, 844, casePath(projects[2])],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const track = page.locator(".read-track");
+    await expect(track).toHaveAttribute("role", "progressbar");
+    for (const position of [0, 0.5, 1, 0.25, 1, 0]) {
+      await page.evaluate(
+        (t) =>
+          scrollTo({
+            top: (document.documentElement.scrollHeight - innerHeight) * t,
+            behavior: "instant",
+          }),
+        position,
+      );
+      await expect
+        .poll(() =>
+          track.evaluate((el) => {
+            const point = el.querySelector("i")!.getBoundingClientRect();
+            const bounds = el.getBoundingClientRect();
+            return (point.left - bounds.left) / (bounds.width - point.width);
+          }),
+        )
+        .toBeCloseTo(position, 2);
+    }
+  }
+});

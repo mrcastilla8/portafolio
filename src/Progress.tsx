@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   fraction,
   indexReading,
@@ -186,6 +186,39 @@ function observe(weights: Weights, show: (n: number) => void) {
   };
 }
 export default function Progress() {
+  const track = useRef<HTMLDivElement>(null);
+  // La posición actual es reversible. El registro de lectura es acumulativo.
+  useEffect(() => {
+    const el = track.current!;
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const distance =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const position =
+        distance > 0 ? Math.max(0, Math.min(1, window.scrollY / distance)) : 0;
+      el.style.setProperty("--position-page", String(position));
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    const observer =
+      typeof ResizeObserver === "function"
+        ? new ResizeObserver(schedule)
+        : null;
+    observer?.observe(document.body);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("pageshow", schedule);
+    update();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("pageshow", schedule);
+    };
+  }, []);
   const [value, setValue] = useState<number | null>(null);
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
@@ -202,14 +235,17 @@ export default function Progress() {
       stop?.();
     };
   }, []);
-  return value === null ? null : (
+  return (
     <div
+      ref={track}
       className="read-track"
-      role="progressbar"
-      aria-label="Contenido explorado"
-      aria-valuenow={Math.floor(value * 100)}
+      title="Línea terracota: contenido explorado · Punto: posición en esta página"
+      role={value === null ? undefined : "progressbar"}
+      aria-label={value === null ? undefined : "Contenido explorado"}
+      aria-valuenow={value === null ? undefined : Math.floor(value * 100)}
     >
-      <span style={{ transform: "scaleX(" + value + ")" }} />
+      <span style={{ transform: "scaleX(" + (value ?? 0) + ")" }} />
+      <i aria-hidden="true" />
     </div>
   );
 }
