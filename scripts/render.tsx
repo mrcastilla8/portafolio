@@ -1,3 +1,4 @@
+import { indexReading } from "../src/reading";
 import { stories, approach, bySlug } from "../src/stories";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { renderToString } from "react-dom/server";
@@ -16,7 +17,16 @@ for (const project of projects) {
     throw new Error("Guion incompleto: " + project.slug);
 }
 const template = readFileSync("dist/index.html", "utf8");
-for (const project of [undefined, ...projects]) {
+const pages = [undefined, ...projects].map((project) => ({
+  project,
+  markup: renderToString(<App project={project} />),
+}));
+const weights = indexReading(pages.map((page) => page.markup));
+const marker =
+  '<script id="reading-index" type="application/json">' +
+  JSON.stringify(weights).replaceAll("<", "\\u003c") +
+  "</script>";
+for (const { project, markup } of pages) {
   const dir = project ? "dist" + casePath(project) : "dist/";
   mkdirSync(dir, { recursive: true });
   const html = project
@@ -32,12 +42,11 @@ for (const project of [undefined, ...projects]) {
     : template;
   writeFileSync(
     dir + "index.html",
-    html.replace(
-      '<div id="root"></div>',
-      () =>
-        '<div id="root">' +
-        renderToString(<App project={project} />) +
-        "</div>",
-    ),
+    html
+      .replace("</head>", marker + "</head>")
+      .replace(
+        '<div id="root"></div>',
+        () => '<div id="root">' + markup + "</div>",
+      ),
   );
 }

@@ -888,16 +888,6 @@ button:active {
 }
 
 @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
-  .scene[data-pinned] > section::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 -1px;
-    height: 2px;
-    background: var(--rust);
-    transform-origin: left;
-    transform: scaleX(var(--scene));
-    pointer-events: none;
-  }
   .scene[data-pinned] .hero h1 > span {
     translate: calc(var(--scene) * var(--line-index) * 0.35vw) 0;
   }
@@ -985,5 +975,27 @@ button:active {
     nav a:is(:hover, :focus-visible) {
       background-size: 100% 2px;
     }
+  }
+}
+
+.read-track {
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 3px;
+  pointer-events: none;
+  background: var(--line);
+}
+.read-track span {
+  display: block;
+  height: 100%;
+  background: var(--rust);
+  transform-origin: left;
+}
+[data-tema="oscuro"] .read-track span {
+  background: var(--wave);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .read-track span {
+    transition: transform var(--panel) var(--ease);
   }
 }

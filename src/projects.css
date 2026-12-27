@@ -1225,9 +1225,7 @@ html:has(.viewer[open]) {
   position: relative;
   top: auto;
 }
-.scene[data-paused] > #proyectos::after {
-  display: none;
-}
+
 .deck-tools > button.resume {
   width: auto;
   min-height: 44px;

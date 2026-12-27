@@ -1,3 +1,4 @@
+import Progress from "./Progress";
 import { Scene } from "./Scene";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -168,6 +169,7 @@ function Header({ home }: { home: string }) {
           Hablemos <ArrowUpRight />
         </a>
       </div>
+      <Progress />
     </header>
   );
 }
@@ -187,7 +189,7 @@ export default function App({ project }: { project?: Project }) {
               <section className="hero">
                 <div>
                   <small>Hola, soy Marco Castilla</small>
-                  <h1>
+                  <h1 data-read="inicio">
                     <span>Construyo</span>
                     <span>software que</span>
                     <span>
@@ -197,7 +199,7 @@ export default function App({ project }: { project?: Project }) {
                       <em>problemas reales.</em>
                     </span>
                   </h1>
-                  <p>
+                  <p data-read="presentacion">
                     Soy estudiante de{" "}
                     <strong>Ingeniería de Software en la UNMSM</strong>.
                     Desarrollo aplicaciones web y sistemas que combinan datos e
@@ -221,7 +223,7 @@ export default function App({ project }: { project?: Project }) {
             <Scene>
               <section tabIndex={-1} id="enfoque">
                 <small>Mi enfoque</small>
-                <h2>Cómo trabajo</h2>
+                <h2 data-read="enfoque">Cómo trabajo</h2>
                 <p>
                   Empiezo por lo que necesita hacer una persona. Para
                   interpretar una llamada, por ejemplo, necesito escuchar solo
@@ -239,7 +241,7 @@ export default function App({ project }: { project?: Project }) {
             <Scene>
               <section tabIndex={-1} id="contacto">
                 <small>Contacto</small>
-                <h2>Hablemos</h2>
+                <h2 data-read="contacto">Hablemos</h2>
                 <div className="actions">
                   <a className="btn" href={"mailto:" + profile.email}>
                     {profile.email}

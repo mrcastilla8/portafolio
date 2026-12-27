@@ -377,7 +377,7 @@ export function Projects() {
   return (
     <section tabIndex={-1} id="proyectos">
       <small>Trabajo seleccionado</small>
-      <h2>Proyectos destacados</h2>
+      <h2 data-read="seleccion">Proyectos destacados</h2>
       <Carousel
         card={(project, motion, tick) => (
           <>
@@ -437,33 +437,33 @@ export function Study({ project: p }: { project: Project }) {
         <ArrowLeft /> Todos los proyectos
       </a>
       <small>{p.category}</small>
-      <h1>{p.name}</h1>
-      <p className="lead">
+      <h1 data-read={p.slug + "-titulo"}>{p.name}</h1>
+      <p className="lead" data-read={p.slug + "-problema"}>
         {p.problem} {p.solution}
       </p>
       <div className="reading">
-        <p>{p.context}</p>
+        <p data-read={p.slug + "-context"}>{p.context}</p>
         <h2>Mi rol y alcance</h2>
-        <p>{p.role}</p>
-        {p.team && <p>{p.team}</p>}
+        <p data-read={p.slug + "-role"}>{p.role}</p>
+        {p.team && <p data-read={p.slug + "-team"}>{p.team}</p>}
       </div>
       <Capture project={p} large />
       <div className="reading">
         <h2>Decisiones técnicas</h2>
-        <p>{p.decision}</p>
+        <p data-read={p.slug + "-decision"}>{p.decision}</p>
         <h2>El reto técnico</h2>
-        <p>{p.challenge}</p>
+        <p data-read={p.slug + "-challenge"}>{p.challenge}</p>
         <h2>Tecnologías y recorrido de datos</h2>
-        <p>{p.architecture}</p>
+        <p data-read={p.slug + "-architecture"}>{p.architecture}</p>
         <code>{p.stack}</code>
         {p.slug === "live-whisper" && <Signal />}
         {p.result && (
           <>
             <h2>Resultados comprobables</h2>
-            <p>{p.result}</p>
+            <p data-read={p.slug + "-result"}>{p.result}</p>
           </>
         )}
-        <h2>Código y referencias</h2>
+        <h2 data-read={p.slug + "-referencias"}>Código y referencias</h2>
         <References links={p.sources} project={p} />
       </div>
       <a className="next" href={casePath(next)}>
