@@ -190,3 +190,40 @@ test("El arrastre diagonal combina los impactos y se estabiliza sin WebGL", asyn
   await page.mouse.up();
   await expect(figure).toHaveCSS("--pitch", "0", { timeout: 10000 });
 });
+
+for (const width of [1440, 390]) {
+  test(`Luz del retrato a ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 960 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/#sobre-mi");
+    await page.addStyleTag({
+      content: "#sobre-mi picture::after { animation-play-state: paused !important; animation-delay: -825ms !important }",
+    });
+    const portrait = page.locator("#sobre-mi picture");
+    await expect(portrait).toHaveClass("illuminated");
+    const mask = () => portrait.evaluate(el => getComputedStyle(el, "::after").maskImage);
+    expect(await mask()).toContain("marco-profundidad.webp");
+    for (const theme of ["claro", "oscuro"]) {
+      await page.evaluate(t => document.documentElement.dataset.tema = t, theme);
+      await page.locator("#sobre-mi").screenshot({
+        path: `evidencias/luz/${width}-${theme}.png`,
+      });
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await mask()).toBe("none");
+    await expect(portrait.locator("img")).toBeVisible();
+  });
+}
+
+test("El barrido termina al navegar con teclado", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Sobre mí" }).press("Enter");
+  await expect(page.locator("#sobre-mi")).toBeFocused();
+  const picture = page.locator("#sobre-mi picture");
+  await expect(picture).toHaveClass("illuminated");
+  await picture.evaluate(async el => {
+    await Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished));
+  });
+  expect(await picture.evaluate(el => getComputedStyle(el, "::after").opacity)).toBe("0");
+});
