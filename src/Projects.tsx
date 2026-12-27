@@ -377,7 +377,7 @@ export function Projects() {
   return (
     <section tabIndex={-1} id="proyectos">
       <small>Trabajo seleccionado</small>
-      <h2 data-read="seleccion">Proyectos destacados</h2>
+      <h2>Proyectos destacados</h2>
       <Carousel
         card={(project, motion, tick) => (
           <>
@@ -386,8 +386,8 @@ export function Projects() {
               <Fragment key={project.slug}>
                 <small>{project.category}</small>
                 <h3>{project.name}</h3>
-                <p data-read={"resumen-" + project.slug}>{project.summary}</p>
-                <p data-read={"aporte-" + project.slug}>
+                <p>{project.summary}</p>
+                <p>
                   <strong>Mi aporte. </strong>
                   {project.highlight}
                 </p>
@@ -448,8 +448,8 @@ export function Study({ project: p }: { project: Project }) {
       <small>
         Estudio 0{projects.indexOf(p) + 1} · {p.category}
       </small>
-      <h1 data-read={p.slug + "-titulo"}>{p.name}</h1>
-      <p className="lead" data-read={p.slug + "-problema"}>
+      <h1>{p.name}</h1>
+      <p className="lead">
         {p.problem} {p.solution}
       </p>
       <div className="case-cover">
@@ -470,13 +470,13 @@ export function Study({ project: p }: { project: Project }) {
         <div>
           <small>El problema</small>
           <h2>Contexto</h2>
-          <p data-read={p.slug + "-context"}>{p.context}</p>
+          <p>{p.context}</p>
         </div>
         <div>
           <small>Mi contribución</small>
           <h2>Mi rol y alcance</h2>
-          <p data-read={p.slug + "-role"}>{p.role}</p>
-          {p.team && <p data-read={p.slug + "-team"}>{p.team}</p>}
+          <p>{p.role}</p>
+          {p.team && <p>{p.team}</p>}
           <a className="proof" href={p.contributions[0].evidence[0][1]}>
             {p.contributions[0].evidence[0][0]}
             <ArrowUpRight aria-hidden />
@@ -488,20 +488,20 @@ export function Study({ project: p }: { project: Project }) {
       <div className="reading engineering">
         <small>Ingeniería</small>
         <h2>Decisiones técnicas</h2>
-        <p data-read={p.slug + "-decision"}>{p.decision}</p>
+        <p>{p.decision}</p>
         <h2>El reto técnico</h2>
-        <p data-read={p.slug + "-challenge"}>{p.challenge}</p>
+        <p>{p.challenge}</p>
         <h2>Tecnologías y recorrido de datos</h2>
-        <p data-read={p.slug + "-architecture"}>{p.architecture}</p>
+        <p>{p.architecture}</p>
         <code>{p.stack}</code>
 
         {p.result && (
           <>
             <h2>Resultados comprobables</h2>
-            <p data-read={p.slug + "-result"}>{p.result}</p>
+            <p>{p.result}</p>
           </>
         )}
-        <h2 data-read={p.slug + "-referencias"}>Código y referencias</h2>
+        <h2>Código y referencias</h2>
         <References links={p.sources} project={p} />
       </div>
       <a className="next" href={casePath(next)}>

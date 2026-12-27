@@ -14,25 +14,25 @@ export function About() {
         <h2 id="nombre">
           Marco Renato <em>Castilla Huanca</em>
         </h2>
-        <p data-read="perfil-1">
+        <p>
           Busco prácticas preprofesionales en desarrollo de software. Trabajo
           con <strong>Python y TypeScript</strong> y me interesa aplicar la
           inteligencia artificial a tareas cotidianas, como transcribir una
           llamada o extraer datos de documentos escaneados.
         </p>
-        <p data-read="perfil-2">
+        <p>
           Soy de la base 23 de Ingeniería de Software de la Universidad Nacional
           Mayor de San Marcos (UNMSM). Curso el octavo ciclo, pertenezco al{" "}
           <strong>quinto superior</strong> y mi rendimiento académico me
           permitió obtener la <strong>Beca Permanencia del Pronabec</strong>.
         </p>
-        <p data-read="perfil-3">
+        <p>
           Trabajé como intérprete de español e inglés en atención médica y
           servicio al cliente. Aprendí a escuchar con precisión, aclarar
           términos técnicos y cuidar la confidencialidad de cada conversación.
           Tengo inglés C1 certificado por el ICPNA.
         </p>
-        <p data-read="perfil-4" className="interests">
+        <p className="interests">
           En mi tiempo libre veo películas, escucho música y sigo a
           ThePrimeagen, Theo (t3.gg) y Dot CSV en YouTube.
         </p>

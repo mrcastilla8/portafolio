@@ -72,7 +72,7 @@ export default function Guide({ project }: { project: Project }) {
             <li key={title} data-active={guided ? step === i : undefined}>
               <small>Paso 0{i + 1}</small>
               <h3>{title}</h3>
-              <p data-read={slug + "-paso-" + i}>{body}</p>
+              <p>{body}</p>
               {slug !== "live-whisper" && !guided && (
                 <StoryArt slug={slug} step={i} />
               )}

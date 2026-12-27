@@ -4,9 +4,7 @@ La entrega acumula el trabajo de las seis fases sobre 9b59ed0. Incorpora el esta
 
 ## Cómo se mide
 
-El prerenderizado obtiene los pesos a partir de las palabras de los títulos, párrafos y leyendas marcados con data-read. El índice es el mismo en las cinco rutas. No incluye controles, distancias de animación, textos opcionales del diagrama ni contenido duplicado. Las tarjetas cuentan por sus propios textos y no acreditan el caso que enlazan.
-
-El observador registra una unidad tras 600 ms continuos con al menos la mitad visible, descontando la cabecera. El paso activo de una guía es el único que suma mientras está fijada. Se excluyen saltos por ancla, pestañas ocultas y diálogos. La exposición es una aproximación a lectura, sin seguimiento remoto. La clave portafolio:lectura:v1 de sessionStorage conserva identificadores únicos. Si el almacenamiento falla, el avance queda en memoria durante la página actual.
+La barra sigue la posición de la página al avanzar y retroceder, sin guardar lecturas. En la portada se llena cuando Contacto alcanza la cabecera o cuando se llega al final del documento, lo que ocurra primero. En cada caso de estudio se llena al llegar al pie. La selección y la pausa del carrusel son independientes.
 
 ## Contenido
 
