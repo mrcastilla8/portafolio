@@ -37,7 +37,7 @@ function CopyEmail() {
       <button disabled={state === "pending"} onClick={copy}>
         {state === "done" ? (
           <>
-            <Check aria-hidden />
+            <Check className="confirmed" aria-hidden />
             ¡Copiado!
             <i aria-hidden />
           </>
@@ -81,13 +81,15 @@ function Header({ home }: { home: string }) {
     return () => query.removeEventListener("change", sync);
   }, []);
 
-  function change() {
+  function change(event: React.MouseEvent<HTMLButtonElement>) {
     const el = document.documentElement;
     const next = el.dataset.tema === "oscuro" ? "claro" : "oscuro";
     function update() {
       el.dataset.tema = next;
     }
     if (
+      const rect=event.currentTarget.getBoundingClientRect();
+      el.style.setProperty("--origin-theme", (rect.left+rect.width/2)+"px "+(rect.top+rect.height/2)+"px");
       document.startViewTransition &&
       CSS.supports("selector(:active-view-transition-type(tema))") &&
       matchMedia("(prefers-reduced-motion: no-preference)").matches

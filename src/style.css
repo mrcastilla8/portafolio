@@ -459,7 +459,7 @@ button:active {
     animation: none;
   }
   :root:active-view-transition-type(tema)::view-transition-new(root) {
-    animation: tema var(--control) var(--ease) both;
+    animation: tema var(--entrance) var(--ease) both;
     mix-blend-mode: normal;
   }
   :root:active-view-transition-type(tema)::view-transition {
@@ -470,10 +470,10 @@ button:active {
   }
   @keyframes tema {
     from {
-      clip-path: inset(0 0 0 100%);
+      clip-path: circle(0 at var(--origin-theme));
     }
     to {
-      clip-path: inset(0);
+      clip-path: circle(145vmax at var(--origin-theme));
     }
   }
   @media (max-width: 900px) {
@@ -929,5 +929,61 @@ button:active {
   }
   .scene[data-pinned] #contacto .actions {
     translate: 0 calc(32px * (1 - var(--scene)));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .confirmed path {
+    stroke-dasharray: 30;
+    animation: confirm-copy var(--entrance) var(--ease);
+  }
+  @keyframes confirm-copy {
+    from {
+      stroke-dashoffset: 30;
+    }
+  }
+  .theme:focus svg,
+  .menu:focus svg {
+    animation: icon-in var(--control) var(--ease);
+  }
+  @keyframes icon-in {
+    from {
+      rotate: -38deg;
+      scale: 0.68;
+      opacity: 0.4;
+    }
+  }
+  @media (max-width: 900px) {
+    nav.open a {
+      animation: menu-entry var(--control) var(--ease) backwards;
+    }
+    nav.open a:nth-child(2) {
+      animation-delay: 28ms;
+    }
+    nav.open a:nth-child(3) {
+      animation-delay: 56ms;
+    }
+    nav.open a:nth-child(4) {
+      animation-delay: 84ms;
+    }
+    nav.open a:focus {
+      animation: none;
+    }
+    @keyframes menu-entry {
+      from {
+        translate: 0 -6px;
+        opacity: 0.55;
+      }
+    }
+  }
+  @media (min-width: 901px) {
+    nav a {
+      background: linear-gradient(var(--rust), var(--rust)) center bottom / 0
+        2px no-repeat;
+      transition: background-size var(--control) var(--ease);
+    }
+    nav a:is(:hover, :focus-visible) {
+      background-size: 100% 2px;
+    }
   }
 }

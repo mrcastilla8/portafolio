@@ -26,11 +26,13 @@ function Capture({
   const { slug, image } = project;
   const viewer = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  const [direction, setDirection] = useState(0);
   const [zoom, setZoom] = useState(false);
   const [current, setCurrent] = useState(project);
   const start = useRef<[number, number] | null>(null);
   const index = projects.indexOf(current);
   function step(delta: number) {
+    setDirection(delta);
     setZoom(false);
     setCurrent(projects[(index + delta + projects.length) % projects.length]);
   }
@@ -40,6 +42,7 @@ function Capture({
       window.open(file + ".webp", "_blank", "noopener");
       return;
     }
+    setDirection(0);
     setCurrent(project);
     setOpen(true);
     viewer.current.showModal();
@@ -188,6 +191,7 @@ function Capture({
         {open && (
           <div
             className="viewer-body"
+            data-direction={direction}
             key={current.slug + zoom}
             onTouchStart={({ touches: t }) => {
               start.current =
@@ -228,7 +232,13 @@ function Capture({
           <button aria-label="Siguiente" onClick={() => step(1)}>
             <ArrowRight />
           </button>
-          <button type="button" onClick={() => setZoom(!zoom)}>
+          <button
+            type="button"
+            onClick={() => {
+              setDirection(0);
+              setZoom(!zoom);
+            }}
+          >
             {zoom ? "Ajustar" : "Ver al 100 %"}
           </button>
         </div>
@@ -372,7 +382,7 @@ export function Projects() {
         card={(project, motion, tick) => (
           <>
             <Capture project={project} motion={motion} tick={tick} />
-            <div className="editorial">
+            <div key={project.slug} className="editorial">
               <small>{project.category}</small>
               <h3>{project.name}</h3>
               <p>{project.summary}</p>

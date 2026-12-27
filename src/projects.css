@@ -1291,3 +1291,45 @@ html:has(.viewer[open]) {
     clip-path: inset(0 calc(2% * (1 - var(--scene))) round 14px);
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .viewer-body[data-direction="1"] {
+    --offset: 6%;
+  }
+  .viewer-body[data-direction="-1"] {
+    --offset: -6%;
+  }
+  .viewer-body[data-direction]:not([data-direction="0"]) img {
+    animation: frame-slide var(--panel) var(--ease);
+  }
+  @keyframes frame-slide {
+    from {
+      opacity: 0.35;
+      translate: var(--offset) 0;
+    }
+  }
+  .viewer-body img.original {
+    animation: detail-zoom var(--control) var(--ease);
+  }
+  @keyframes detail-zoom {
+    from {
+      scale: 0.965;
+      opacity: 0.7;
+    }
+  }
+  .scene[data-pinned] .editorial > :is(small, h3, p, code) {
+    animation: project-entry var(--panel) var(--ease) backwards;
+  }
+  .scene[data-pinned] .editorial p {
+    animation-delay: 45ms;
+  }
+  .scene[data-pinned] .editorial code {
+    animation-delay: 85ms;
+  }
+  @keyframes project-entry {
+    from {
+      translate: 0 12px;
+      opacity: 0.5;
+    }
+  }
+}
