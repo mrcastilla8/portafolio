@@ -87,9 +87,12 @@ function Header({ home }: { home: string }) {
     function update() {
       el.dataset.tema = next;
     }
+    const rect = event.currentTarget.getBoundingClientRect();
+    el.style.setProperty(
+      "--origin-theme",
+      rect.left + rect.width / 2 + "px " + (rect.top + rect.height / 2) + "px",
+    );
     if (
-      const rect=event.currentTarget.getBoundingClientRect();
-      el.style.setProperty("--origin-theme", (rect.left+rect.width/2)+"px "+(rect.top+rect.height/2)+"px");
       document.startViewTransition &&
       CSS.supports("selector(:active-view-transition-type(tema))") &&
       matchMedia("(prefers-reduced-motion: no-preference)").matches
