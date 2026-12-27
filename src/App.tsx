@@ -1,3 +1,4 @@
+import Approach from "./Approach";
 import Progress from "./Progress";
 import { Scene } from "./Scene";
 import { useEffect, useRef, useState } from "react";
@@ -220,21 +221,7 @@ export default function App({ project }: { project?: Project }) {
             <Scene steps={projects.length}>
               <Projects />
             </Scene>
-            <Scene>
-              <section tabIndex={-1} id="enfoque">
-                <small>Mi enfoque</small>
-                <h2 data-read="enfoque">Cómo trabajo</h2>
-                <p>
-                  Empiezo por lo que necesita hacer una persona. Para
-                  interpretar una llamada, por ejemplo, necesito escuchar solo
-                  esa conversación. En Live Whisper trabajé en un flujo que{" "}
-                  <span className="signal-line">
-                    aísla el audio de una aplicación
-                  </span>{" "}
-                  y lo transcribe en el propio equipo.
-                </p>
-              </section>
-            </Scene>
+            <Approach />
             <Scene>
               <About />
             </Scene>

@@ -894,10 +894,7 @@ button:active {
   .scene[data-pinned] .hero .pendant {
     translate: 0 calc(-3vh * var(--scene));
   }
-  .scene[data-pinned] .signal-line {
-    background: linear-gradient(var(--rust), var(--rust)) left bottom /
-      calc(var(--scene) * 100%) 2px no-repeat;
-  }
+
   .scene[data-pinned] #sobre-mi img {
     clip-path: inset(0 calc((1 - var(--scene)) * 12%) 0 0 round 18px);
   }

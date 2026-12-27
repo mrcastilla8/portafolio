@@ -16,7 +16,8 @@ test("Recorrido reversible, pausa, regreso y reanudación explícita", async ({
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/#proyectos");
-  await expect(page.locator(".scene[data-pinned]")).toHaveCount(5);
+  await expect(page.locator(".scene[data-pinned]")).toHaveCount(4);
+  await expect(page.locator(".method-index")).toHaveCSS("position", "sticky");
   const pages = page.locator(".pages button");
   const resume = page.getByRole("button", { name: "Reanudar recorrido" });
   await expect

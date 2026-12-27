@@ -4,6 +4,7 @@ import "@fontsource-variable/dm-sans/index.css";
 import "@fontsource/jetbrains-mono/latin-400.css";
 import "./style.css";
 import "./projects.css";
+import "./editorial.css";
 import App from "./App";
 import { projects, casePath } from "./content";
 const project = projects.find(

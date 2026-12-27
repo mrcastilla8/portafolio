@@ -442,7 +442,9 @@ export function Study({ project: p }: { project: Project }) {
         {p.problem} {p.solution}
       </p>
       <div className="reading">
-        <p data-read={p.slug + "-context"}>{p.context}</p>
+        <p id="demostracion" data-read={p.slug + "-context"}>
+          {p.context}
+        </p>
         <h2>Mi rol y alcance</h2>
         <p data-read={p.slug + "-role"}>{p.role}</p>
         {p.team && <p data-read={p.slug + "-team"}>{p.team}</p>}
