@@ -425,6 +425,7 @@ export default function ProjectCarousel3D({
           "/marco-normal.webp",
           "/marco-rugosidad.webp",
           "/marco-especular.webp",
+          "/marco-castilla.webp",
         ]
       : portrait
       ? ["/marco.webp", "/relieve.webp"]
@@ -465,7 +466,7 @@ export default function ProjectCarousel3D({
       ),
     );
     textures.forEach((t, i) => {
-      if (photo ? i === 1 : !portrait || !i) t.colorSpace = SRGBColorSpace;
+      if (photo ? (i === 1 || i === 5) : !portrait || !i) t.colorSpace = SRGBColorSpace;
     });
     return () => {
       disposed = true;

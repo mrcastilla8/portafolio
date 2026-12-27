@@ -10,7 +10,7 @@ test.describe("Luz del retrato", () => {
         const canvas = page.locator(".profile-photo canvas");
         await expect(canvas).toHaveAttribute("data-moving", "true");
         await expect(canvas).toHaveCSS("opacity", "1");
-        await page.waitForTimeout(680);
+        await page.waitForTimeout(940);
         await page.locator("#sobre-mi").screenshot({
           path: `evidencias/luz/${width}-${theme}.png`,
         });
@@ -39,10 +39,13 @@ test("El reflejo sigue al mouse, se estabiliza y se apaga al salir", async ({ pa
   await expect(canvas).toHaveCSS("opacity", "0");
   const box = (await photo.boundingBox())!;
   async function illuminate(x: number) {
-    await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.42);
+    await photo.hover({ position: { x: box.width * x, y: box.height * 0.42 } });
+    await expect(canvas).toHaveAttribute("data-hover", "true");
     await expect(canvas).toHaveCSS("opacity", "1");
     await expect(canvas).toHaveAttribute("data-moving", "false");
-    return photo.screenshot();
+    const frame = await photo.screenshot({ path: "evidencias/luz/sol-" + x + ".png" });
+    await expect(canvas).toHaveAttribute("data-hover", "true");
+    return frame;
   }
   const left = await illuminate(0.32);
   const right = await illuminate(0.68);

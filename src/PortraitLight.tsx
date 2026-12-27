@@ -14,12 +14,43 @@ const vertexShader = `
 
 const fragmentShader = `
   uniform sampler2D depthMap, albedoMap, normalMap, roughnessMap, specularMap;
+  uniform sampler2D photoMap;
   uniform float progress;
   uniform vec3 pointer;
   varying vec2 vUv;
 
+  // Se recorre el relieve hacia el sol, con sesgo para evitar autosombra plana.
+  float visibility(vec2 uv, float z, vec3 sun) {
+    float obstruction = 0.;
+    for (int i = 1; i <= 16; i++) {
+      float t = float(i) / 16.;
+      float distanceToLight = .18 * t * t;
+      vec2 sampleUv = uv + sun.xy * distanceToLight * vec2(1., 640. / 1138.);
+      float ray = z + distanceToLight * sun.z / .22;
+      obstruction = max(obstruction, textureLod(depthMap, sampleUv, 1. + 2. * t).r - ray);
+    }
+    return 1. - smoothstep(.018, .048, obstruction);
+  }
+
+  float ggx(vec3 n, vec3 l, float roughness, float specular) {
+    vec3 h = normalize(l + vec3(0., 0., 1.));
+    float nh = max(dot(n, h), 0.);
+    float nl = max(dot(n, l), 0.);
+    float nv = max(n.z, .001);
+    float a2 = pow(max(.25, roughness), 4.);
+    float d = a2 / (3.14159 * pow(nh * nh * (a2 - 1.) + 1., 2.));
+    float k = pow(roughness + 1., 2.) / 8.;
+    float f = mix(.09 * specular, 1., pow(1. - h.z, 5.));
+    return min(1.6, d * f / (4. * mix(k, 1., nl) * mix(k, 1., nv)));
+  }
+
+  // Aproximación de la curva ACES en espacio lineal.
+  vec3 filmic(vec3 c) {
+    return clamp((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14), 0., 1.);
+  }
+
   void main() {
-    // Solo profundidad conserva el alto completo. Los otros mapas ya
+    // La foto y la profundidad conservan el alto completo. Los otros mapas ya
     // usan el recorte superior 5:8, fuera de la marca inferior de Gemini.
     vec2 depthUv = vec2(vUv.x, 1. - (1. - vUv.y) * 1024. / 1138.);
     float z = texture2D(depthMap, depthUv).r;
@@ -28,22 +59,23 @@ const fragmentShader = `
     float roughness = texture2D(roughnessMap, vUv).r;
     float reflectance = texture2D(specularMap, vUv).r;
 
-    float x = mix(-.5, 1.5, progress) - vUv.x + .24 * (vUv.y - .5);
-    vec2 offset = (pointer.xy - vUv) * vec2(1., 1.6);
-    float spot = pointer.z * exp(-8. * dot(offset, offset));
-    float sweep = (1. - step(1., progress)) * exp(-26. * x * x);
-    float weight = spot / max(.0001, sweep + spot);
-    vec2 direction = mix(vec2(x, .09), offset, weight);
-    vec3 light = normalize(vec3(direction, .63 - .26 * z));
-    vec3 halfway = normalize(light + vec3(0., 0., 1.));
-    float diffuse = max(dot(normal, light), 0.);
-    float gloss = 1. - roughness;
-    float highlight = pow(max(dot(normal, halfway), 0.), mix(6., 105., gloss * gloss));
-    float specular = reflectance * (.12 + .72 * gloss) * highlight;
-    float beam = (sweep + spot * (1. - sweep)) * smoothstep(.04, .42, z);
-    float fill = diffuse * (.09 + .24 * sqrt(dot(base, vec3(.21, .72, .07))));
-    vec3 tint = mix(vec3(1., .92, .79), vec3(1.), specular / max(.001, fill + specular));
-    gl_FragColor = vec4(tint, beam * min(.72, fill + specular));
+    vec3 photo = texture2D(photoMap, depthUv).rgb;
+    vec2 aim = (pointer.xy - vec2(.5, .57)) * vec2(2.8, 3.);
+    vec2 sweep = vec2(mix(-.95, .95, progress), .48);
+    vec3 sun = normalize(vec3(mix(sweep, aim, pointer.z), .62));
+    float edge = vUv.x - .46 * (vUv.y - .5) - mix(-.62, 1.62, progress);
+    float slit = 1. - smoothstep(.25, .28, abs(edge));
+    float direct = mix(slit, 1., pointer.z) * visibility(depthUv, z, sun);
+    float diffuse = max(dot(normal, sun), 0.);
+    float glint = ggx(normal, sun, roughness, reflectance);
+    vec3 surface = mix(photo, base, .22);
+    vec3 ambient = photo * vec3(.19, .25, .37);
+    vec3 sunlight = vec3(1.8, 1.28, .82) * (surface + glint);
+    vec3 color = filmic(ambient + direct * diffuse * sunlight);
+    float entrance = smoothstep(0., .12, progress) * (1. - smoothstep(.76, 1., progress));
+    float strength = mix(entrance, 1., pointer.z) * smoothstep(.035, .24, z);
+    gl_FragColor = vec4(color, .91 * strength);
+    #include <colorspace_fragment>
   }
 `;
 
@@ -60,6 +92,7 @@ export function PortraitLight({ textures, canvas, host }: {
     normalMap: { value: textures[2] },
     roughnessMap: { value: textures[3] },
     specularMap: { value: textures[4] },
+    photoMap: { value: textures[5] },
     progress: { value: 0 },
     pointer: { value: new Vector3(.5, .6, 0) },
   }), [textures]);
@@ -101,7 +134,7 @@ export function PortraitLight({ textures, canvas, host }: {
     if (canvas.hidden || canvas.parentElement !== host) return;
     const now = performance.now();
     start.current ??= now;
-    const progress = host.dataset.lit ? 1 : Math.min(1, (now - start.current) / 1650);
+    const progress = host.dataset.lit ? 1 : Math.min(1, (now - start.current) / 2100);
     if (progress === 1) host.dataset.lit = "true";
     const values = material.current.uniforms;
     values.progress.value = progress;
