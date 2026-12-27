@@ -1,15 +1,21 @@
 import { test, expect, chromium } from "@playwright/test";
 import { projects, casePath } from "../src/content";
 
-test("La ficha sigue al escenario en cinco anchos", async ({ page }) => {
+test("La ficha acompaña al escenario sin solaparse en cinco anchos", async ({
+  page,
+}) => {
   await page.goto("/");
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 960 });
     const frame = (await page.locator(".capture").boundingBox())!;
     const editor = (await page.locator(".editorial").boundingBox())!;
-    expect(editor.y).toBeGreaterThanOrEqual(frame.y + frame.height);
-    expect(frame.width).toBeGreaterThan(width * 0.8);
-    if (width >= 1024) {
+    if (width < 961) {
+      expect(editor.y).toBeGreaterThanOrEqual(frame.y + frame.height);
+      expect(frame.width).toBeGreaterThan(width * 0.8);
+    } else {
+      expect(editor.x).toBeGreaterThanOrEqual(frame.x + frame.width);
+      expect(editor.y).toBeLessThan(frame.y + frame.height);
+      expect(frame.width).toBeGreaterThan(width * 0.4);
       expect(frame.height).toBeGreaterThanOrEqual(500);
       expect(frame.height).toBeLessThanOrEqual(620);
     }
@@ -19,6 +25,11 @@ test("La ficha sigue al escenario en cinco anchos", async ({ page }) => {
       ),
     ).toBe(true);
   }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const frame = (await page.locator(".capture").boundingBox())!;
+  expect(
+    (await page.locator(".editorial").boundingBox())!.y,
+  ).toBeGreaterThanOrEqual(frame.y + frame.height);
 });
 
 test("Una escena persistente en la portada y en cada explorador", async ({

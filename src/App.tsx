@@ -1,3 +1,6 @@
+import Approach from "./Approach";
+import Progress from "./Progress";
+import { Scene } from "./Scene";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -14,7 +17,7 @@ import {
 import { About, WhatsApp } from "./About";
 import HeroPendant from "./HeroPendant";
 import { Projects, Study } from "./Projects";
-import { type Project, profile } from "./content";
+import { type Project, profile, projects } from "./content";
 
 function CopyEmail() {
   const [state, setState] = useState("idle");
@@ -36,7 +39,7 @@ function CopyEmail() {
       <button disabled={state === "pending"} onClick={copy}>
         {state === "done" ? (
           <>
-            <Check aria-hidden />
+            <Check className="confirmed" aria-hidden />
             ¡Copiado!
             <i aria-hidden />
           </>
@@ -80,12 +83,17 @@ function Header({ home }: { home: string }) {
     return () => query.removeEventListener("change", sync);
   }, []);
 
-  function change() {
+  function change(event: React.MouseEvent<HTMLButtonElement>) {
     const el = document.documentElement;
     const next = el.dataset.tema === "oscuro" ? "claro" : "oscuro";
     function update() {
       el.dataset.tema = next;
     }
+    const rect = event.currentTarget.getBoundingClientRect();
+    el.style.setProperty(
+      "--origin-theme",
+      rect.left + rect.width / 2 + "px " + (rect.top + rect.height / 2) + "px",
+    );
     if (
       document.startViewTransition &&
       CSS.supports("selector(:active-view-transition-type(tema))") &&
@@ -162,10 +170,44 @@ function Header({ home }: { home: string }) {
           Hablemos <ArrowUpRight />
         </a>
       </div>
+      <Progress />
     </header>
   );
 }
 export default function App({ project }: { project?: Project }) {
+  useEffect(() => {
+    // Las escenas anteriores pueden cambiar de altura al hidratar el documento.
+    const hash = location.hash;
+    const nav = performance.getEntriesByType("navigation")[0] as
+      PerformanceNavigationTiming | undefined;
+    if (!hash || nav?.type === "back_forward") return;
+    let cancelled = false,
+      frame = 0;
+    const stop = () => {
+      cancelled = true;
+    };
+    window.addEventListener("wheel", stop, { passive: true });
+    window.addEventListener("touchstart", stop, { passive: true });
+    window.addEventListener("keydown", stop);
+    document.fonts.ready.then(() => {
+      if (cancelled) return;
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          if (!cancelled && hash === location.hash)
+            document
+              .getElementById(hash.slice(1))
+              ?.scrollIntoView({ behavior: "instant", block: "start" });
+        });
+      });
+    });
+    return () => {
+      stop();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+      window.removeEventListener("keydown", stop);
+    };
+  }, []);
   return (
     <>
       <a className="skip" href="#contenido">
@@ -177,66 +219,65 @@ export default function App({ project }: { project?: Project }) {
           <Study project={project} />
         ) : (
           <>
-            <section className="hero">
-              <div>
-                <small>Hola, soy Marco Castilla</small>
-                <h1>
-                  <span>Construyo</span>
-                  <span>software que</span>
-                  <span>
-                    <u>resuelve</u>
-                  </span>
-                  <span>
-                    <em>problemas reales.</em>
-                  </span>
-                </h1>
-                <p>
-                  Soy estudiante de{" "}
-                  <strong>Ingeniería de Software en la UNMSM</strong>.
-                  Desarrollo aplicaciones web y sistemas que combinan datos e
-                  inteligencia artificial.
-                </p>
+            <Scene>
+              <section className="hero">
+                <div>
+                  <small>Hola, soy Marco Castilla</small>
+                  <h1 data-read="inicio">
+                    <span>Construyo</span>
+                    <span>software que</span>
+                    <span>
+                      <u>resuelve</u>
+                    </span>
+                    <span>
+                      <em>problemas reales.</em>
+                    </span>
+                  </h1>
+                  <p data-read="presentacion">
+                    Soy estudiante de{" "}
+                    <strong>Ingeniería de Software en la UNMSM</strong>.
+                    Desarrollo aplicaciones web y sistemas que combinan datos e
+                    inteligencia artificial.
+                  </p>
+                  <div className="actions">
+                    <a className="btn" href="#proyectos">
+                      Explorar proyectos <ArrowDown />
+                    </a>
+                    <a className="btn outline" href="#contacto">
+                      Contactar <Mail />
+                    </a>
+                  </div>
+                </div>
+                <HeroPendant />
+              </section>
+            </Scene>
+            <Scene steps={projects.length}>
+              <Projects />
+            </Scene>
+            <Approach />
+            <Scene>
+              <About />
+            </Scene>
+            <Scene>
+              <section tabIndex={-1} id="contacto">
+                <small>Contacto</small>
+                <h2 data-read="contacto">Hablemos</h2>
                 <div className="actions">
-                  <a className="btn" href="#proyectos">
-                    Explorar proyectos <ArrowDown />
+                  <a className="btn" href={"mailto:" + profile.email}>
+                    {profile.email}
+                    <Mail />
                   </a>
-                  <a className="btn outline" href="#contacto">
-                    Contactar <Mail />
+                  <CopyEmail />
+                  <WhatsApp />
+                  <a href={profile.github}>
+                    GitHub <ArrowUpRight />
+                  </a>
+                  <a href={profile.linkedin}>
+                    LinkedIn <ArrowUpRight />
                   </a>
                 </div>
-              </div>
-              <HeroPendant />
-            </section>
-            <Projects />
-            <section tabIndex={-1} id="enfoque">
-              <small>Mi enfoque</small>
-              <h2>Cómo trabajo</h2>
-              <p>
-                Empiezo por lo que necesita hacer una persona. Para interpretar
-                una llamada, por ejemplo, necesito escuchar solo esa
-                conversación. En Live Whisper trabajé en un flujo que aísla el
-                audio de una aplicación y lo transcribe en el propio equipo.
-              </p>
-            </section>
-            <About />
-            <section tabIndex={-1} id="contacto">
-              <small>Contacto</small>
-              <h2>Hablemos</h2>
-              <div className="actions">
-                <a className="btn" href={"mailto:" + profile.email}>
-                  {profile.email}
-                  <Mail />
-                </a>
-                <CopyEmail />
-                <WhatsApp />
-                <a href={profile.github}>
-                  GitHub <ArrowUpRight />
-                </a>
-                <a href={profile.linkedin}>
-                  LinkedIn <ArrowUpRight />
-                </a>
-              </div>
-            </section>
+              </section>
+            </Scene>
           </>
         )}
       </main>

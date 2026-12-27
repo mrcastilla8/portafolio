@@ -1,6 +1,8 @@
+import { projectAt } from "./timeline";
 import { createMotion, type Motion } from "./useStage";
 import {
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type ReactNode,
@@ -20,6 +22,10 @@ export function Carousel({ card }: { card: Card }) {
   const position = useRef(0);
   const [turn, setTurn] = useState(0);
   const index = wrap(turn);
+  const [pinned, setPinned] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const pause = useRef(false);
+  const travel = useRef(0);
   const [ready, setReady] = useState(false);
   const [visits, setVisits] = useState<number[]>([]);
   const [reward, setReward] = useState(false);
@@ -48,11 +54,25 @@ export function Carousel({ card }: { card: Card }) {
     } catch {
       /* La sesión puede estar bloqueada. */
     }
+    try {
+      const slug = sessionStorage.getItem("regresar-proyecto");
+      sessionStorage.removeItem("regresar-proyecto");
+      const restored = projects.findIndex((p) => p.slug === slug);
+      if (location.hash === "#proyectos" && restored >= 0)
+        history.replaceState(
+          { ...history.state, proyecto: restored, pausa: true },
+          "",
+        );
+    } catch {
+      /* Continuar con la selección del historial. */
+    }
     const previous = history.state?.proyecto;
     if (Number.isInteger(previous) && projects[previous]) {
       position.current = previous;
       motion.current.target = previous;
       setTurn(previous);
+      pause.current = !!history.state?.pausa;
+      setPaused(pause.current);
     }
     setReady(true);
     return () => {
@@ -74,7 +94,16 @@ export function Carousel({ card }: { card: Card }) {
       timer.current = window.setTimeout(() => setReward(false), 3000);
     }
   }
-  function move(delta: number) {
+  function move(delta: number, manual = true) {
+    if (manual && travel.current && !pause.current) {
+      pause.current = true;
+      setPaused(true);
+      const track = root.current!.closest<HTMLElement>(".scene")!;
+      const offset = 85 - track.getBoundingClientRect().top;
+      track.toggleAttribute("data-paused", true);
+      if (offset > 0 && offset <= travel.current + 1)
+        window.scrollBy({ top: -offset, behavior: "instant" });
+    }
     motion.current.inspect = false;
     drag.current = null;
     root.current?.style.removeProperty("--pull");
@@ -85,9 +114,57 @@ export function Carousel({ card }: { card: Card }) {
     m.wake();
     const i = wrap(position.current);
     setTurn(position.current);
-    if (delta) setTick((t) => t + 1);
-    visit(i);
-    history.replaceState({ ...history.state, proyecto: i }, "");
+    if (delta && manual) setTick((t) => t + 1);
+    if (manual) visit(i);
+    history.replaceState(
+      { ...history.state, proyecto: i, pausa: pause.current },
+      "",
+    );
+  }
+  const follow = useEffectEvent((progress: number, span: number) => {
+    if (!!span !== !!travel.current) setPinned(!!span);
+    travel.current = span;
+    if (
+      !span ||
+      pause.current ||
+      motion.current.inspect ||
+      drag.current ||
+      root.current?.querySelector("dialog[open]")
+    )
+      return;
+    const i = wrap(position.current);
+    const next = projectAt(progress, count, i);
+    if (next !== i) move(next - i, false);
+  });
+  useEffect(() => {
+    const track = root.current!.closest<HTMLElement>(".scene")!;
+    track.toggleAttribute("data-paused", pause.current);
+    function onProgress(event: Event) {
+      const { progress, span } = (
+        event as CustomEvent<{ progress: number; span: number }>
+      ).detail;
+      follow(progress, span);
+    }
+    track.addEventListener("scene-progress", onProgress);
+    return () => track.removeEventListener("scene-progress", onProgress);
+  }, []);
+  function resume() {
+    const track = root.current!.closest<HTMLElement>(".scene")!;
+    track.removeAttribute("data-paused");
+    const offset =
+      track.getBoundingClientRect().top -
+      85 +
+      (travel.current * (index + 0.5)) / count;
+    window.scrollBy({ top: offset, behavior: "instant" });
+    pause.current = false;
+    setPaused(false);
+    history.replaceState(
+      { ...history.state, proyecto: index, pausa: false },
+      "",
+    );
+    root
+      .current!.querySelector<HTMLButtonElement>("[aria-current=true]")
+      ?.focus({ preventScroll: true });
   }
   function choose(i: number) {
     const d = wrap(i - wrap(position.current));
@@ -251,8 +328,16 @@ export function Carousel({ card }: { card: Card }) {
               </button>
             ))}
           </div>
+          {paused && pinned && (
+            <button className="resume" onClick={resume}>
+              Reanudar recorrido
+            </button>
+          )}
           <span role="status" className="progress" data-reward={reward}>
-            <span className="spoken">{projects[index].name}. </span>
+            <span className="spoken">
+              {paused && pinned ? "Recorrido pausado. " : ""}
+              {projects[index].name}.{" "}
+            </span>
             {reward
               ? "¡Exploraste los cuatro proyectos!"
               : visits.length + " de 4 explorados"}

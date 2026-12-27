@@ -1,3 +1,5 @@
+import { indexReading, restoreReading, fraction } from "./reading";
+import { projectAt } from "./timeline";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -95,4 +97,44 @@ test("El agarre sostenido rebota y acaba en reposo sin nuevos impactos", () => {
   assert.ok(hits.length > 1 && hits.every((v, i) => !i || v < hits[i - 1]));
   assert.equal(a.velocity, 0);
   assert.equal(advance(a, true), 0);
+});
+
+test("tramos de proyecto, extremos, inversión y tolerancia", () => {
+  assert.equal(projectAt(0.5, 0, 0), -1);
+  assert.equal(projectAt(1, 1, 0), 0);
+  assert.equal(projectAt(-0.1, 4, 3), 0);
+  assert.equal(projectAt(1.2, 4, 0), 3);
+  assert.equal(projectAt(0.251, 4, 0), 0);
+  assert.equal(projectAt(0.249, 4, 1), 1);
+  assert.equal(projectAt(0.28, 4, 0), 1);
+  assert.equal(projectAt(0.21, 4, 1), 0);
+});
+
+test("lectura proporcional, claves únicas y almacenamiento inválido", () => {
+  const weights = indexReading([
+    '<p data-read="a">Una <strong>tarea</strong> concreta.</p>',
+    '<p data-read="b">Fin</p>',
+  ]);
+  assert.deepEqual(weights, { a: 3, b: 1 });
+  assert.equal(
+    fraction(weights, restoreReading('["b","b","caducado"]', weights)),
+    0.25,
+  );
+  assert.equal(fraction(weights, restoreReading('["b","a"]', weights)), 1);
+  assert.equal(fraction({}, new Set()), 0);
+  for (const invalid of ["{", "false", "[1,2]", "null"])
+    assert.equal(restoreReading(invalid, weights).size, 0);
+  assert.throws(() => indexReading([html, html]), /duplicada/);
+});
+test("el índice incluye los resúmenes y los cuatro pasos de cada caso", () => {
+  const weights = indexReading([
+    html,
+    ...projects.map((project) =>
+      renderToStaticMarkup(<App project={project} />),
+    ),
+  ]);
+  for (const p of projects) {
+    assert.ok(weights["resumen-" + p.slug]);
+    for (let i = 0; i < 4; i++) assert.ok(weights[p.slug + "-paso-" + i]);
+  }
 });

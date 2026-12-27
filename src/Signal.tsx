@@ -70,7 +70,7 @@ const stages = [
     "La interfaz actualiza el segmento hasta recibir el texto final.",
   ],
 ] as const;
-export default function Signal() {
+export default function Signal({ step }: { step?: number }) {
   const [active, setActive] = useState(0);
   const [ready, setReady] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
@@ -84,6 +84,9 @@ export default function Signal() {
     grid.current?.style.setProperty("--position", x * 100 + "%");
     setActive(i);
   }
+  useEffect(() => {
+    if (step !== undefined) select(step);
+  }, [step]);
   function explore({ clientX }: PointerEvent) {
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
