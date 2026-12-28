@@ -1,0 +1,153 @@
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import {
+  DirectionalLight,
+  HemisphereLight,
+  Raycaster,
+  Vector2,
+  MathUtils,
+  PerspectiveCamera,
+} from "three";
+import { ceramic } from "./ceramica";
+const seen = new Set<string>();
+function first(slug: string) {
+  const key = "entrada:" + slug;
+  if (seen.has(key)) return false;
+  seen.add(key);
+  try {
+    if (sessionStorage.getItem(key)) return false;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    /* memoria local */
+  }
+  return true;
+}
+export function GalleryScene({
+  host,
+  canvas,
+  slug,
+}: {
+  host: HTMLElement;
+  canvas: HTMLCanvasElement;
+  slug: string;
+}) {
+  const model = useMemo(() => ceramic(slug), [slug]);
+  const lights = useMemo(() => {
+    const key = new DirectionalLight(0xffedd9, 2.45);
+    key.position.set(-4, 6, 4);
+    const rim = new DirectionalLight(0xffd4ac, 1.9);
+    rim.position.set(3, 3, -4);
+    return [new HemisphereLight(0xfff7eb, 0x857166, 1.2), key, rim];
+  }, []);
+  const invalidate = useThree((s) => s.invalidate);
+  const state = useRef({
+    visible: false,
+    time: 0,
+    start: -1,
+    angle: 0,
+
+    slow: 0,
+  });
+  useEffect(() => {
+    const m = state.current;
+    const obs = new IntersectionObserver(([e]) => {
+      m.visible = e.isIntersecting;
+      if (m.visible) invalidate();
+    });
+    obs.observe(host);
+    const wake = () => invalidate();
+    const changes = new MutationObserver(wake);
+    changes.observe(host, {
+      attributes: true,
+      attributeFilter: ["data-paused", "data-choice", "data-angle"],
+    });
+    changes.observe(canvas, { attributes: true, attributeFilter: ["hidden"] });
+    changes.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-tema"],
+    });
+    document.addEventListener("visibilitychange", wake);
+    function hit(event: Event) {
+      const e = (event as CustomEvent<[number, number]>).detail;
+      if (!cameraRef.current) return;
+      const ray = new Raycaster();
+      ray.setFromCamera(new Vector2(...e), cameraRef.current!);
+      const obj = ray.intersectObjects(model.parts, true)[0]?.object;
+      if (obj)
+        host.dispatchEvent(
+          new CustomEvent("piece", { detail: obj.parent?.userData.index }),
+        );
+    }
+    host.addEventListener("pick", hit);
+    return () => {
+      obs.disconnect();
+      changes.disconnect();
+      document.removeEventListener("visibilitychange", wake);
+      host.removeEventListener("pick", hit);
+      model.dispose();
+    };
+  }, [host, model, invalidate]);
+  const cameraRef = useRef<PerspectiveCamera | null>(null);
+  useFrame(({ camera, size, setDpr }, delta) => {
+    const m = state.current;
+    if (
+      canvas.hidden ||
+      !m.visible ||
+      document.hidden ||
+      !(camera instanceof PerspectiveCamera)
+    )
+      return;
+    cameraRef.current = camera as PerspectiveCamera;
+    const photo = location.search.includes("render=1");
+    const paused = host.dataset.paused === "true" || photo;
+    const s = Number(host.dataset.choice ?? -1);
+    const dt = Math.min(delta, 0.06);
+    if (m.start < 0) {
+      m.start = first(slug) && !paused ? 0 : 2;
+      canvas.dataset.entry = m.start ? "reposo" : "entrada";
+    }
+    if (!paused) m.time += dt;
+    if (paused || s >= 0 || host.dataset.angle !== "0") m.start = 2;
+    m.start = Math.min(2, m.start + dt);
+    const e = 1 - Math.pow(1 - m.start / 2, 3);
+    const angle = Number(host.dataset.angle || 0);
+    m.angle = MathUtils.damp(m.angle, angle, 12, dt);
+    const t = m.time;
+    const aspect = size.width / size.height;
+    camera.position.set(0, 0, Math.max(9, 14 / aspect));
+    camera.rotation.set(0, 0, 0);
+    cameraRef.current.fov = 27;
+    cameraRef.current.updateProjectionMatrix();
+    const dark = document.documentElement.dataset.tema === "oscuro";
+    lights[0].intensity = dark ? 1.05 : 1.45;
+    model.ivory.color.setHex(dark ? 0xffe1b7 : 0xf4d8b4);
+    model.root.rotation.set(0.11, m.angle + 0.055 * Math.sin(t * 0.78), 0);
+    model.root.position.y = 0.036 * Math.sin(t * 1.2);
+    for (const g of model.parts) {
+      const active = g.userData.index === s;
+      g.position.z = paused
+        ? g.userData.z + (active ? 0.38 : 0)
+        : MathUtils.damp(
+            g.position.z,
+            g.userData.z + (active ? 0.38 : 0),
+            10,
+            dt,
+          );
+      g.scale.setScalar((0.77 + 0.23 * e) * (active ? 1.06 : 1));
+    }
+    for (const update of model.updates) update(e, t, s);
+    if (!canvas.dataset.ready) canvas.dataset.ready = "true";
+    if (m.start === 2 && canvas.dataset.entry !== "reposo")
+      canvas.dataset.entry = "reposo";
+    if (delta > 0.039 && ++m.slow === 24 && !photo) setDpr(1);
+    if (!paused || Math.abs(angle - m.angle) > 0.001) invalidate();
+  });
+  return (
+    <>
+      {lights.map((l) => (
+        <primitive key={l.uuid} object={l} />
+      ))}
+      <primitive object={model.root} />
+    </>
+  );
+}
