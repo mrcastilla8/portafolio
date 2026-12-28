@@ -1,0 +1,146 @@
+[
+  {
+    "id": "portada-390-light-html",
+    "loadMs": 145,
+    "bytes": 302886,
+    "frameP95ms": 7.2,
+    "draws1s": 0,
+    "canvas": 0,
+    "heapMiB": 4.7
+  },
+  {
+    "id": "live-whisper-390-light-html",
+    "loadMs": 285,
+    "bytes": 244064,
+    "frameP95ms": 7.2,
+    "draws1s": 0,
+    "canvas": 0,
+    "heapMiB": 4.8
+  },
+  {
+    "id": "portada-390-dark-html",
+    "loadMs": 279,
+    "bytes": 302886,
+    "frameP95ms": 7.7,
+    "draws1s": 0,
+    "canvas": 0,
+    "heapMiB": 4.7
+  },
+  {
+    "id": "live-whisper-390-dark-html",
+    "loadMs": 213,
+    "bytes": 244064,
+    "frameP95ms": 7.2,
+    "draws1s": 0,
+    "canvas": 0,
+    "heapMiB": 4.8
+  },
+  {
+    "id": "portada-1440-light-html",
+    "loadMs": 212,
+    "bytes": 302886,
+    "frameP95ms": 7.2,
+    "draws1s": 0,
+    "canvas": 0,
+    "heapMiB": 4.7
+  },
+  {
+    "id": "live-whisper-1440-light-html",
+    "loadMs": 213,
+    "bytes": 269012,
+    "frameP95ms": 7.1,
+    "draws1s": 0,
+    "canvas": 0,
+    "heapMiB": 4.7
+  },
+  {
+    "id": "portada-1440-dark-html",
+    "loadMs": 188,
+    "bytes": 302886,
+    "frameP95ms": 7.6,
+    "draws1s": 0,
+    "canvas": 0,
+    "heapMiB": 4.7
+  },
+  {
+    "id": "live-whisper-1440-dark-html",
+    "loadMs": 210,
+    "bytes": 269012,
+    "frameP95ms": 7.1,
+    "draws1s": 0,
+    "canvas": 0,
+    "heapMiB": 4.7
+  },
+  {
+    "id": "portada-390-light-gl",
+    "loadMs": 148,
+    "bytes": 710412,
+    "frameP95ms": 8,
+    "draws1s": 0,
+    "canvas": 1,
+    "heapMiB": 7.6
+  },
+  {
+    "id": "live-whisper-390-light-gl",
+    "loadMs": 214,
+    "bytes": 438548,
+    "frameP95ms": 8,
+    "draws1s": 0,
+    "canvas": 1,
+    "heapMiB": 8.9
+  },
+  {
+    "id": "portada-390-dark-gl",
+    "loadMs": 281,
+    "bytes": 721140,
+    "frameP95ms": 8.2,
+    "draws1s": 0,
+    "canvas": 1,
+    "heapMiB": 9.8
+  },
+  {
+    "id": "live-whisper-390-dark-gl",
+    "loadMs": 306,
+    "bytes": 438548,
+    "frameP95ms": 8.1,
+    "draws1s": 0,
+    "canvas": 1,
+    "heapMiB": 8.9
+  },
+  {
+    "id": "portada-1440-light-gl",
+    "loadMs": 320,
+    "bytes": 710412,
+    "frameP95ms": 8.2,
+    "draws1s": 0,
+    "canvas": 1,
+    "heapMiB": 6.9
+  },
+  {
+    "id": "live-whisper-1440-light-gl",
+    "loadMs": 399,
+    "bytes": 463796,
+    "frameP95ms": 8,
+    "draws1s": 0,
+    "canvas": 1,
+    "heapMiB": 7.1
+  },
+  {
+    "id": "portada-1440-dark-gl",
+    "loadMs": 334,
+    "bytes": 710412,
+    "frameP95ms": 8,
+    "draws1s": 0,
+    "canvas": 1,
+    "heapMiB": 7
+  },
+  {
+    "id": "live-whisper-1440-dark-gl",
+    "loadMs": 325,
+    "bytes": 463796,
+    "frameP95ms": 8.8,
+    "draws1s": 0,
+    "canvas": 1,
+    "heapMiB": 8.7
+  }
+]

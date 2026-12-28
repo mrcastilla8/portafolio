@@ -8,6 +8,17 @@ import "./editorial.css";
 import "./data-story.css";
 import App from "./App";
 import { projects, casePath } from "./content";
+const experiment = new URLSearchParams(location.search).get("esculturas");
+let enabled = experiment === "1";
+try {
+  if (experiment === "1" || experiment === "0")
+    sessionStorage.setItem("esculturas", experiment);
+  enabled = sessionStorage.getItem("esculturas") === "1";
+} catch {
+  // En navegación restringida, solo se conserva la elección de esta URL.
+}
+if (enabled) document.documentElement.dataset.esculturas = "true";
+
 const project = projects.find(
   (p) => casePath(p) === location.pathname.replace(/\/?(index\.html)?$/, "/"),
 );
