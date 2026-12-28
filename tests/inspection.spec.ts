@@ -7,23 +7,35 @@ test("La ficha acompaña al escenario sin solaparse en cinco anchos", async ({
   await page.goto("/");
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 960 });
-    const frame = (await page.locator(".capture").boundingBox())!;
-    const editor = (await page.locator(".editorial").boundingBox())!;
-    if (width < 961) {
-      expect(editor.y).toBeGreaterThanOrEqual(frame.y + frame.height);
-      expect(frame.width).toBeGreaterThan(width * 0.8);
-    } else {
-      expect(editor.x).toBeGreaterThanOrEqual(frame.x + frame.width);
-      expect(editor.y).toBeLessThan(frame.y + frame.height);
-      expect(frame.width).toBeGreaterThan(width * 0.4);
-      expect(frame.height).toBeGreaterThanOrEqual(500);
-      expect(frame.height).toBeLessThanOrEqual(620);
-    }
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await expect(async () => {
+      const { frame, editor } = await page.evaluate(() => ({
+        frame: document
+          .querySelector(".capture")!
+          .getBoundingClientRect()
+          .toJSON(),
+        editor: document
+          .querySelector(".editorial")!
+          .getBoundingClientRect()
+          .toJSON(),
+      }));
+
+      if (width < 961) {
+        expect(editor.y).toBeGreaterThanOrEqual(frame.y + frame.height);
+        expect(frame.width).toBeGreaterThan(width * 0.8);
+      } else {
+        expect(editor.x).toBeGreaterThanOrEqual(frame.x + frame.width);
+        expect(editor.y).toBeLessThan(frame.y + frame.height);
+        expect(frame.width).toBeGreaterThan(width * 0.4);
+        expect(frame.height).toBeGreaterThanOrEqual(500);
+        expect(frame.height).toBeLessThanOrEqual(620);
+      }
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    }).toPass({ timeout: 3000 });
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
   // El cambio de medio recalcula la altura de las escenas fijadas.
