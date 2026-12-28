@@ -326,53 +326,109 @@ html:has(.viewer[open]) {
 .unit {
   display: contents;
 }
+
+.map-holder {
+  container-type: inline-size;
+}
 .piece {
+  --panel-color: var(--surface);
+  --slot: 58px;
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 8px;
-  background: var(--page);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  gap: 12px;
+  margin: 0 4px;
+  padding: 0 10px 0 0;
+  min-height: 66px;
   font-size: 16px;
   font-weight: 700;
-  min-height: 60px;
+  color: var(--ink);
+  background: linear-gradient(
+    to right,
+    transparent var(--slot),
+    var(--panel-color) var(--slot)
+  );
+  border: 1px solid var(--line);
+  border-radius: 12px;
   cursor: pointer;
-  margin: 0 3px;
-  padding: 8px 2px;
-  text-align: center;
+  box-shadow: 0 4px 10px #07193518;
   transition:
-    background-color var(--control),
     border-color var(--control),
-    transform var(--press) var(--ease);
+    box-shadow var(--control);
+}
+.model-slot {
+  width: var(--slot);
+  height: var(--slot);
+  flex: none;
+  display: grid;
+  place-items: center;
+  font: 600 15px monospace;
+  color: var(--ink);
+}
+.exhibit[data-live="true"]:not([data-mode="0"]) .model-slot {
+  color: transparent;
 }
 .piece small {
-  display: block;
-  font: 500 12px/1.5 monospace;
-  letter-spacing: 0;
   text-transform: none;
-  color: inherit;
+  letter-spacing: 0;
+  display: block;
+  font: 500 12px/1.45 monospace;
+  margin-top: 2px;
+  color: var(--body);
 }
 .piece input {
+  order: 1;
+  margin: 0 0 0 auto;
   cursor: pointer;
   appearance: none;
-  margin: 0;
-  width: 12px;
-  height: 12px;
+  width: 8px;
+  height: 8px;
   flex: none;
-  border: 1px solid currentColor;
   border-radius: 50%;
-  color: inherit;
+  background: var(--line);
 }
 .piece input:checked {
   background: var(--yellow);
-  border: 2px solid var(--rust);
-  outline: 1px solid white;
+  box-shadow: 0 0 0 3px #ffffff30;
 }
 .piece:has(:checked) {
-  background: var(--rust);
+  --panel-color: var(--rust);
   color: white;
-  border-color: var(--rust);
+  border-color: var(--highlight);
+}
+.piece:has(:checked) small {
+  color: white;
+}
+@container (max-width: 900px) {
+  .piece {
+    --slot: 50px;
+    gap: 7px;
+  }
+  .tier:has(.unit + .unit) .piece {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    text-align: center;
+    padding: 0 0 7px;
+    font-size: 14px;
+    background: linear-gradient(
+      transparent var(--slot),
+      var(--panel-color) var(--slot)
+    );
+  }
+  .tier:has(.unit + .unit) .piece span:last-child {
+    padding: 5px 2px 0;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  .tier:has(.unit + .unit) input {
+    position: absolute;
+    right: 8px;
+    top: 9px;
+  }
+  .tier:has(.unit + .unit) small {
+    font-size: 11px;
+  }
 }
 .piece:has(:focus-visible) {
   outline: 3px solid var(--focus);
@@ -385,11 +441,9 @@ html:has(.viewer[open]) {
   .piece:hover {
     border-color: var(--highlight);
     box-shadow: 0 0 0 1px var(--highlight);
-    transform: translateY(-2px);
   }
 }
 .piece:active {
-  transform: scale(0.98);
   box-shadow: 0 0 0 2px var(--focus);
 }
 .wires {
@@ -1024,17 +1078,6 @@ html:has(.viewer[open]) {
 }
 .exhibit:not([data-mode="0"]) .blueprint {
   background: transparent;
-}
-.exhibit[data-live="true"]:not([data-mode="0"]) .piece {
-  background: transparent;
-  color: var(--navy);
-  border-color: transparent;
-}
-.exhibit[data-live="true"]:not([data-mode="0"]) .piece:has(:checked) {
-  color: white;
-}
-.exhibit[data-live="true"] .piece:has(:checked) span {
-  transform: translateY(-4px);
 }
 .exhibit[data-mode="2"] .explanation {
   border-left: 4px solid var(--rust);

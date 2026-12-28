@@ -3,6 +3,7 @@ import { PendantScene } from "./PendantScene";
 import { useEffect, useRef } from "react";
 import { extend, createRoot, useFrame, useThree } from "@react-three/fiber";
 import {
+  CylinderGeometry,
   RingGeometry,
   Group,
   TextureLoader,
@@ -25,6 +26,7 @@ import {
   PlaneGeometry,
 } from "three";
 extend({
+  CylinderGeometry,
   RingGeometry,
   Group,
   AmbientLight,
@@ -67,10 +69,7 @@ function Screens({
   canvas: HTMLCanvasElement;
 }) {
   const slow = useRef(0);
-  const levels = useRef(
-    items[0].diagram.flatMap((row, i) => [row].flat().map(() => i)),
-  );
-  const plates = useRef<Group[]>([]);
+  const models = useRef<Group[]>([]);
   const marker = useRef<Group>(null);
   const meshes = useRef<MeshBasicMaterial[]>([]);
   const high = useRef<{ index: number; texture: Texture } | null>(null);
@@ -236,47 +235,30 @@ function Screens({
         marker.current.position.set(s.fx * 6.58, -s.fy * imageH, 0.214);
       }
     });
-    // Proyectar cada placa detrás de su control HTML, incluso al cambiar el ancho.
+    // Proyectar cada modelo en el espacio reservado por su etiqueta, incluso al cambiar el ancho.
     const area = technical ? canvas.getBoundingClientRect() : null;
     const labels = technical
-      ? canvas.closest(".stage")!.querySelectorAll<HTMLElement>(".piece")
+      ? canvas.closest(".stage")!.querySelectorAll<HTMLElement>(".model-slot")
       : null;
-    plates.current.forEach((g, i) => {
+    models.current.forEach((g, i) => {
       g.visible = technical;
       if (!area || !labels?.[i]) return;
       const b = labels[i].getBoundingClientRect();
       const selected = i === motion.node;
-      const adjacent =
-        Math.abs(levels.current[i] - levels.current[motion.node]) === 1;
-      const target = selected
-        ? motion.mode === 2
-          ? 2.65
-          : 1.55
-        : adjacent
-          ? 0.22
-          : -0.85;
-      const z = MathUtils.damp(g.position.z, target, 10, dt);
-      if (Math.abs(z - target) > 0.004) moving = true;
-      const ratio = ((distance - z) * unit) / area.height;
-      const lift = selected ? Math.max(0, z) * 3 : 0;
+      const target = selected ? 1 : 0;
+      const lift = MathUtils.damp(g.position.z, target, 11, dt);
+      if (Math.abs(lift - target) > 0.004) moving = true;
+      const ratio = ((distance - lift) * unit) / area.height;
       g.position.set(
         (b.left + b.width / 2 - area.left - area.width / 2) * ratio,
-        (area.height / 2 - b.top + area.top - b.height * 0.5 + lift) * ratio,
-        z,
+        (area.height / 2 - b.top + area.top - b.height / 2) * ratio,
+        lift,
       );
-      g.scale.set(
-        (b.width - 2) * ratio,
-        (b.height - 2) * ratio,
-        (selected ? 22 : 11) * ratio,
-      );
-      g.rotation.x = 0.19 + lift * 0.024;
-      const surface = g.children[0] as import("three").Mesh<
-        import("three").BufferGeometry,
-        import("three").MeshStandardMaterial
-      >;
-      surface.material.color.set(
-        selected ? "#923621" : adjacent ? "#efcaa9" : "#dee7f5",
-      );
+      // Compensar la perspectiva en los extremos del diagrama.
+      g.lookAt(camera.position);
+      g.rotateX(0.42);
+      g.rotateY(-0.55 + lift * 0.28);
+      g.scale.setScalar(b.width * ratio * (0.61 + lift * 0.07));
     });
     if (!canvas.dataset.ready) {
       canvas.dataset.ready = "true";
@@ -346,14 +328,11 @@ function Screens({
           <group
             key={node.name}
             ref={(g) => {
-              if (g) plates.current[i] = g;
+              if (g) models.current[i] = g;
             }}
             visible={false}
           >
-            <mesh>
-              <Rounded args={[1, 1, 1, 2, 0.09]} />
-              <meshStandardMaterial roughness={0.6} />
-            </mesh>
+            <ModuleModel model={node.model} />
           </group>
         ))}
     </>
@@ -394,7 +373,8 @@ export default function ProjectCarousel3D({
     delete canvas.dataset.moving;
     const error = () => {
       if (disposed) return;
-      if (portrait?.classList.contains("profile-photo")) portrait.dataset.lit = "true";
+      if (portrait?.classList.contains("profile-photo"))
+        portrait.dataset.lit = "true";
       if (!portrait) callbacks.current.fail();
     };
     async function resize() {
@@ -434,8 +414,8 @@ export default function ProjectCarousel3D({
           "/marco-micro.webp",
         ]
       : portrait
-      ? ["/marco.webp", "/relieve.webp"]
-      : items.map((p) => "/proyectos/" + p.slug + "-800.webp");
+        ? ["/marco.webp", "/relieve.webp"]
+        : items.map((p) => "/proyectos/" + p.slug + "-800.webp");
     const textures = paths.map((path) =>
       loader.load(
         path,
@@ -447,7 +427,11 @@ export default function ProjectCarousel3D({
               mounted = true;
               root.render(
                 photo && portrait ? (
-                  <PortraitLight host={portrait} canvas={canvas} textures={textures} />
+                  <PortraitLight
+                    host={portrait}
+                    canvas={canvas}
+                    textures={textures}
+                  />
                 ) : portrait ? (
                   <PendantScene
                     host={portrait}
@@ -472,7 +456,8 @@ export default function ProjectCarousel3D({
       ),
     );
     textures.forEach((t, i) => {
-      if (photo ? (i === 1 || i === 5) : !portrait || !i) t.colorSpace = SRGBColorSpace;
+      if (photo ? i === 1 || i === 5 : !portrait || !i)
+        t.colorSpace = SRGBColorSpace;
     });
     return () => {
       disposed = true;
@@ -485,4 +470,94 @@ export default function ProjectCarousel3D({
     if (visible) motion.wake();
   }, [visible, motion]);
   return null;
+}
+
+function ModuleModel({
+  model,
+}: {
+  model: import("./content").ComponentNode["model"];
+}) {
+  const shell = "#f0d8b7",
+    edge = "#db6041",
+    ink = "#19365b";
+  function block(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    color: string,
+  ) {
+    return (
+      <mesh position={[x, y, z]}>
+        <Rounded args={[w, h, d, 1, 0.025]} />
+        <meshStandardMaterial color={color} />
+      </mesh>
+    );
+  }
+  switch (model) {
+    case "storage":
+      return [-1, 0, 1].map((i) => (
+        <mesh key={i} position-y={i * 0.29}>
+          <cylinderGeometry args={[0.46, 0.46, 0.24, 32]} />
+          <meshStandardMaterial color={i === 0 ? edge : shell} />
+        </mesh>
+      ));
+    case "screen":
+      return (
+        <>
+          {block(0, 0.09, 0, 1.1, 0.74, 0.15, shell)}
+          {block(0, 0.09, 0.08, 0.94, 0.58, 0.02, ink)}
+          {block(-0.12, 0.19, 0.1, 0.54, 0.07, 0.02, edge)}
+          {block(-0.21, 0.02, 0.1, 0.36, 0.06, 0.02, shell)}
+          {block(0, -0.33, 0, 0.15, 0.22, 0.12, shell)}
+          {block(0, -0.44, 0, 0.57, 0.07, 0.32, edge)}
+        </>
+      );
+    case "bars":
+    case "wave": {
+      const wave = model === "wave";
+      return (wave ? [0.32, 0.65, 1, 0.5, 0.24] : [0.42, 0.96, 0.7]).map(
+        (h, i) => (
+          <group key={i}>
+            {block(
+              wave ? (i - 2) * 0.23 : (i - 1) * 0.36,
+              wave ? 0 : (h - 1) / 2,
+              0,
+              wave ? 0.14 : 0.28,
+              h,
+              0.3,
+              i === 1 ? edge : shell,
+            )}
+          </group>
+        ),
+      );
+    }
+    case "files":
+      return (
+        <>
+          {block(-0.08, 0.05, -0.13, 0.75, 0.94, 0.09, edge)}
+          {block(0.06, -0.04, 0.07, 0.75, 0.94, 0.09, shell)}
+          {[0.18, 0, -0.18].map((y) => (
+            <group key={y}>{block(0.06, y, 0.12, 0.5, 0.06, 0.025, ink)}</group>
+          ))}
+        </>
+      );
+    default:
+      return [-1, 0, 1].map((i) => (
+        <group key={i} position-y={i * 0.32}>
+          {block(
+            0,
+            0,
+            0,
+            0.94,
+            model === "stack" ? 0.12 : 0.25,
+            0.73,
+            i === 0 ? edge : shell,
+          )}
+          {model === "server" && block(-0.29, 0, 0.37, 0.14, 0.08, 0.025, ink)}
+        </group>
+      ));
+  }
 }
