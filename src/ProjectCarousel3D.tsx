@@ -400,12 +400,19 @@ export default function ProjectCarousel3D({
     const observer = new ResizeObserver(() => void resize().catch(error));
     observer.observe(host);
     if (artSlug && portrait) {
+      const request = new AbortController();
       Promise.all([resize(), import("./GalleryScene")])
-        .then(([, module]) => {
+        .then(async ([, module]) => {
           if (disposed) return;
+          const model = await module.loadCeramic(artSlug, request.signal);
+          if (disposed) {
+            model.dispose();
+            return;
+          }
           mounted = true;
           root.render(
             <module.GalleryScene
+              model={model}
               key={artSlug}
               canvas={canvas}
               host={portrait}
@@ -418,6 +425,7 @@ export default function ProjectCarousel3D({
         });
       return () => {
         disposed = true;
+        request.abort();
         observer.disconnect();
         if (mounted && renderer.current) root.render(null);
       };

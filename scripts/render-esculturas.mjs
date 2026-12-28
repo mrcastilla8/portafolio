@@ -11,14 +11,17 @@ try {
   });
   page.on("pageerror", (e) => console.log(e.message));
   const root = process.argv[2] || "http://127.0.0.1:4192";
-  for (const slug of [
+  const slugs = [
     "live-whisper",
     "marketing-crm",
     "sgpi",
     "productos-ofertas",
     "bi-olist",
     "hm-fashion",
-  ]) {
+  ];
+  const only = process.argv[3];
+  if (only && !slugs.includes(only)) throw Error("Escultura desconocida");
+  for (const slug of only ? [only] : slugs) {
     for (const theme of ["oscuro", "claro"]) {
       for (const separate of slug === "productos-ofertas"
         ? [false, true]

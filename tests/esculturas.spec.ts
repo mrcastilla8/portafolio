@@ -152,3 +152,35 @@ test("tacto directo, giro y pérdida del contexto en móvil", async ({
     await browser.close();
   }
 });
+
+test("si falla el GLB se conserva el render y el acceso al caso", async ({
+  baseURL,
+}) => {
+  const browser = await chromium.launch({
+    channel: process.env.CI ? "chromium" : "chrome",
+    args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+  });
+  try {
+    const page = await browser.newPage({ baseURL });
+    const assets: string[] = [];
+    await page.route("**/*.glb", (route) => {
+      assets.push(new URL(route.request().url()).pathname);
+      return route.fulfill({ status: 503, body: "" });
+    });
+    await page.goto("/proyectos/sgpi/?esculturas=1");
+    const art = page.locator(".art");
+    await art.evaluate((el) =>
+      el.scrollIntoView({ block: "start", behavior: "instant" }),
+    );
+    await expect
+      .poll(() => assets, { timeout: 15000 })
+      .toContain("/esculturas/sgpi.glb");
+    await expect(art.locator("canvas")).toHaveCount(0);
+    await expect(art.locator("img:visible")).toHaveJSProperty("complete", true);
+    await page.locator(".art-info button").last().click();
+    await expect(page.locator(".art-info a").first()).toBeVisible();
+    expect(new Set(assets)).toEqual(new Set(["/esculturas/sgpi.glb"]));
+  } finally {
+    await browser.close();
+  }
+});
