@@ -1,3 +1,4 @@
+import { DataEvidence } from "./DataStory";
 import Guide from "./Guide";
 import { useStage, type Motion } from "./useStage";
 import { Carousel } from "./Carousel";
@@ -50,9 +51,7 @@ function Capture({
   const actions = (stage.inspect || !stage.live) && !stage.mode && (
     <div className="stage-actions">
       {stage.inspect && (
-        <button onClick={original}>
-          {image.schematic ? "Ver esquema original" : "Ver captura original"}
-        </button>
+        <button onClick={original}>Ver captura original</button>
       )}
       {stage.toggle}
     </div>
@@ -171,10 +170,7 @@ function Capture({
             step(e.key === "ArrowLeft" ? -1 : 1);
           }
         }}
-        aria-label={
-          (current.image.schematic ? "Esquema de " : "Captura de ") +
-          current.name
-        }
+        aria-label={"Captura de " + current.name}
         onClose={() => {
           setOpen(false);
           setZoom(false);
@@ -188,9 +184,7 @@ function Capture({
           <button
             type="button"
             onClick={() => viewer.current?.close()}
-            aria-label={
-              current.image.schematic ? "Cerrar esquema" : "Cerrar captura"
-            }
+            aria-label="Cerrar captura"
           >
             <X aria-hidden="true" />
           </button>
@@ -217,11 +211,7 @@ function Capture({
             }}
             tabIndex={zoom ? 0 : undefined}
             role="region"
-            aria-label={
-              current.image.schematic
-                ? "Esquema del proyecto"
-                : "Imagen de la aplicación"
-            }
+            aria-label="Imagen de la aplicación"
           >
             <img
               src={"/proyectos/" + current.slug + ".webp"}
@@ -495,6 +485,7 @@ export function Study({ project: p }: { project: Project }) {
         </div>
       </div>
       <Guide project={p} />
+      <DataEvidence slug={p.slug} />
       <Capture project={p} large />
       <div className="reading engineering">
         <small>Ingeniería</small>

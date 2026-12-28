@@ -57,7 +57,12 @@ export default function Guide({ project }: { project: Project }) {
       aria-labelledby="guia"
       className="story"
     >
-      <small>Demostración guiada · Ejemplo ilustrativo</small>
+      <small>
+        Demostración guiada ·{" "}
+        {slug === "bi-olist" || slug === "hm-fashion"
+          ? "Datos ficticios"
+          : "Ejemplo ilustrativo"}
+      </small>
       <h2 id="guia">{story.title}</h2>
       <div className="narrative" data-guided={guided}>
         <div className="stage-art">

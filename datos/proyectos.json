@@ -103,12 +103,15 @@
         "SSIS",
         "SSAS",
         "Power BI",
-        "SSRS"
+        "SSRS",
+        "DAX"
       ],
       "demoUrl": null,
-      "roleClaim": "Diseñé el resumen ejecutivo y el centro de informes en Power BI. Implementé dos informes en SQL Server Reporting Services.",
+      "roleClaim": "Implementé el Data Mart, los controles y las páginas P01 y P08. Concilié SQL y DAX y publiqué R01 y R10 en SSRS local.",
       "evidenceToVerify": [
-        "https://github.com/mrcastilla8/Proyecto-BI/commit/e26fcb57757fbc86997a0370a63b6868d2b768ce"
+        "https://github.com/mrcastilla8/Proyecto-BI/commit/e26fcb57757fbc86997a0370a63b6868d2b768ce",
+        "https://github.com/mrcastilla8/Proyecto-BI/commit/eab5601669682fa11dbb1037deda287469de1652",
+        "https://github.com/mrcastilla8/Proyecto-BI/commit/659378586ef3b8821330d03a074569e1dd04aba7"
       ]
     },
     {
@@ -123,12 +126,16 @@
         "Next.js",
         "TypeScript",
         "FastAPI",
-        "SBERT"
+        "SBERT",
+        "OpenAPI",
+        "ECharts"
       ],
       "demoUrl": null,
-      "roleClaim": "Simplifiqué la página de inicio y las vistas de los cuatro análisis. Integré fotos de las prendas para identificar los productos en los resultados.",
+      "roleClaim": "Definí los contratos e integré la plataforma, el cliente y las vistas de los cuatro módulos.",
       "evidenceToVerify": [
-        "https://github.com/mrcastilla8/Proyecto-Mineria/commit/03a98b46b9427c23eb14d09f278c1800fd6989ca"
+        "https://github.com/mrcastilla8/Proyecto-Mineria/commit/03a98b46b9427c23eb14d09f278c1800fd6989ca",
+        "https://github.com/mrcastilla8/Proyecto-Mineria/commit/443e9bbc7e879194076933c3369046eccd8bfaa5",
+        "https://github.com/mrcastilla8/Proyecto-Mineria/commit/f9a58fedfc2a2f4361f0c8507dc6a58b63540966"
       ]
     }
   ],

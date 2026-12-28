@@ -29,8 +29,8 @@ Perfil publicado: https://github.com/mrcastilla8/mrcastilla8 (README y `assets/h
 - README de raíz no estuvo disponible en la inspección inicial: Codex debe recorrer archivos del repositorio y no inferir estados finales.
 
 ## Casos de datos
-- [BI-OLIST](https://github.com/mrcastilla8/Proyecto-BI/commit/e26fcb57757fbc86997a0370a63b6868d2b768ce). Entrega académica de P01, P08, R01 y R10. La captura procede de `docs/nivel-2/evidencias/castilla/capturas/P01_ResumenEjecutivo.jpg`. Los informes dependen del entorno local.
-- [H&M Fashion Intelligence](https://github.com/mrcastilla8/Proyecto-Mineria/commit/03a98b46b9427c23eb14d09f278c1800fd6989ca). Aporte de interfaz y pruebas. El esquema editorial reproduce las preguntas de los módulos sin mostrar fotos del catálogo ni atribuir los modelos a Marco.
+- [BI-OLIST](https://github.com/mrcastilla8/Proyecto-BI/commit/e26fcb57757fbc86997a0370a63b6868d2b768ce). Entrega académica de P01, P08, R01 y R10. La captura procede de `docs/nivel-2/evidencias/castilla/capturas/P01_ResumenEjecutivo.jpg`. El panel usa SSAS y DAX del equipo. Marco implementó el Data Mart y contrastó SQL y DAX en docs/nivel-2/evidencias/castilla/RESULTADOS_C03_C06.md. R01 y R10 se exportaron desde SSRS local.
+- [H&M Fashion Intelligence](https://github.com/mrcastilla8/Proyecto-Mineria/commit/03a98b46b9427c23eb14d09f278c1800fd6989ca). Contratos, plataforma y cliente compartido. Captura de la sección de asociaciones en Chrome sobre el código 74eda64c y las respuestas sintéticas de frontend/e2e/md2_interactions.spec.ts. No usar sus métricas como resultados científicos.
 
 ## Proyectos secundarios (sujetos a curaduría)
 - Wankas: https://github.com/mrcastilla8/deploy-wankas — ecommerce y administración, Next.js, Supabase, IA aplicada; revisar propiedad, participantes, alcance y estado desplegado.

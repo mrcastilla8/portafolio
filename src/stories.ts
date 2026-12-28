@@ -33,44 +33,44 @@ export const approach = [
 type Step = [title: string, explanation: string];
 export const stories: Record<string, { title: string; steps: Step[] }> = {
   "bi-olist": {
-    title: "De las ventas a las entregas",
+    title: "Del archivo de pedidos al informe",
     steps: [
       [
-        "Acotar la consulta",
-        "Elige un periodo de compra y un estado de Brasil. Mantén ambos filtros para comparar los indicadores del mismo grupo de pedidos.",
+        "Extraer y registrar el lote",
+        "El paquete maestro de SSIS coordina los nueve CSV. En el ejemplo llegan dos pedidos y tres líneas de producto. Las filas entran primero en staging. El identificador de lote permite rastrear la fuente y los rechazos.",
       ],
       [
-        "Leer la tendencia",
-        "Sigue la línea de ventas mensuales. El importe corresponde a los productos entregados y excluye el flete.",
+        "Separar pedidos y artículos",
+        "La transformación valida las claves y carga el Data Mart. El pedido A tiene dos artículos de R$ 80 y R$ 40. Su entrega se registra una vez en FactPedidos y sus dos precios se conservan en FactDetallePedido.",
       ],
       [
-        "Contrastar las demoras",
-        "Compara los pedidos con demora y el total del mes. Si aumentan ambos, revisa también el porcentaje de entregas a tiempo.",
+        "Calcular el ticket en DAX",
+        "El pedido B está cancelado. El modelo tabular conserva solo los artículos entregados y suma R$ 120. DISTINCTCOUNT cuenta una vez el pedido A. DIVIDE calcula R$ 120 por pedido. Dividir por líneas daría R$ 60 por artículo.",
       ],
       [
-        "Consultar el informe",
-        "Desde el centro de informes, abre el resumen gerencial R01 en un entorno con Reporting Services configurado.",
+        "Contrastar las dos salidas",
+        "Power BI muestra la medida calculada en SSAS. El informe R01 reproduce el agregado con SQL sobre el mismo periodo y región. Ambos deben devolver R$ 120. Si falla la carga, R10 permite revisar lotes y rechazos.",
       ],
     ],
   },
   "hm-fashion": {
-    title: "Buscar prendas similares",
+    title: "De la cesta a una regla de compra",
     steps: [
       [
-        "Elegir una referencia",
-        "Imagina que buscas alternativas a una camisa de lino. Selecciona la prenda de partida en el módulo de similitud.",
+        "Agrupar por cliente y día",
+        "Cada cesta reúne categorías únicas de una persona en un día. Dos camisetas en la misma compra cuentan una vez. En este ejemplo hay diez cestas, cuatro con camiseta y cinco con pantalón.",
       ],
       [
-        "Representar el texto",
-        "SBERT transforma la descripción de la camisa en un vector que recoge el significado del texto.",
+        "Encontrar coincidencias",
+        "Buscamos la regla camiseta → pantalón. Tres de las diez cestas contienen ambas categorías. Ese 30 % es el soporte. Apriori y FP-Growth identifican conjuntos frecuentes antes de que el usuario abra la aplicación.",
       ],
       [
-        "Ordenar las alternativas",
-        "El módulo compara la representación con las del catálogo y recupera los cinco artículos más cercanos.",
+        "Cambiar el denominador",
+        "Ahora miramos solo las cuatro cestas con camiseta. Tres incluyen pantalón, así que la confianza es del 75 %. En el conjunto completo, el pantalón aparece en el 50 %. Al dividir 75 % entre 50 % obtenemos un lift de 1,5.",
       ],
       [
-        "Revisar las fichas",
-        "Compara las fotos y las descripciones con la camisa original. Dos textos similares pueden corresponder a prendas de cortes distintos.",
+        "Comparar reglas en la interfaz",
+        "La API filtra reglas precalculadas según las categorías elegidas. Invertir la dirección conserva el soporte, pero cambia la confianza. De las cinco cestas con pantalón, tres tienen camiseta. La confianza baja al 60 %.",
       ],
     ],
   },

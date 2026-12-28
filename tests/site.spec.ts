@@ -222,7 +222,7 @@ for (const project of projects) {
       }
       await page
         .getByRole("button", {
-          name: project.image.schematic ? "Esquema" : "Interfaz",
+          name: "Interfaz",
           exact: true,
         })
         .click();
@@ -253,13 +253,11 @@ for (const project of projects) {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(readingUrl);
     const viewer = page.getByRole("dialog", {
-      name:
-        (project.image.schematic ? "Esquema de " : "Captura de ") +
-        project.name,
+      name: "Captura de " + project.name,
     });
     await expect(viewer).toBeVisible();
     await expect(
-      viewer.getByRole("button", { name: /Cerrar (captura|esquema)/ }),
+      viewer.getByRole("button", { name: "Cerrar captura" }),
     ).toBeFocused();
     await viewer
       .locator("img")
@@ -304,7 +302,7 @@ test("Ampliar en portada, leer a tamaño real y recuperar la posición", async (
     const before = await page.evaluate(() => scrollY);
     await link.locator("img").tap();
     const viewer = page.getByRole("dialog", {
-      name: (p.image.schematic ? "Esquema de " : "Captura de ") + p.name,
+      name: "Captura de " + p.name,
     });
     await expect(viewer).toBeVisible();
     await expect(page).toHaveURL("/");
@@ -323,9 +321,7 @@ test("Ampliar en portada, leer a tamaño real y recuperar la posición", async (
     }
     await viewer.getByText("Ajustar").tap();
     if (i % 2 === 0)
-      await viewer
-        .getByRole("button", { name: /Cerrar (captura|esquema)/ })
-        .tap();
+      await viewer.getByRole("button", { name: "Cerrar captura" }).tap();
     else await page.touchscreen.tap(2, 2);
     await expect(viewer).toBeHidden();
     await expect(link).toBeFocused();

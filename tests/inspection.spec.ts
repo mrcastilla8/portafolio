@@ -80,9 +80,7 @@ test("Una escena persistente en la portada y en cada explorador", async ({
       );
       await page
         .getByRole("button", {
-          name: project?.image.schematic
-            ? "Ver esquema original"
-            : "Ver captura original",
+          name: "Ver captura original",
         })
         .click();
       await expect(page.getByRole("dialog")).toBeVisible();

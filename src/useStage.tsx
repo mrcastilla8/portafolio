@@ -70,28 +70,22 @@ const regions: Record<string, [string, number, number, string][]> = {
   ],
   "hm-fashion": [
     [
-      "Segmentación",
-      0.22,
-      0.42,
-      "Los perfiles agrupan clientes según sus hábitos de compra.",
+      "Cesta",
+      0.14,
+      0.76,
+      "La consulta exige que las dos categorías seleccionadas estén en el antecedente.",
     ],
     [
-      "Asociaciones",
-      0.7,
-      0.42,
-      "Las reglas relacionan categorías de una misma cesta diaria.",
+      "Métricas",
+      0.59,
+      0.54,
+      "La confianza se calcula entre cestas elegibles. El soporte considera todas las cestas.",
     ],
     [
-      "Pronóstico",
-      0.22,
-      0.71,
-      "El modelo proyecta la actividad de una semana del periodo histórico.",
-    ],
-    [
-      "Similitud",
-      0.7,
-      0.71,
-      "SBERT permite comparar las descripciones de las prendas.",
+      "Reglas",
+      0.65,
+      0.83,
+      "Cada fila propone un resultado distinto para la misma cesta. Los valores son de prueba.",
     ],
   ],
   "live-whisper": [
@@ -357,11 +351,7 @@ export function useStage(project: Project, shared?: Motion) {
   );
   const perspectives = solo && enhanced && (
     <div className="perspectives">
-      {[
-        project.image.schematic ? "Esquema" : "Interfaz",
-        "Arquitectura",
-        "Mi contribución",
-      ].map((name, i) => (
+      {["Interfaz", "Arquitectura", "Mi contribución"].map((name, i) => (
         <button
           key={name}
           aria-pressed={mode === i}

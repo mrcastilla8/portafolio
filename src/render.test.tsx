@@ -36,7 +36,7 @@ test("seis proyectos con recursos locales y enlaces permanentes", () => {
       p.image.alt,
       ...p.sources.map((s) => s[1]),
     ])
-      assert.ok(detail.includes(text), text);
+      assert.ok(detail.includes(text.replaceAll("&", "&amp;")), text);
   }
 });
 test("cada ancla interna tiene destino", () => {
@@ -124,4 +124,30 @@ test("una sola barra por ruta sin marcadores secundarios", () => {
     assert.equal(html.match(/role="progressbar"/g)?.length, 1);
     assert.ok(!html.includes("data-read="));
   }
+});
+
+test("Los recorridos de datos incluyen cálculos y evidencia sin JavaScript", () => {
+  const markup = (slug: string) =>
+    renderToStaticMarkup(
+      <App project={projects.find((p) => p.slug === slug)!} />,
+    );
+  const bi = markup("bi-olist");
+  const hm = markup("hm-fashion");
+  for (const page of [bi, hm])
+    assert.equal(page.match(/class="flow-frame"/g)?.length, 4);
+  for (const text of [
+    "DISTINCTCOUNT",
+    "COUNT_BIG",
+    "13.221.498,11",
+    "R10_AuditoriaETL.pdf",
+  ])
+    assert.ok(bi.includes(text), text);
+  for (const text of [
+    "basket-grid",
+    "rule-bars",
+    "datos sintéticos",
+    "SARIMA",
+    "similitud coseno",
+  ])
+    assert.ok(hm.includes(text), text);
 });
