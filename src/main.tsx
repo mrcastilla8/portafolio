@@ -6,6 +6,7 @@ import "./style.css";
 import "./projects.css";
 import "./editorial.css";
 import "./data-story.css";
+import "./sculpture.css";
 import App from "./App";
 import { projects, casePath } from "./content";
 const experiment = new URLSearchParams(location.search).get("esculturas");

@@ -197,6 +197,12 @@ export function useStage(project: Project, shared?: Motion) {
   }
   useEffect(() => {
     setEnhanced(true);
+    const art = document.documentElement.dataset.esculturas
+      ? solo
+        ? document.querySelector<HTMLElement>(".study .art")
+        : frame.current?.querySelector<HTMLElement>(".art")
+      : null;
+    let artVisible = false;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     let inside = false;
     let portraitVisible = false;
@@ -214,14 +220,24 @@ export function useStage(project: Project, shared?: Motion) {
       // Conservar el colgante mientras apenas asoma el carrusel.
       const reserveForPortrait =
         portraitVisible && navigator.maxTouchPoints > 0 && stageRatio < 0.2;
-      const show = inside && !reserveForPortrait && allowed && !document.hidden;
+      const showArt = !!art && artVisible && allowed && !document.hidden;
+      const show =
+        !showArt &&
+        inside &&
+        !reserveForPortrait &&
+        allowed &&
+        !document.hidden;
       setVisible(show);
       const showPortrait =
         !show &&
         (portraitVisible || photoVisible) &&
         allowed &&
         !document.hidden;
-      setPortraitActive(showPortrait);
+      setPortraitActive(showPortrait || showArt);
+      if (showArt) {
+        setPendant(art);
+        return;
+      }
       // Conservar la escena en reposo al ocultar la pestaña o salir de ambas zonas.
       if (show || showPortrait)
         setPendant(showPortrait ? (portraitVisible ? portrait : photo) : null);
@@ -229,7 +245,8 @@ export function useStage(project: Project, shared?: Motion) {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.target === photo)
+          if (entry.target === art) artVisible = entry.isIntersecting;
+          else if (entry.target === photo)
             photoVisible = entry.intersectionRatio >= 0.35;
           else if (entry.target === portrait)
             portraitVisible = entry.isIntersecting;
@@ -243,6 +260,7 @@ export function useStage(project: Project, shared?: Motion) {
       { threshold: [0, 0.2, 0.35] },
     );
     observer.observe(frame.current!);
+    if (art) observer.observe(art);
     if (portrait) observer.observe(portrait);
     if (photo) observer.observe(photo);
     media.addEventListener("change", sync);
@@ -258,7 +276,7 @@ export function useStage(project: Project, shared?: Motion) {
       document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("hashchange", anchor);
     };
-  }, [solo]);
+  }, [solo, project.slug]);
   useEffect(() => {
     if (solo) return;
     const photo = document.querySelector<HTMLElement>(".profile-photo");
@@ -338,6 +356,9 @@ export function useStage(project: Project, shared?: Motion) {
             <Scene
               canvas={canvas}
               portrait={pendant}
+              artSlug={
+                pendant?.classList.contains("art") ? project.slug : undefined
+              }
               motion={m}
               visible={visible && enabled}
               solo={solo ? project : undefined}

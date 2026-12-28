@@ -47,6 +47,7 @@ function readingDpr(width: number, height: number) {
 }
 const Rounded = extend(RoundedBoxGeometry);
 type Props = {
+  artSlug?: string;
   portrait: HTMLElement | null;
   solo?: Project;
   ready: () => void;
@@ -343,6 +344,7 @@ export default function ProjectCarousel3D({
   canvas,
   motion,
   visible,
+  artSlug,
   portrait,
   fail,
   solo,
@@ -397,6 +399,29 @@ export default function ProjectCarousel3D({
     }
     const observer = new ResizeObserver(() => void resize().catch(error));
     observer.observe(host);
+    if (artSlug && portrait) {
+      Promise.all([resize(), import("./GalleryScene")])
+        .then(([, module]) => {
+          if (disposed) return;
+          mounted = true;
+          root.render(
+            <module.GalleryScene
+              key={artSlug}
+              canvas={canvas}
+              host={portrait}
+              slug={artSlug}
+            />,
+          );
+        })
+        .catch(() => {
+          if (!disposed) callbacks.current.fail();
+        });
+      return () => {
+        disposed = true;
+        observer.disconnect();
+        if (mounted && renderer.current) root.render(null);
+      };
+    }
     const loader = new TextureLoader();
     const items = solo ? [solo] : projects;
     const photo = portrait?.classList.contains("profile-photo");
@@ -465,7 +490,7 @@ export default function ProjectCarousel3D({
       if (mounted && renderer.current) root.render(null);
       textures.forEach((t) => t.dispose());
     };
-  }, [motion, canvas, portrait, solo]);
+  }, [motion, canvas, portrait, solo, artSlug]);
   useEffect(() => {
     if (visible) motion.wake();
   }, [visible, motion]);

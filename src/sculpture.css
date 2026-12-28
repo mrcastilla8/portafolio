@@ -1,0 +1,214 @@
+.sculpture {
+  display: none;
+}
+[data-esculturas] .sculpture {
+  display: grid;
+  min-width: 0;
+  position: relative;
+  align-items: center;
+}
+[data-esculturas] .stage:has(.preview) > :not(.preview),
+[data-esculturas] .exhibit:has(.preview) > .stage-actions {
+  display: none;
+}
+[data-esculturas] .sculpture .art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.6;
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  user-select: none;
+  background:
+    radial-gradient(ellipse 41% 7% at 50% 87%, #02091759, transparent),
+    radial-gradient(ellipse at 40% 50%, #e8d1b520, transparent 70%);
+  overflow: hidden;
+  isolation: isolate;
+}
+[data-esculturas] .sculpture .art img,
+.sculpture .art canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none;
+  object-fit: contain;
+  transform: none;
+  padding: 0;
+  box-shadow: none;
+  border: 0;
+  background: transparent;
+}
+[data-tema="oscuro"] .art [data-theme="claro"],
+[data-tema="claro"] .art [data-theme="oscuro"],
+.art:has(canvas[data-ready]:not([hidden])) img {
+  display: none;
+}
+.art-tools,
+.art-info > div:first-of-type {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.sculpture button {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  font: inherit;
+  font-size: 0.89rem;
+  background: var(--page);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  padding: 0.6rem 0.85rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.sculpture button:hover,
+.sculpture button[aria-pressed="true"] {
+  color: white;
+  background: var(--rust);
+}
+.sculpture:not(:has(canvas[data-ready]:not([hidden]))) .art-tools {
+  display: none;
+}
+.art-info {
+  padding: 1rem;
+  min-width: 0;
+}
+.art-info a {
+  display: inline-block;
+  margin: 0.6rem 1rem 0.6rem 0;
+  text-decoration: underline;
+}
+.art-info h3 {
+  margin: 1rem 0 0.5rem;
+}
+.art-info p {
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.art-info > div:first-of-type {
+  justify-content: flex-start;
+  margin-top: 1rem;
+}
+[data-esculturas] .detail {
+  margin: 2rem 0;
+}
+[data-esculturas] body {
+  background:
+    linear-gradient(125deg, transparent 20%, #e8d1b50c 38%, transparent 55%)
+      fixed,
+    var(--page);
+}
+@media (min-width: 900px) {
+  .detail {
+    grid-template-columns: 100% 0%;
+    transition: grid-template-columns 0.65s var(--ease);
+  }
+  .detail .art-info {
+    grid-column: 2;
+    grid-row: 1/3;
+    opacity: 0;
+    visibility: hidden;
+    position: absolute;
+    right: 0;
+    width: 44%;
+    overflow: hidden;
+    padding: 0;
+    transition: opacity 0.3s;
+  }
+  .detail:is(.split, :focus-within, :has(.art:not([data-choice="-1"]))) {
+    grid-template-columns: 55% 45%;
+  }
+  .detail:is(.split, :focus-within, :has(.art:not([data-choice="-1"])))
+    .art-info {
+    opacity: 1;
+    visibility: visible;
+    position: static;
+    width: auto;
+    transition-delay: 0.35s;
+  }
+  .detail .art-tools {
+    grid-column: 1;
+  }
+  .detail .art-info > div {
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail,
+  .detail .art-info {
+    transition: none !important;
+  }
+  .detail {
+    grid-template-columns: 55% 45%;
+  }
+  .detail .art-info {
+    position: static;
+    width: auto;
+    opacity: 1;
+    visibility: visible;
+  }
+}
+@media (max-width: 899px) {
+  .detail {
+    grid-template-columns: 100%;
+  }
+}
+[data-esculturas] .sculpture button {
+  width: auto;
+  height: auto;
+  min-width: 44px;
+  line-height: 1.3;
+}
+[data-esculturas] .sculpture.preview .photo {
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+[data-esculturas] .sculpture .art canvas,
+[data-esculturas] .sculpture .art img {
+  filter: drop-shadow(6px 16px 10px #030c1d38);
+}
+[data-esculturas] .hero h1 em,
+[data-esculturas] #contacto h2,
+[data-esculturas] .study h1 {
+  font-family: Georgia, serif;
+  font-style: italic;
+  color: var(--highlight);
+  font-weight: 500;
+}
+[data-esculturas] .hero h1 em {
+  font-size: 1.08em;
+}
+[data-esculturas] .study .detail {
+  scroll-margin-top: 7rem;
+}
+[data-esculturas] .art-info {
+  border-left: 2px solid var(--line);
+  padding-left: 1.2rem;
+}
+[data-esculturas] .sculpture button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-esculturas] .art {
+    view-transition-class: escultura;
+  }
+  [data-esculturas]::view-transition-group(*.escultura) {
+    animation-duration: 0.65s;
+    animation-timing-function: var(--ease);
+  }
+  [data-esculturas] .detail .art {
+    animation: acercamiento 0.55s var(--ease);
+  }
+  @keyframes acercamiento {
+    from {
+      transform: scale(0.94);
+      opacity: 0.7;
+    }
+  }
+}

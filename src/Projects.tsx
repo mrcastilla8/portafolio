@@ -1,3 +1,4 @@
+import { Sculpture } from "./Sculpture";
 import { DataEvidence } from "./DataStory";
 import Guide from "./Guide";
 import { useStage, type Motion } from "./useStage";
@@ -66,6 +67,7 @@ function Capture({
       {large && <h2 id="arquitectura">Explorador técnico</h2>}
       {stage.perspectives}
       <div className="stage" ref={stage.frame}>
+        {!large && <Sculpture project={project} preview />}
         <a
           className="photo"
           ref={stage.opener}
@@ -458,6 +460,7 @@ export function Study({ project: p }: { project: Project }) {
       <p className="lead">
         {p.problem} {p.solution}
       </p>
+      <Sculpture project={p} />
       <div className="case-cover">
         <div>
           <code>{p.technologies.join(" · ")}</code>
