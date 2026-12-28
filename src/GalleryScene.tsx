@@ -47,6 +47,7 @@ export function GalleryScene({
     angle: 0,
 
     slow: 0,
+    travel: 0,
   });
   useEffect(() => {
     const m = state.current;
@@ -56,6 +57,16 @@ export function GalleryScene({
     });
     obs.observe(host);
     const wake = () => invalidate();
+    function travel() {
+      if (!m.visible) return;
+      const rect = host.getBoundingClientRect();
+      m.travel = MathUtils.clamp(
+        (innerHeight / 2 - rect.top - rect.height / 2) / innerHeight,
+        -0.5,
+        0.5,
+      );
+    }
+    window.addEventListener("scroll", travel, { passive: true });
     const changes = new MutationObserver(wake);
     changes.observe(host, {
       attributes: true,
@@ -80,6 +91,7 @@ export function GalleryScene({
     }
     host.addEventListener("pick", hit);
     return () => {
+      window.removeEventListener("scroll", travel);
       obs.disconnect();
       changes.disconnect();
       document.removeEventListener("visibilitychange", wake);
@@ -114,7 +126,13 @@ export function GalleryScene({
     m.angle = MathUtils.damp(m.angle, angle, 12, dt);
     const t = m.time;
     const aspect = size.width / size.height;
-    camera.position.set(0, 0, Math.max(9, 14 / aspect));
+    const travel = photo || paused || s >= 0 ? 0 : m.travel;
+    camera.position.set(
+      0,
+      0,
+      Math.max(9, 14 / aspect) + 0.8 * (1 - e) - travel * 0.48,
+    );
+    lights[1].position.x = -4 + travel * 2;
     camera.rotation.set(0, 0, 0);
     cameraRef.current.fov = 27;
     cameraRef.current.updateProjectionMatrix();

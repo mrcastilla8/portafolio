@@ -15,3 +15,140 @@ test("el experimento se activa por sesión y conserva las rutas originales", asy
   await page.reload();
   await expect(root).not.toHaveAttribute("data-esculturas", "true");
 });
+
+import { chromium } from "@playwright/test";
+import { projects, casePath } from "../src/content";
+
+test("las seis obras conservan el panel sin movimiento ni WebGL", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const project of projects) {
+    await page.goto(casePath(project) + "?esculturas=1");
+    const art = page.locator(".art");
+    await art.scrollIntoViewIfNeeded();
+    await expect(art.locator("img:visible")).toHaveCount(1);
+    await expect
+      .poll(() =>
+        art
+          .locator("img:visible")
+          .evaluate((e) => (e as HTMLImageElement).naturalWidth),
+      )
+      .toBe(960);
+    await expect(art.locator("canvas")).toHaveCount(0);
+    for (const control of await page.locator(".art-info button").all()) {
+      await control.focus();
+      await control.press("Enter");
+      await expect(control).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator(".art-info a").first()).toHaveAttribute(
+        "href",
+        /^https:/,
+      );
+    }
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBeTruthy();
+  }
+});
+test("esculturas con WebGL, pausa, selección y regreso", async ({
+  baseURL,
+}) => {
+  test.setTimeout(120000);
+  const browser = await chromium.launch({
+    channel: process.env.CI ? "chromium" : "chrome",
+    args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+  });
+  try {
+    const page = await browser.newPage({
+      baseURL,
+      viewport: { width: 1440, height: 900 },
+      colorScheme: "dark",
+    });
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/?esculturas=1#proyectos");
+    const art = page.locator(".art");
+    const canvas = art.locator("canvas[data-ready]");
+    await expect(canvas).toBeVisible({ timeout: 15000 });
+    await page.locator(".art-tools button").first().click();
+    await expect(art).toHaveAttribute("data-paused", "true");
+    await page.locator(".sculpture.preview a").click();
+    await expect(page).toHaveURL(/live-whisper/);
+    await expect(canvas).toHaveAttribute("data-entry", "reposo", {
+      timeout: 15000,
+    });
+    for (const p of projects) {
+      await page.goto(casePath(p));
+      await art.evaluate((el) =>
+        el.scrollIntoView({ block: "start", behavior: "instant" }),
+      );
+      await expect(canvas).toBeVisible({ timeout: 15000 });
+      await expect(page.locator("canvas")).toHaveCount(1);
+      await page.locator(".art-info button").last().click();
+      await expect(page.locator(".art-info a").first()).toBeVisible();
+      await page
+        .getByRole("button", { name: "Girar escultura a la derecha" })
+        .click();
+      await expect(art).toHaveAttribute("data-angle", "0.35");
+      await page.locator(".art-tools").getByText("Restablecer").click();
+      await expect(art).toHaveAttribute("data-choice", "-1");
+    }
+    expect(errors).toEqual([]);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("tacto directo, giro y pérdida del contexto en móvil", async ({
+  baseURL,
+}) => {
+  test.setTimeout(50000);
+  const browser = await chromium.launch({
+    channel: process.env.CI ? "chromium" : "chrome",
+    args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+  });
+  try {
+    const page = await browser.newPage({
+      baseURL,
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+    });
+    await page.goto("/proyectos/live-whisper/?esculturas=1");
+    const art = page.locator(".art");
+    await art.evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    const canvas = art.locator("canvas[data-ready]");
+    await expect(canvas).toBeVisible({ timeout: 15000 });
+    const b = (await art.boundingBox())!;
+    const x = b.x + b.width / 2,
+      y = b.y + b.height / 2;
+    await page.touchscreen.tap(x, y);
+    await expect(art).toHaveAttribute("data-choice", "1");
+    const cdp = await page.context().newCDPSession(page);
+    for (const [type, dx] of [
+      ["touchStart", 0],
+      ["touchMove", 55],
+      ["touchEnd", 55],
+    ] as const)
+      await cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x: x + dx, y }],
+      });
+    await expect(art).not.toHaveAttribute("data-angle", "0");
+    await canvas.evaluate((el) =>
+      (el as HTMLCanvasElement)
+        .getContext("webgl2")!
+        .getExtension("WEBGL_lose_context")!
+        .loseContext(),
+    );
+    await expect(canvas).toHaveCount(0);
+    await expect(art.locator("img:visible")).toHaveCount(1);
+    await expect(page.locator(".art-info a").first()).toBeVisible();
+  } finally {
+    await browser.close();
+  }
+});

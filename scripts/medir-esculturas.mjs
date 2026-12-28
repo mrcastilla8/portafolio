@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 const output = process.argv[3] || "test-results/base-esculturas";
 await mkdir(output, { recursive: true });
 const results = [];
+const gallery = process.argv.includes("--esculturas");
 for (const webgl of [false, true]) {
   const browser = await chromium.launch({
     channel: process.env.CI ? "chromium" : "chrome",
@@ -46,20 +47,29 @@ for (const webgl of [false, true]) {
           ].join("-");
           await page.goto(
             new URL(
-              home ? "/" : "/proyectos/live-whisper/",
+              (home ? "/" : "/proyectos/live-whisper/") +
+                (gallery ? "?esculturas=1" : ""),
               process.argv[2] || "http://127.0.0.1:4173",
             ).href,
           );
           await page.evaluate(() => document.fonts.ready);
-          const stage = page.locator(".stage").first();
+          const stage = page.locator(gallery ? ".art" : ".stage").first();
           await stage.evaluate((el) =>
             el.scrollIntoView({ block: "center", behavior: "instant" }),
           );
           if (webgl)
             await page
-              .locator(".stage canvas[data-ready]")
+              .locator(
+                gallery
+                  ? ".art canvas[data-ready]"
+                  : ".stage canvas[data-ready]",
+              )
               .first()
               .waitFor({ timeout: 20000 });
+          if (gallery && webgl)
+            await page
+              .locator(".art canvas[data-entry=reposo]")
+              .waitFor({ timeout: 25000 });
           await page.waitForTimeout(1800);
           const metrics = await page.evaluate(async () => {
             const frames = [];
@@ -84,6 +94,18 @@ for (const webgl of [false, true]) {
               canvas: document.querySelectorAll("canvas").length,
             };
           });
+          if (gallery && webgl) {
+            await page
+              .locator(".art-tools")
+              .getByText("Pausar movimiento")
+              .click();
+            await page.waitForTimeout(900);
+            metrics.pausedDraws = await page.evaluate(async () => {
+              const a = window.draws;
+              await new Promise((resolve) => setTimeout(resolve, 1000));
+              return window.draws - a;
+            });
+          }
           const { usedSize } = await session.send("Runtime.getHeapUsage");
           results.push({
             id,
