@@ -25,11 +25,11 @@ test("Recorrido reversible, pausa, regreso y reanudación explícita", async ({
       Math.round((await page.locator("#proyectos").boundingBox())!.y),
     )
     .toBe(85);
-  await advance(page, 0.4);
+  await advance(page, 0.25);
   await expect(pages.nth(1)).toHaveAttribute("aria-current", "true");
   await advance(page, 0.1);
   await expect(pages.first()).toHaveAttribute("aria-current", "true");
-  await expect(page.locator(".progress")).toContainText("0 de 4");
+  await expect(page.locator(".progress")).toContainText("0 de 6");
   await pages.nth(2).click();
   await expect(resume).toBeVisible();
   await page
@@ -50,7 +50,7 @@ test("Recorrido reversible, pausa, regreso y reanudación explícita", async ({
   await expect(pages.nth(2)).toHaveAttribute("aria-current", "true");
   await advance(page, 0.93);
   await expect(pages.last()).toHaveAttribute("aria-current", "true");
-  await expect(page.locator(".progress")).toContainText("1 de 4");
+  await expect(page.locator(".progress")).toContainText("1 de 6");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator("[data-pinned]")).toHaveCount(0);
 });

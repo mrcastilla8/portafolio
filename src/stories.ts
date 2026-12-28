@@ -32,6 +32,48 @@ export const approach = [
 
 type Step = [title: string, explanation: string];
 export const stories: Record<string, { title: string; steps: Step[] }> = {
+  "bi-olist": {
+    title: "De las ventas a las entregas",
+    steps: [
+      [
+        "Acotar la consulta",
+        "Elige un periodo de compra y un estado de Brasil. Mantén ambos filtros para comparar los indicadores del mismo grupo de pedidos.",
+      ],
+      [
+        "Leer la tendencia",
+        "Sigue la línea de ventas mensuales. El importe corresponde a los productos entregados y excluye el flete.",
+      ],
+      [
+        "Contrastar las demoras",
+        "Compara los pedidos con demora y el total del mes. Si aumentan ambos, revisa también el porcentaje de entregas a tiempo.",
+      ],
+      [
+        "Consultar el informe",
+        "Desde el centro de informes, abre el resumen gerencial R01 en un entorno con Reporting Services configurado.",
+      ],
+    ],
+  },
+  "hm-fashion": {
+    title: "Buscar prendas similares",
+    steps: [
+      [
+        "Elegir una referencia",
+        "Imagina que buscas alternativas a una camisa de lino. Selecciona la prenda de partida en el módulo de similitud.",
+      ],
+      [
+        "Representar el texto",
+        "SBERT transforma la descripción de la camisa en un vector que recoge el significado del texto.",
+      ],
+      [
+        "Ordenar las alternativas",
+        "El módulo compara la representación con las del catálogo y recupera los cinco artículos más cercanos.",
+      ],
+      [
+        "Revisar las fichas",
+        "Compara las fotos y las descripciones con la camisa original. Dos textos similares pueden corresponder a prendas de cortes distintos.",
+      ],
+    ],
+  },
   "live-whisper": {
     title: "Del audio a los subtítulos",
     steps: [

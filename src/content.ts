@@ -37,7 +37,13 @@ export interface Project {
   architecture: string;
   decision: string;
   challenge: string;
-  image: { width: number; height: number; alt: string; caption: string };
+  image: {
+    schematic?: boolean;
+    width: number;
+    height: number;
+    alt: string;
+    caption: string;
+  };
   sources: Link[];
 }
 
@@ -46,6 +52,196 @@ const crm = profile.github + "/Marketing-CRM";
 const sgpi = profile.github + "/JP-SAC";
 const g6 = "https://github.com/Taller-SW-Web/G6-Productos-Ofertas-";
 const backend = g6 + "backend";
+const bi = profile.github + "/Proyecto-BI";
+const hm = profile.github + "/Proyecto-Mineria";
+const delivery =
+  bi +
+  "/blob/e26fcb57757fbc86997a0370a63b6868d2b768ce/docs/nivel-2/evidencias/castilla/ENTREGA_INTEGRACION.md";
+const report = bi + "/commit/e26fcb57757fbc86997a0370a63b6868d2b768ce";
+const audit = bi + "/commit/659378586ef3b8821330d03a074569e1dd04aba7";
+const views = hm + "/commit/03a98b46b9427c23eb14d09f278c1800fd6989ca";
+const review = hm + "/commit/ad291f7bfb8275203d1382d52b1d20fdfba82cab";
+const cards = hm + "/commit/74eda64c219252b19309d5617d56c477ae0443e3";
+
+const dataProjects: Project[] = [
+  {
+    slug: "bi-olist",
+    name: "BI-OLIST",
+    category: "Inteligencia de negocios",
+    repo: bi,
+    stack: "SQL Server · SSIS · SSAS Tabular · Power BI · SSRS",
+    technologies: ["Power BI", "SQL Server", "SSRS"],
+    summary:
+      "Reúne ventas, entregas y valoraciones de Olist en un panel que conecta el resumen comercial con informes de gestión y auditoría.",
+    highlight:
+      "Construí el resumen ejecutivo y el centro de informes en Power BI, además de dos informes en SSRS.",
+    problem:
+      "¿Cómo saber si el aumento de las ventas vino acompañado de más demoras en las entregas?",
+    solution:
+      "El panel permite comparar ambos indicadores en el mismo periodo y consultar el detalle de los pedidos.",
+    context:
+      "Trabajamos con datos históricos de comercio electrónico de Olist en Brasil. Una compra puede incluir varios artículos. Por eso el panel distingue las ventas de productos entregados del número de pedidos.",
+    role: "Me encargué de las páginas P01 y P08 de Power BI y de los informes de gerencia y auditoría de carga en Reporting Services.",
+    team: "El equipo preparó la ingesta, el almacén de datos y el modelo tabular compartido para el análisis comercial y logístico.",
+    contributions: [
+      {
+        title: "Resumen ejecutivo",
+        detail:
+          "Reuní las ventas en reales brasileños, los pedidos y el porcentaje de entregas a tiempo. Añadí filtros por fecha de compra y estado del cliente para comparar periodos o regiones.",
+        evidence: [["Resumen P01", report]],
+      },
+      {
+        title: "Centro de informes",
+        detail:
+          "Organicé los accesos a las páginas del panel y a los informes de Reporting Services. Dejé documentados los destinos que requieren la dirección del servidor de demostración.",
+        evidence: [["Navegación P08", delivery]],
+      },
+      {
+        title: "Gerencia y auditoría",
+        detail:
+          "Implementé el resumen gerencial R01 y la auditoría de cargas R10. En R10 corregí la forma de interpretar la antigüedad de los datos para distinguirla de la ejecución del proceso.",
+        evidence: [
+          ["Informes RDL", report],
+          ["Corrección de R10", audit],
+        ],
+      },
+    ],
+    architecture:
+      "SSIS lleva los archivos de Olist a SQL Server. Power BI consulta el modelo tabular de SSAS en vivo. Los informes paginados de SSRS se abren desde el centro de informes.",
+    diagram: [
+      {
+        name: "Resumen ejecutivo",
+        tech: "Power BI",
+        connection: "Consulta del modelo tabular",
+        work: "Configuré indicadores y filtros de fecha y región.",
+        proof: "Resumen P01",
+      },
+      {
+        name: "Centro de informes",
+        tech: "Power BI",
+        connection: "Enlaces al portal de informes",
+        work: "Organicé la navegación entre páginas y destinos externos.",
+        proof: "Navegación P08",
+      },
+      {
+        name: "Gerencia y auditoría",
+        tech: "SSRS",
+        connection: "Informes paginados",
+        work: "Implementé R01 y R10 y revisé el cálculo de antigüedad.",
+        proof: "Corrección de R10",
+      },
+    ],
+    decision:
+      "Elegí mostrar la evolución mensual junto a los pedidos con demora. Así se puede contrastar el volumen de ventas con el cumplimiento de entregas antes de abrir un informe.",
+    challenge:
+      "El valor de los artículos entregados excluye el flete y no permite calcular rentabilidad. Especificar la unidad y el alcance de cada importe evita confundir ventas con beneficios.",
+    result:
+      "Entregué las dos páginas y los dos informes para su integración académica. Los enlaces al servidor dependen del entorno local del equipo.",
+    image: {
+      width: 1024,
+      height: 552,
+      alt: "Resumen ejecutivo de Olist con filtros, evolución mensual de ventas y pedidos entregados con demora.",
+      caption:
+        "Power BI · P01, resumen ejecutivo con datos históricos de Olist.",
+    },
+    sources: [
+      ["Entrega de integración", delivery],
+      ["Auditoría de cargas", audit],
+    ],
+  },
+  {
+    slug: "hm-fashion",
+    name: "H&M Fashion Intelligence",
+    category: "Minería de datos",
+    repo: hm,
+    stack: "Next.js · TypeScript · FastAPI · SBERT",
+    technologies: ["Next.js", "TypeScript", "FastAPI"],
+    summary:
+      "Explora el historial de compras de H&M para identificar perfiles de clientes, categorías compradas juntas y prendas con descripciones similares.",
+    highlight:
+      "Rediseñé la navegación de los cuatro análisis e integré las fotografías de las prendas en los resultados de similitud.",
+    problem:
+      "Una prenda parecida y una que suele comprarse junto a otra responden a preguntas distintas.",
+    solution:
+      "La portada separa esas consultas y explica qué datos usa cada análisis.",
+    context:
+      "El equipo trabajó con el conjunto histórico de H&M Personalized Fashion Recommendations. El prototipo académico independiente también permite explorar segmentos de clientes y pronósticos de actividad sobre datos de 2020.",
+    role: "Me ocupé de la interfaz de inicio, las vistas de análisis y la presentación de los artículos similares.",
+    team: "El equipo integró los resultados de minería de datos y los servicios que los exponen a la interfaz web.",
+    contributions: [
+      {
+        title: "Una pregunta por análisis",
+        detail:
+          "Reorganicé la portada para que cada acceso explique qué se puede averiguar. Separé la segmentación por hábitos de compra de las reglas de asociación, el pronóstico y la búsqueda por similitud.",
+        evidence: [["Portada y módulos", views]],
+      },
+      {
+        title: "Lectura de las asociaciones",
+        detail:
+          "Ajusté la presentación de las métricas de las reglas de asociación y actualicé las pruebas de interacción de esa vista. Las reglas describen categorías que aparecen en una misma cesta diaria.",
+        evidence: [
+          ["Métricas y pruebas", cards],
+          ["Revisión de interfaz", review],
+        ],
+      },
+      {
+        title: "Comparación de prendas",
+        detail:
+          "Integré las fotos en las fichas del artículo de referencia y sus cinco vecinos. Revisé la presentación de las seis fichas para facilitar la comparación con la prenda elegida.",
+        evidence: [
+          ["Fichas de artículos", cards],
+          ["Integración de fotos", views],
+        ],
+      },
+    ],
+    architecture:
+      "La aplicación en Next.js consulta una API de FastAPI. El módulo de similitud presenta los artículos ordenados por cercanía entre las representaciones de sus descripciones, calculadas con SBERT.",
+    diagram: [
+      {
+        name: "Inicio",
+        tech: "Next.js",
+        connection: "Selección de una pregunta",
+        work: "Vinculé cada pregunta con su módulo de análisis.",
+        proof: "Portada y módulos",
+      },
+      [
+        {
+          name: "Asociaciones",
+          tech: "TypeScript",
+          connection: "Reglas de compra conjunta",
+          work: "Ajusté las métricas y las pruebas de interacción.",
+          proof: "Métricas y pruebas",
+        },
+        {
+          name: "Similitud",
+          tech: "React",
+          connection: "Artículos ordenados por similitud textual",
+          work: "Integré las fotos del artículo original y sus vecinos.",
+          proof: "Fichas de artículos",
+        },
+      ],
+    ],
+    decision:
+      "Usé la pregunta del usuario como punto de entrada. Quien busca combinaciones de compra puede ir a las asociaciones y quien busca alternativas a una prenda puede abrir similitud.",
+    challenge:
+      "Las fotos pueden sugerir que el modelo compara imágenes. El cálculo usa las descripciones de texto. La foto sirve para reconocer la prenda y contrastar el resultado con su descripción.",
+    result:
+      "La interfaz reúne las cuatro consultas del proyecto. Para reproducir el análisis completo se necesitan los datos y artefactos del entorno académico local.",
+    image: {
+      schematic: true,
+      width: 1440,
+      height: 840,
+      alt: "Esquema de segmentación, asociación, pronóstico y similitud de prendas.",
+      caption:
+        "Esquema ilustrativo de las cuatro consultas del prototipo académico.",
+    },
+    sources: [
+      ["Vistas de análisis", views],
+      ["Resultados de similitud", cards],
+    ],
+  },
+];
+
 export const projects: Project[] = [
   {
     slug: "live-whisper",
@@ -708,6 +904,7 @@ export const projects: Project[] = [
       ["Evidencias de Azure Chile", g6 + "docs/pull/168"],
     ],
   },
+  ...dataProjects,
 ];
 export const casePath = (project: Project) =>
   "/proyectos/" + project.slug + "/";

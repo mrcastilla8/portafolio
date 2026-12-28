@@ -21,17 +21,21 @@ test("Carrusel 2D circular, teclado, sesión y arrastre", async ({ page }) => {
   await expect(page.locator("canvas")).toHaveCount(0);
   await next.press("Home");
   await next.press("ArrowLeft");
-  await expect(page.locator(".meter")).toHaveText("04/04");
+  await expect(page.locator(".meter")).toHaveText("06/06");
   await next.press("ArrowRight");
   await drag(page, 0.07);
-  await expect(page.locator(".meter")).toHaveText("01/04");
+  await expect(page.locator(".meter")).toHaveText("01/06");
   await drag(page, 0.28);
-  await expect(page.locator(".meter")).toHaveText("02/04");
+  await expect(page.locator(".meter")).toHaveText("02/06");
+  await next.click();
+  await next.click();
   await next.click();
   await expect(page.locator(".progress")).toContainText("¡Exploraste");
   await page.reload();
-  await expect(page.locator(".progress")).toContainText("4 de 4 explorados");
+  await expect(page.locator(".progress")).toContainText("6 de 6 explorados");
   await next.press("End");
+  await next.press("ArrowLeft");
+  await next.press("ArrowLeft");
   await page.getByRole("button", { name: "Proyecto anterior" }).click();
   await expect(page.locator(".source")).toHaveAttribute(
     "href",
@@ -75,7 +79,7 @@ test("Deslizamiento táctil y ampliación al 200 %", async ({ browser }) => {
       touchPoints: x ? [{ x, y: 420 }] : [],
     });
   }
-  await expect(page.locator(".meter")).toHaveText("02/04");
+  await expect(page.locator(".meter")).toHaveText("02/06");
   await expect(page.locator("dialog[open]")).toHaveCount(0);
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.addStyleTag({ content: "html{zoom:2}" });
@@ -189,7 +193,7 @@ test("WebGL2, interrupción, reposo y pérdida de contexto", async ({
     );
     await drag(page, 0.09);
     await drag(page, 0.36);
-    await expect(page.locator(".meter")).toHaveText("02/04");
+    await expect(page.locator(".meter")).toHaveText("02/06");
     await page.locator(".deck-tools button").first().focus();
     for (const key of [
       "ArrowRight",

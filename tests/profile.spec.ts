@@ -128,7 +128,7 @@ test("Sobre mí y enlace real de WhatsApp", async ({ page }) => {
   }
 });
 
-test("Entradas en los cuatro casos y sus perspectivas", async ({ page }) => {
+test("Entradas en todos los casos y sus perspectivas", async ({ page }) => {
   for (const project of projects) {
     await page.goto(casePath(project));
     await expect(page.locator(".study h1")).toHaveCSS(

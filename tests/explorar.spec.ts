@@ -22,10 +22,10 @@ for (const reduced of [true, false]) {
     await photo.tap();
     const modal = page.locator("dialog[open]");
     await modal.getByLabel("Anterior").tap();
-    await expect(modal).toContainText("4 de 4");
+    await expect(modal).toContainText("6 de 6");
     await page.keyboard.press("ArrowRight");
     await modal.getByLabel("Siguiente").tap();
-    await expect(modal).toContainText("2 de 4");
+    await expect(modal).toContainText("2 de 6");
     await modal.getByText("Ver al 100 %").tap();
     await expect(modal.locator("img")).toHaveClass("original");
     await page.keyboard.press("Escape");

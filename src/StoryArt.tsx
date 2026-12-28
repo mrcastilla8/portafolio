@@ -1,4 +1,12 @@
 import {
+  Filter,
+  ChartLine,
+  ChartColumn,
+  FileChartColumn,
+  Shirt,
+  TextSearch,
+  ListOrdered,
+  LayoutGrid,
   PhoneCall,
   History,
   ListChecks,
@@ -146,10 +154,30 @@ function ImportRows({ step }: { step: number }) {
     </>
   );
 }
+const visualSteps = {
+  "bi-olist": [Filter, ChartLine, ChartColumn, FileChartColumn],
+  "hm-fashion": [Shirt, TextSearch, ListOrdered, LayoutGrid],
+};
 export function StoryArt({ slug, step }: { slug: string; step: number }) {
+  const icons =
+    slug === "bi-olist" || slug === "hm-fashion" ? visualSteps[slug] : null;
+  const Icon = icons?.[step];
   return (
     <div className="story-art" aria-hidden="true" data-step={step}>
-      {slug === "marketing-crm" ? (
+      {Icon && icons ? (
+        <>
+          <div className="data-flow">
+            {icons.map((Symbol, i) => (
+              <Symbol
+                key={i}
+                size={32}
+                color={i === step ? "var(--yellow)" : "currentColor"}
+              />
+            ))}
+          </div>
+          <Icon size="48%" strokeWidth={1} style={{ alignSelf: "center" }} />
+        </>
+      ) : slug === "marketing-crm" ? (
         <Calls step={step} />
       ) : slug === "sgpi" ? (
         <Scan step={step} />

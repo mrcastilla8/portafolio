@@ -89,6 +89,47 @@
         "fuentes ETL y cifras",
         "capturas/diagrama propio"
       ]
+    },
+    {
+      "category": [
+        "Inteligencia de negocios"
+      ],
+      "summary": "El equipo analizó ventas y entregas de la plataforma de comercio electrónico Olist.",
+      "sourceUrl": "https://github.com/mrcastilla8/Proyecto-BI",
+      "slug": "bi-olist",
+      "title": "BI-OLIST",
+      "tech": [
+        "SQL Server",
+        "SSIS",
+        "SSAS",
+        "Power BI",
+        "SSRS"
+      ],
+      "demoUrl": null,
+      "roleClaim": "Diseñé el resumen ejecutivo y el centro de informes en Power BI. Implementé dos informes en SQL Server Reporting Services.",
+      "evidenceToVerify": [
+        "https://github.com/mrcastilla8/Proyecto-BI/commit/e26fcb57757fbc86997a0370a63b6868d2b768ce"
+      ]
+    },
+    {
+      "category": [
+        "Minería de datos"
+      ],
+      "summary": "El equipo reunió cuatro análisis del historial de compras de H&M en un prototipo académico independiente.",
+      "sourceUrl": "https://github.com/mrcastilla8/Proyecto-Mineria",
+      "slug": "hm-fashion",
+      "title": "H&M Fashion Intelligence",
+      "tech": [
+        "Next.js",
+        "TypeScript",
+        "FastAPI",
+        "SBERT"
+      ],
+      "demoUrl": null,
+      "roleClaim": "Simplifiqué la página de inicio y las vistas de los cuatro análisis. Integré fotos de las prendas para identificar los productos en los resultados.",
+      "evidenceToVerify": [
+        "https://github.com/mrcastilla8/Proyecto-Mineria/commit/03a98b46b9427c23eb14d09f278c1800fd6989ca"
+      ]
     }
   ],
   "secondaryCandidates": [
@@ -96,11 +137,6 @@
       "name": "Wankas E-Commerce",
       "sourceUrl": "https://github.com/mrcastilla8/deploy-wankas",
       "publicationStatus": "pendiente de validación de aportes y permisos"
-    },
-    {
-      "name": "Proyecto BI Olist",
-      "sourceUrl": "https://github.com/mrcastilla8/Proyecto-BI",
-      "publicationStatus": "no mostrar como sistema terminado; README indica bootstrap"
     }
   ]
 }

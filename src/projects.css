@@ -697,7 +697,9 @@ html:has(.viewer[open]) {
 .collection:has(.manual label:nth-child(1) :checked) article:nth-child(1),
 .collection:has(.manual label:nth-child(2) :checked) article:nth-child(2),
 .collection:has(.manual label:nth-child(3) :checked) article:nth-child(3),
-.collection:has(.manual label:nth-child(4) :checked) article:nth-child(4) {
+.collection:has(.manual label:nth-child(4) :checked) article:nth-child(4),
+.collection:has(.manual label:nth-child(5) :checked) article:nth-child(5),
+.collection:has(.manual label:nth-child(6) :checked) article:nth-child(6) {
   display: grid;
 }
 .exhibit .capture {

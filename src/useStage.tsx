@@ -48,6 +48,52 @@ export const createMotion = () => ({
 });
 export type Motion = ReturnType<typeof createMotion>;
 const regions: Record<string, [string, number, number, string][]> = {
+  "bi-olist": [
+    [
+      "Filtros",
+      0.07,
+      0.63,
+      "La fecha de compra y el estado delimitan los pedidos del resumen.",
+    ],
+    [
+      "Ventas",
+      0.42,
+      0.43,
+      "La línea muestra el importe mensual de productos entregados en reales brasileños.",
+    ],
+    [
+      "Demoras",
+      0.37,
+      0.78,
+      "Las barras comparan pedidos totales y entregas con demora.",
+    ],
+  ],
+  "hm-fashion": [
+    [
+      "Segmentación",
+      0.22,
+      0.42,
+      "Los perfiles agrupan clientes según sus hábitos de compra.",
+    ],
+    [
+      "Asociaciones",
+      0.7,
+      0.42,
+      "Las reglas relacionan categorías de una misma cesta diaria.",
+    ],
+    [
+      "Pronóstico",
+      0.22,
+      0.71,
+      "El modelo proyecta la actividad de una semana del periodo histórico.",
+    ],
+    [
+      "Similitud",
+      0.7,
+      0.71,
+      "SBERT permite comparar las descripciones de las prendas.",
+    ],
+  ],
   "live-whisper": [
     [
       "Proceso",
@@ -164,7 +210,9 @@ export function useStage(project: Project, shared?: Motion) {
     const portrait = solo
       ? null
       : document.querySelector<HTMLElement>(".pendant");
-    const photo = solo ? null : document.querySelector<HTMLElement>(".profile-photo");
+    const photo = solo
+      ? null
+      : document.querySelector<HTMLElement>(".profile-photo");
     let photoVisible = false;
     function sync() {
       const allowed = !media.matches && "WebGL2RenderingContext" in window;
@@ -175,16 +223,22 @@ export function useStage(project: Project, shared?: Motion) {
       const show = inside && !reserveForPortrait && allowed && !document.hidden;
       setVisible(show);
       const showPortrait =
-        !show && (portraitVisible || photoVisible) && allowed && !document.hidden;
+        !show &&
+        (portraitVisible || photoVisible) &&
+        allowed &&
+        !document.hidden;
       setPortraitActive(showPortrait);
       // Conservar la escena en reposo al ocultar la pestaña o salir de ambas zonas.
-      if (show || showPortrait) setPendant(showPortrait ? (portraitVisible ? portrait : photo) : null);
+      if (show || showPortrait)
+        setPendant(showPortrait ? (portraitVisible ? portrait : photo) : null);
     }
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.target === photo) photoVisible = entry.intersectionRatio >= 0.35;
-          else if (entry.target === portrait) portraitVisible = entry.isIntersecting;
+          if (entry.target === photo)
+            photoVisible = entry.intersectionRatio >= 0.35;
+          else if (entry.target === portrait)
+            portraitVisible = entry.isIntersecting;
           else {
             inside = entry.isIntersecting;
             stageRatio = entry.intersectionRatio;
@@ -297,7 +351,11 @@ export function useStage(project: Project, shared?: Motion) {
   );
   const perspectives = solo && enhanced && (
     <div className="perspectives">
-      {["Interfaz", "Arquitectura", "Mi contribución"].map((name, i) => (
+      {[
+        project.image.schematic ? "Esquema" : "Interfaz",
+        "Arquitectura",
+        "Mi contribución",
+      ].map((name, i) => (
         <button
           key={name}
           aria-pressed={mode === i}
@@ -390,7 +448,7 @@ export function useStage(project: Project, shared?: Motion) {
         ))}
         <span role="status">
           {points[region]?.[3] ??
-            "Selecciona una zona de la captura para conocer su función."}
+            "Selecciona una zona de la imagen para conocer su función."}
         </span>
       </div>
     ) : null;

@@ -11,7 +11,14 @@ import {
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { projects, type Project } from "./content";
 
-const accents = ["#92caff", "#ffb9d5", "#95e3c8", "#ffab87"];
+const accents = [
+  "#92caff",
+  "#ffb9d5",
+  "#95e3c8",
+  "#ffab87",
+  "#f8d446",
+  "#e8d1b5",
+];
 const count = projects.length;
 const wrap = (n: number) => ((n % count) + count) % count;
 
@@ -305,7 +312,7 @@ export function Carousel({ card }: { card: Card }) {
             <b key={tick} data-play={!!tick}>
               0{index + 1}
             </b>
-            /04
+            /{String(projects.length).padStart(2, "0")}
           </code>
           <button aria-label="Proyecto siguiente" onClick={() => move(1)}>
             <ArrowRight />
@@ -339,8 +346,8 @@ export function Carousel({ card }: { card: Card }) {
               {projects[index].name}.{" "}
             </span>
             {reward
-              ? "¡Exploraste los cuatro proyectos!"
-              : visits.length + " de 4 explorados"}
+              ? "¡Exploraste todos los proyectos!"
+              : visits.length + " de " + projects.length + " explorados"}
           </span>
         </div>
       ) : (

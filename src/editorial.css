@@ -271,6 +271,10 @@
   max-width: 710px;
   margin: auto;
 }
+.data-flow {
+  display: flex;
+  justify-content: space-between;
+}
 .story-art {
   display: flex;
   flex-direction: column;

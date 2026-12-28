@@ -7,8 +7,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import App from "./App";
 import { projects, casePath } from "./content";
 const html = renderToStaticMarkup(<App />);
-test("cuatro proyectos con recursos locales y enlaces permanentes", () => {
-  assert.equal(new Set(projects.map((p) => p.slug)).size, 4);
+test("seis proyectos con recursos locales y enlaces permanentes", () => {
+  assert.equal(new Set(projects.map((p) => p.slug)).size, 6);
   for (const p of projects) {
     assert.ok(html.includes('href="' + p.repo + '"'));
     assert.ok(html.includes('href="' + casePath(p) + '"'));
@@ -44,7 +44,7 @@ test("cada ancla interna tiene destino", () => {
     assert.ok(id === "inicio" || html.includes('id="' + id + '"'));
 });
 
-test("la portada distingue los cuatro aportes y reserva los flujos para los casos", () => {
+test("la portada distingue los seis aportes y reserva los flujos para los casos", () => {
   assert.ok(!html.includes('class="blueprint"'));
   for (const p of projects) {
     for (const text of [
@@ -53,7 +53,7 @@ test("la portada distingue los cuatro aportes y reserva los flujos para los caso
       p.highlight,
       p.technologies.join(" · "),
     ]) {
-      assert.ok(html.includes(text), text);
+      assert.ok(html.includes(text.replaceAll("&", "&amp;")), text);
     }
     for (const [text, min] of [
       [p.summary, 15],

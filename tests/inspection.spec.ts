@@ -35,7 +35,7 @@ test("La ficha acompaña al escenario sin solaparse en cinco anchos", async ({
 test("Una escena persistente en la portada y en cada explorador", async ({
   baseURL,
 }) => {
-  test.setTimeout(150000);
+  test.setTimeout(30000 * (projects.length + 1));
   const browser = await chromium.launch({
     channel: process.env.CI ? "chromium" : "chrome",
     args: ["--enable-unsafe-swiftshader"],
@@ -78,7 +78,13 @@ test("Una escena persistente en la portada y en cada explorador", async ({
       await expect(page.locator(".inspect-controls output")).toHaveText(
         "100 %",
       );
-      await page.getByRole("button", { name: "Ver captura original" }).click();
+      await page
+        .getByRole("button", {
+          name: project?.image.schematic
+            ? "Ver esquema original"
+            : "Ver captura original",
+        })
+        .click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(page.locator(".inspect-controls")).toBeVisible();
