@@ -5,7 +5,8 @@ export const profile = {
 };
 
 type Link = [label: string, url: string];
-type ComponentNode = {
+export type ComponentNode = {
+  model: "files" | "storage" | "bars" | "screen" | "server" | "wave" | "stack";
   name: string;
   tech: string;
   connection: string;
@@ -143,6 +144,7 @@ const dataProjects: Project[] = [
     diagram: [
       {
         name: "CSV → staging",
+        model: "files",
         tech: "SSIS · stg",
         connection: "Los paquetes leen los CSV y registran lotes y rechazos.",
         work: "Definí el contrato de reintento y la trazabilidad por archivo.",
@@ -150,6 +152,7 @@ const dataProjects: Project[] = [
       },
       {
         name: "Data Mart",
+        model: "storage",
         tech: "SQL Server",
         connection: "La transformación carga dimensiones, pedidos y artículos.",
         work: "Separé los hechos por granularidad y definí sus claves.",
@@ -158,6 +161,7 @@ const dataProjects: Project[] = [
       [
         {
           name: "Power BI",
+          model: "bars",
           tech: "SSAS · DAX",
           connection: "Las medidas responden a los filtros del panel.",
           work: "Concilié las ocho medidas y construí P01 y P08.",
@@ -165,6 +169,7 @@ const dataProjects: Project[] = [
         },
         {
           name: "SSRS",
+          model: "files",
           tech: "SQL · RDL",
           connection: "R01 lee los hechos y R10 consulta la auditoría.",
           work: "Implementé R01 y R10 y corregí el orden de los lotes.",
@@ -272,6 +277,7 @@ const dataProjects: Project[] = [
     diagram: [
       {
         name: "Consulta",
+        model: "screen",
         tech: "Next.js",
         connection: "La vista define una cesta, perfil, periodo o artículo.",
         work: "Organicé las cuatro consultas por pregunta de análisis.",
@@ -279,6 +285,7 @@ const dataProjects: Project[] = [
       },
       {
         name: "API",
+        model: "server",
         tech: "FastAPI · OpenAPI",
         connection: "Cada servicio consulta sus artefactos locales.",
         work: "Definí los contratos y el montaje independiente de los módulos.",
@@ -287,6 +294,7 @@ const dataProjects: Project[] = [
       [
         {
           name: "Validación",
+          model: "server",
           tech: "Ajv",
           connection: "El cliente comprueba el esquema y los metadatos.",
           work: "Separé errores de contrato y resultados vacíos.",
@@ -294,6 +302,7 @@ const dataProjects: Project[] = [
         },
         {
           name: "Resultados",
+          model: "bars",
           tech: "ECharts · React",
           connection: "Las vistas muestran reglas, series y fichas de prendas.",
           work: "Integré métricas comparables y fichas con fotos.",
@@ -396,6 +405,7 @@ export const projects: Project[] = [
     diagram: [
       {
         name: "Captura",
+        model: "wave",
         tech: "WASAPI · C++",
         connection:
           "La biblioteca nativa aísla el audio del proceso elegido y entrega muestras a Python.",
@@ -404,6 +414,7 @@ export const projects: Project[] = [
       },
       {
         name: "Señal",
+        model: "wave",
         tech: "Python · DSP",
         connection:
           "Convierte las muestras a mono a 16 kHz y agrupa la voz para enviarla al motor.",
@@ -412,6 +423,7 @@ export const projects: Project[] = [
       },
       {
         name: "Inferencia",
+        model: "server",
         tech: "faster-whisper",
         connection:
           "El motor local convierte los fragmentos de voz en texto. El hilo envía cada resultado a la interfaz.",
@@ -420,6 +432,7 @@ export const projects: Project[] = [
       },
       {
         name: "Subtítulos",
+        model: "screen",
         tech: "PyQt6",
         connection:
           "El historial recibe las señales del hilo y actualiza el segmento en curso hasta que llega el texto final.",
@@ -584,6 +597,7 @@ export const projects: Project[] = [
     diagram: [
       {
         name: "Telemarketing",
+        model: "screen",
         tech: "React",
         connection:
           "El agente elige una campaña y consulta la cola y el guion a través de la API.",
@@ -592,6 +606,7 @@ export const projects: Project[] = [
       },
       {
         name: "API telefónica",
+        model: "server",
         tech: "Spring Boot",
         connection:
           "Gestiona contactos y llamadas en MySQL. Los servicios de grabaciones e informes cubren dos consultas distintas del agente.",
@@ -601,6 +616,7 @@ export const projects: Project[] = [
       [
         {
           name: "Grabaciones",
+          model: "storage",
           tech: "Firebase",
           connection:
             "La API guarda el audio en Firebase y solicita a Gemini el texto que se muestra junto al reproductor.",
@@ -609,6 +625,7 @@ export const projects: Project[] = [
         },
         {
           name: "Informes",
+          model: "files",
           tech: "PDF",
           connection:
             "El servidor reúne resultados de llamadas por campaña y devuelve un informe con los filtros solicitados.",
@@ -774,6 +791,7 @@ export const projects: Project[] = [
       [
         {
           name: "Perfiles",
+          model: "files",
           tech: "RENACYT",
           connection:
             "El conector consulta perfiles académicos para contrastar los nombres que procesa la importación.",
@@ -782,6 +800,7 @@ export const projects: Project[] = [
         },
         {
           name: "Proyectos",
+          model: "files",
           tech: "VRIP",
           connection:
             "El conector extrae convocatorias del sitio del VRIP y prepara datos de proyectos para la importación.",
@@ -791,6 +810,7 @@ export const projects: Project[] = [
       ],
       {
         name: "Integración",
+        model: "server",
         tech: "ETL · Redis",
         connection:
           "La importación normaliza los datos, reutiliza consultas en Redis y valida registros antes de guardarlos en PostgreSQL.",
@@ -799,6 +819,7 @@ export const projects: Project[] = [
       },
       {
         name: "Búsqueda",
+        model: "server",
         tech: "FastAPI",
         connection:
           "La API consulta los registros almacenados y entrega resultados filtrados al portal.",
@@ -807,6 +828,7 @@ export const projects: Project[] = [
       },
       {
         name: "Portal",
+        model: "screen",
         tech: "Next.js",
         connection:
           "Las vistas de investigadores, grupos y proyectos presentan los resultados de la API.",
@@ -920,6 +942,7 @@ export const projects: Project[] = [
     diagram: [
       {
         name: "Panel de gestión",
+        model: "screen",
         tech: "React",
         connection:
           "El panel envía solicitudes HTTP al Gateway para operar con lotes y combos.",
@@ -928,6 +951,7 @@ export const projects: Project[] = [
       },
       {
         name: "API Gateway",
+        model: "server",
         tech: "NestJS",
         connection:
           "Dirige las solicitudes del panel al servicio correspondiente. Aquí se muestran dos de las rutas del módulo.",
@@ -937,6 +961,7 @@ export const projects: Project[] = [
       [
         {
           name: "Bulk",
+          model: "stack",
           tech: "Lotes",
           connection:
             "Procesa archivos por lotes y coordina las importaciones con otros servicios mediante Azure Service Bus.",
@@ -945,6 +970,7 @@ export const projects: Project[] = [
         },
         {
           name: "Combos",
+          model: "stack",
           tech: "Eventos",
           connection:
             "Valida productos y precios. Recibe eventos de catálogo e inventario cuando cambia la disponibilidad.",
