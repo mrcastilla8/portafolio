@@ -36,3 +36,9 @@ Ejecutar `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` y 
 Las [mediciones y capturas del experimento](../evidencias/esculturas/) corresponden a la revisión b532306, antes de agrupar las barras. En las ocho vistas con WebGL y movimiento ambiental, la pausa detuvo las llamadas de dibujo en el segundo observado. Las barras se agruparon después con InstancedMesh para reducir el número de llamadas.
 
 Lighthouse móvil en la portada experimental local con Chrome sin GPU, una muestra por versión. Se adelantó la selección del experimento y se retiró la espera de la animación del texto inicial. La primera muestra dio rendimiento 85 y LCP 4,2 s. La segunda dio rendimiento 94, accesibilidad 100, buenas prácticas 100, SEO 92, CLS 0 y LCP 2,9 s. El LCP aún supera la referencia de 2,5 s. No se midió el percentil 75 de visitantes reales ni se verificó el consumo en un móvil físico.
+
+## Revisión del acabado mate
+
+[Vista conjunta de los seis modelos](../evidencias/ceramica.png) obtenida de los renders de Three.js con el tema oscuro. El material Lambert elimina el brillo especular. El grano procedural varía el color a tres escalas y el tejido de la camiseta incorpora un patrón que se atenúa a distancia. Una luz direccional proyecta sombras entre las piezas con un mapa de 1024 × 1024 mientras el visor está montado.
+
+Las cifras de laboratorio anteriores son previas al cambio de material y sombras. La fidelidad de los pliegues y el coste de las sombras en dispositivos físicos siguen pendientes de evaluación.

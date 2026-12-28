@@ -33,12 +33,36 @@ export function GalleryScene({
 }) {
   const model = useMemo(() => ceramic(slug), [slug]);
   const lights = useMemo(() => {
-    const key = new DirectionalLight(0xffedd9, 2.45);
-    key.position.set(-4, 6, 4);
-    const rim = new DirectionalLight(0xffd4ac, 1.9);
+    const key = new DirectionalLight(0xffefdf, 3.25);
+    key.position.set(-4, 5, 5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.normalBias = 0.012;
+    key.shadow.bias = -0.0004;
+    key.shadow.radius = 3;
+    key.shadow.intensity = 0.64;
+    Object.assign(key.shadow.camera, {
+      left: -3.6,
+      right: 3.6,
+      top: 3.6,
+      bottom: -3.6,
+      near: 0.2,
+      far: 16,
+    });
+    key.shadow.camera.updateProjectionMatrix();
+    const rim = new DirectionalLight(0xffdfbb, 1.4);
     rim.position.set(3, 3, -4);
-    return [new HemisphereLight(0xfff7eb, 0x857166, 1.2), key, rim];
+    return [new HemisphereLight(0xfff7eb, 0x926e5b, 1.2), key, rim];
   }, []);
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    const old = gl.shadowMap.enabled;
+    gl.shadowMap.enabled = true;
+    return () => {
+      gl.shadowMap.enabled = old;
+      for (const light of lights) light.dispose();
+    };
+  }, [gl, lights]);
   const invalidate = useThree((s) => s.invalidate);
   const state = useRef({
     visible: false,
@@ -137,8 +161,8 @@ export function GalleryScene({
     cameraRef.current.fov = 27;
     cameraRef.current.updateProjectionMatrix();
     const dark = document.documentElement.dataset.tema === "oscuro";
-    lights[0].intensity = dark ? 1.05 : 1.45;
-    model.ivory.color.setHex(dark ? 0xffe1b7 : 0xf4d8b4);
+    lights[0].intensity = dark ? 0.99 : 1.38;
+    model.ivory.color.setHex(dark ? 0xffe7c6 : 0xf4d8b4);
     model.root.rotation.set(0.11, m.angle + 0.055 * Math.sin(t * 0.78), 0);
     model.root.position.y = 0.036 * Math.sin(t * 1.2);
     for (const g of model.parts) {
