@@ -26,10 +26,21 @@ test("La ficha acompaña al escenario sin solaparse en cinco anchos", async ({
     ).toBe(true);
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const frame = (await page.locator(".capture").boundingBox())!;
-  expect(
-    (await page.locator(".editorial").boundingBox())!.y,
-  ).toBeGreaterThanOrEqual(frame.y + frame.height);
+  // El cambio de medio recalcula la altura de las escenas fijadas.
+  // Medir ambos bordes en el mismo ciclo de diseño.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const frame = document
+          .querySelector(".capture")!
+          .getBoundingClientRect();
+        const editor = document
+          .querySelector(".editorial")!
+          .getBoundingClientRect();
+        return editor.top - frame.bottom;
+      }),
+    )
+    .toBeGreaterThanOrEqual(0);
 });
 
 test("Una escena persistente en la portada y en cada explorador", async ({
