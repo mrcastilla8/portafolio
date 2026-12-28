@@ -35,14 +35,14 @@ export function GalleryScene({
   slug: string;
 }) {
   const lights = useMemo(() => {
-    const key = new DirectionalLight(0xffefdf, 2.17);
-    key.position.set(-4, 5, 5);
+    const key = new DirectionalLight(0xffefdf, 2.82);
+    key.position.set(-5, 4, 4);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.normalBias = 0.012;
     key.shadow.bias = -0.0004;
     key.shadow.radius = 3;
-    key.shadow.intensity = 0.57;
+    key.shadow.intensity = 0.71;
     Object.assign(key.shadow.camera, {
       left: -3.6,
       right: 3.6,
@@ -56,16 +56,39 @@ export function GalleryScene({
     rim.position.set(3, 3, -4);
     return [new HemisphereLight(0xfff7eb, 0x926e5b, 1.2), key, rim];
   }, []);
+  const invalidate = useThree((s) => s.invalidate);
   const gl = useThree((s) => s.gl);
   useEffect(() => {
+    let live = true;
+    const fallback = () => {
+      if (live) {
+        canvas.dataset.finish = "base";
+        invalidate();
+      }
+    };
+    const timeout = window.setTimeout(fallback, 4000);
+    void model
+      .illuminate(gl)
+      .then((result) => {
+        window.clearTimeout(timeout);
+        if (live && result) {
+          canvas.dataset.finish =
+            result.maps && result.environment ? "studio" : "base";
+
+          invalidate();
+        }
+      })
+      .catch(fallback);
     const old = gl.shadowMap.enabled;
     gl.shadowMap.enabled = true;
     return () => {
+      live = false;
+      window.clearTimeout(timeout);
+      delete canvas.dataset.finish;
       gl.shadowMap.enabled = old;
       for (const light of lights) light.dispose();
     };
-  }, [gl, lights]);
-  const invalidate = useThree((s) => s.invalidate);
+  }, [gl, lights, model, canvas, invalidate]);
   const state = useRef({
     visible: false,
     time: 0,
@@ -129,6 +152,7 @@ export function GalleryScene({
   useFrame(({ camera, size, setDpr }, delta) => {
     const m = state.current;
     if (
+      !canvas.dataset.finish ||
       canvas.hidden ||
       !m.visible ||
       document.hidden ||
@@ -163,8 +187,8 @@ export function GalleryScene({
     cameraRef.current.fov = 27;
     cameraRef.current.updateProjectionMatrix();
     const dark = document.documentElement.dataset.tema === "oscuro";
-    lights[0].intensity = dark ? 1.23 : 1.41;
-    model.ivory.color.setHex(dark ? 0xffe7c6 : 0xf4d8b4);
+    lights[0].intensity = dark ? 0.48 : 0.68;
+
     model.root.rotation.set(0.11, m.angle + 0.055 * Math.sin(t * 0.78), 0);
     model.root.scale.setScalar(
       slug === "live-whisper" ? 0.84 : slug === "productos-ofertas" ? 0.94 : 1,

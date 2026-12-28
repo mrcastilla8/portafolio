@@ -36,7 +36,7 @@ try {
           content:
             "html,body,.study,.art{background:transparent!important}body *{visibility:hidden!important;animation:none!important;transition:none!important}.sculpture.detail .art{position:fixed!important;top:0;left:0;width:960px;height:600px;z-index:9999}.art canvas{visibility:visible!important;filter:none!important}",
         });
-        const canvas = page.locator(".art canvas[data-ready]");
+        const canvas = page.locator(".art canvas[data-ready][data-finish=studio]");
         await canvas.waitFor({ timeout: 12000 });
         if (separate)
           await page

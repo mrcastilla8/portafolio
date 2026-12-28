@@ -1,95 +1,96 @@
 import {
-  DataTexture,
-  RepeatWrapping,
   Group,
   Mesh,
-  MeshLambertMaterial,
-  LinearFilter,
-  LinearMipmapLinearFilter,
-  DoubleSide,
-  type Material,
+  MeshStandardMaterial,
+  Texture,
+  RepeatWrapping,
+  EquirectangularReflectionMapping,
+  type WebGLRenderer,
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 
 export async function loadCeramic(slug: string, signal: AbortSignal) {
   const response = await fetch("/esculturas/" + slug + ".glb", { signal });
   if (!response.ok) throw Error("Escultura no disponible");
-  const gltf = await new GLTFLoader().parseAsync(
-    await response.arrayBuffer(),
-    "",
-  );
+  const gltf = await new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(await response.arrayBuffer(), "");
   return ceramic(gltf.scene);
 }
 
 function ceramic(root: Group) {
-  // La iluminación difusa evita los reflejos blancos del esmalte.
-  const pixels = new Uint8Array(256 * 256 * 4);
-  let seed = 17;
-  for (let i = 0; i < pixels.length; i += 4) {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    pixels.fill(seed >>> 24, i, i + 3);
-    pixels[i + 3] = 255;
-  }
-  const grain = new DataTexture(pixels, 256, 256);
-  grain.wrapS = grain.wrapT = RepeatWrapping;
-  grain.magFilter = LinearFilter;
-  grain.minFilter = LinearMipmapLinearFilter;
-  grain.generateMipmaps = true;
-  grain.needsUpdate = true;
-  function matte(color: number, knit = false) {
-    const material = new MeshLambertMaterial({ color, side: DoubleSide });
-    material.customProgramCacheKey = () => (knit ? "knit" : "clay");
-    material.onBeforeCompile = (shader) => {
-      shader.uniforms.knit = { value: knit };
-      shader.uniforms.grain = { value: grain };
-      shader.vertexShader =
-        "varying vec3 surface;\n" +
-        shader.vertexShader.replace(
-          "#include <begin_vertex>",
-          "#include <begin_vertex>\nsurface=position;",
-        );
-      shader.fragmentShader =
-        "uniform bool knit; uniform sampler2D grain; varying vec3 surface;\n" +
-        shader.fragmentShader.replace(
-          "#include <map_fragment>",
-          `
-        vec2 uvClay=surface.xy+surface.z*vec2(.63,.79);
-        if(knit){
-          vec2 st=surface.xy*vec2(177.,226.);
-          float weight=1.-smoothstep(1.6,3.1,max(fwidth(st.x),fwidth(st.y)));
-          diffuseColor.rgb*=1.+weight*(.15*sin(st.x)+.11*cos(st.y+1.7*sin(st.x)));
-        }
-        float fine=texture2D(grain,uvClay*.48).r;
-        float pore=texture2D(grain,uvClay*.19).r;
-        float cloud=texture2D(grain,uvClay*.034).r;
-        diffuseColor.rgb*=.98+.42*(fine-.5)+.185*(pore-.5)+.08*(cloud-.5)-.32*smoothstep(.79,.98,pore);
-      `,
-        );
-      // El relieve rompe los gradientes lisos sin añadir reflejos especulares.
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <normal_fragment_maps>",
-        `
-        #include <normal_fragment_maps>
-        float relief=(fine-.5)*.24+(pore-.5)*.12;
-        normal=normalize(normal+vec3(dFdx(relief),dFdy(relief),0.));
-      `,
+  const materials = new Set<MeshStandardMaterial>();
+  const textures = new Set<Texture>();
+  let disposed = false;
+  async function illuminate(renderer: WebGLRenderer) {
+    const loader = new KTX2Loader()
+      .setTranscoderPath(
+        import.meta.env.DEV
+          ? "/node_modules/three/examples/jsm/libs/basis/"
+          : "",
+      )
+      .setWorkerLimit(1)
+      .detectSupport(renderer);
+    const studio = new HDRLoader();
+    const base = "/esculturas/";
+    function keep(t: Texture) {
+      if (disposed) t.dispose();
+      else textures.add(t);
+      return t;
+    }
+    async function maps(name: string) {
+      const pair = await Promise.allSettled(
+        ["tono", "normal"].map((type) =>
+          loader.loadAsync(base + name + "-" + type + ".ktx2").then(keep),
+        ),
       );
-    };
-    return material;
+      const [tone, normal] = pair;
+      if (tone.status === "rejected" || normal.status === "rejected") return;
+      for (const map of [tone.value, normal.value]) {
+        map.wrapS = map.wrapT = RepeatWrapping;
+        map.repeat.setScalar(name === "algodon" ? 1.42 : 1);
+        map.anisotropy = 4;
+      }
+      return { tone: tone.value, normal: normal.value };
+    }
+    try {
+      const needsKnit = [...materials].some((m) => m.name === "fabric");
+      const [environment, clay, knit] = await Promise.all([
+        studio
+          .loadAsync(base + "estudio.hdr")
+          .then(keep)
+          .catch(() => null),
+        maps("arcilla"),
+        needsKnit ? maps("algodon") : undefined,
+      ]);
+      if (disposed) return;
+      if (environment) environment.mapping = EquirectangularReflectionMapping;
+      for (const mat of materials) {
+        const fabric = mat.name === "fabric";
+        const tile = fabric ? knit : clay;
+        mat.envMap = environment;
+        mat.envMapIntensity = 0.57;
+        if (tile) {
+          mat.map = mat.roughnessMap = tile.tone;
+          mat.normalMap = tile.normal;
+          mat.normalScale.setScalar(fabric ? 0.47 : 0.49);
+        }
+        mat.needsUpdate = true;
+      }
+      return {
+        maps: !!clay && (!needsKnit || !!knit),
+        environment: !!environment,
+      };
+    } finally {
+      loader.dispose();
+    }
   }
-
-  const ivory = matte(0xffead3);
-  const materials: Record<string, MeshLambertMaterial> = {
-    ivory,
-    fabric: matte(0xffead3, true),
-    clay: matte(0xc45a31),
-    ink: matte(0x542519),
-    paper: matte(0xdfb688),
-    leather: matte(0xd56737),
-  };
   const updates: ((e: number, t: number, s: number) => void)[] = [];
   const parts = root.children;
-  const original = new Set<Material>();
+
   for (const g of parts) {
     const name = g.name;
     const i = Number(name.match(/\d+/)?.[0] ?? 0);
@@ -110,8 +111,7 @@ function ceramic(root: Group) {
       if (!(o instanceof Mesh)) return;
       o.userData.index = index;
       o.castShadow = o.receiveShadow = true;
-      original.add(o.material);
-      o.material = materials[o.material.name] ?? ivory;
+      if (o.material instanceof MeshStandardMaterial) materials.add(o.material);
     });
     const x = g.position.x,
       y = g.position.y,
@@ -181,18 +181,19 @@ function ceramic(root: Group) {
         } else g.position.x = Math.sign(x) * (1.25 - 0.35 * f);
       });
   }
-  original.forEach((m) => m.dispose());
+
   return {
     root,
     parts,
-    ivory,
+    illuminate,
     updates,
     dispose() {
-      grain.dispose();
+      disposed = true;
+      textures.forEach((t) => t.dispose());
       root.traverse((o) => {
         if (o instanceof Mesh) o.geometry.dispose();
       });
-      Object.values(materials).forEach((m) => m.dispose());
+      materials.forEach((m) => m.dispose());
     },
   };
 }

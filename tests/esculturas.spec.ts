@@ -86,6 +86,9 @@ test("esculturas con WebGL, pausa, selección y regreso", async ({
         el.scrollIntoView({ block: "start", behavior: "instant" }),
       );
       await expect(canvas).toBeVisible({ timeout: 15000 });
+      await expect(canvas).toHaveAttribute("data-finish", "studio", {
+        timeout: 12000,
+      });
       await expect(page.locator("canvas")).toHaveCount(1);
       await page.locator(".art-info button").last().click();
       await expect(page.locator(".art-info a").first()).toBeVisible();
@@ -96,6 +99,16 @@ test("esculturas con WebGL, pausa, selección y regreso", async ({
       await page.locator(".art-tools").getByText("Restablecer").click();
       await expect(art).toHaveAttribute("data-choice", "-1");
     }
+    await page.route("**/algodon-normal.ktx2", (route) => route.abort());
+    await page.goto("/proyectos/hm-fashion/?esculturas=1");
+    await art.evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    await expect(canvas).toHaveAttribute("data-finish", "base", {
+      timeout: 15000,
+    });
+    await page.locator(".art-info button").last().click();
+    await expect(page.locator(".art-info a").first()).toBeVisible();
     expect(errors).toEqual([]);
   } finally {
     await browser.close();

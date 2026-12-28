@@ -3,6 +3,7 @@
 import bpy
 import bmesh
 import sys
+from mathutils.bvhtree import BVHTree
 from math import sin, cos, pi, exp, sqrt, tau
 from mathutils import Vector, Matrix
 from pathlib import Path
@@ -526,109 +527,260 @@ def data():
         grid(rows, "clay", True, True)
 
 
+def drape(panel, cols, rows):
+    # Relajar el paño con gravedad manteniendo la costura y los pliegues fijados.
+    bpy.context.view_layer.objects.active = panel
+    pins = panel.vertex_groups.new(name="Costuras")
+    for i in range(cols * rows):
+        v, u = divmod(i, cols)
+        edge = min(u, cols - 1 - u, v, rows - 1 - v)
+        pins.add([i], max(0.12, 1 - edge * 0.32), "REPLACE")
+    pins.add(list(range(cols * rows, len(panel.data.vertices))), 0.85, "REPLACE")
+    cloth = panel.modifiers.new("Caída", "CLOTH")
+    cloth.settings.vertex_group_mass = pins.name
+    cloth.settings.quality = 5
+    cloth.settings.mass = 0.16
+    cloth.settings.effector_weights.gravity = 0.26
+    scene = bpy.context.scene
+    for frame in range(1, 6):
+        scene.frame_set(frame)
+    bpy.ops.object.modifier_apply(modifier=cloth.name)
+    scene.frame_set(1)
+    sub = panel.modifiers.new("Suavizado", "SUBSURF")
+    sub.levels = 1
+    solid = panel.modifiers.new("Espesor de algodón", "SOLIDIFY")
+    solid.thickness = 0.031
+    solid.offset = 0
+
+
 def fashion():
-    group("shirt", (0, 0, -0.36), -0.07, tilt=0.12)
-    box((0, -0.41, -0.255), (3.65, 2.2, 0.53), 0.23, "fabric")
-    box((0, -0.47, -0.076), (3.64, 1.92, 0.35), 0.169, "fabric")
+    group("shirt", (0, 0, -0.28), 0.075, tilt=-0.23)
+    # Las vueltas inferiores se solapan en el interior de la prenda doblada.
+    box((0, -0.36, -0.227), (3.65, 2.27, 0.424), 0.207, "fabric")
+    box((0, -0.42, -0.062), (3.61, 2.092, 0.286), 0.14, "fabric")
 
     def cloth(u, v):
-        x = (1.77 - 0.11 * v - 0.23 * v**8) * u
-        y = (
-            -1.34
-            + v * (2.78 - 0.32 * u * u - 0.39 * max(0, 1 - (u / 0.47) ** 2) ** 0.65)
-            + 0.022 * cos(u * pi) * (1 - v)
-        )
+        edge = abs(u)
+        x = u * (1.815 - 0.11 * v - 0.264 * v**6)
+        blend = min(1, v / 0.40625)
+        x -= u * edge**1.7 * blend**2 * (3 - 2 * blend) * (0.469 - 0.169 * v**6)
+        neck = max(0, 1 - (u / 0.5625) ** 2) ** 0.63
+        top = 1.534 - 0.194 * edge**2 - 0.58 * neck
+        y = -1.223 + (top + 1.223) * v + 0.027 * cos(4 * u) * (1 - v)
         z = (
-            0.293
-            + 0.056 * cos(u * 7 + v * 3)
-            + 0.082 * sin(16 * u - 6 * v) * v * v
-            + 0.055 * sin(u * 23 + v * 8) * abs(u) ** 3
-            - 0.196 * abs(u) ** 9
+            0.317
+            - 0.143 * edge**10 * (1 - blend)
+            + 0.015 * edge**3 * blend
+            + 0.029 * cos(6 * u + v * 2)
+            + 0.047 * sin(u * 12 - 4 * v) * edge**2 * (1 - edge**6)
+            + 0.032 * sin(18 * u + v * 5) * v**4 * (1 - edge**6)
+            + 0.079
+            * exp(-(((edge - 0.82 - 0.09 * sin(v * 5)) / 0.095) ** 2))
+            * sin(pi * v)
         )
-        return (x, y, z)
+        return V((x, y, z))
 
-    grid(
-        [[cloth(2 * u - 1, v) for u in samples(72)] for v in samples(40)],
-        "fabric",
-        False,
-    )
+    us = [2 * t - 1 for t in samples(64)]
+    vs = samples(32)
+    panel = grid([[cloth(u, v) for u in us] for v in vs], "fabric", False)
+    # Prolongar los dos bordes del delantero. Las caras nuevas referencian
+    # los mismos vértices del torso, sin intersecciones ni costuras falsas.
+    bm = bmesh.new()
+    bm.from_mesh(panel.data)
+    bm.verts.ensure_lookup_table()
+    for sign in [-1, 1]:
+        bm.verts.ensure_lookup_table()
+
+        def arm(t, v):
+            p = cloth(sign, 0.40625 + v * 0.59375)
+            edge = V(
+                (
+                    sign * (2.152 - 0.556 * v**2 + 0.053 * sin(pi * v)),
+                    -0.523 + 1.707 * v,
+                    0.119 + 0.062 * sin(pi * v) - 0.056 * v,
+                )
+            )
+            q = p.lerp(edge, t)
+            q.y += 0.149 * sin(pi * t) * (1 - v) + 0.007 * sin(pi * t) * v
+            q.z += 0.126 * sin(pi * t) * (1 - 0.33 * v) + 0.012 * sin(pi * t * 2) * sin(
+                pi * v
+            )
+            return q
+
+        previous = [
+            bm.verts[row * 65 + (64 if sign > 0 else 0)] for row in range(13, 33)
+        ]
+
+        shoulder = [bm.verts[32 * 65 + 32 + sign * k] for k in range(18, 33)]
+        for t in samples(22)[1:]:
+            current = [bm.verts.new(xyz(arm(t, v))) for v in samples(19)]
+            for j in range(19):
+                bm.faces.new((previous[j], current[j], current[j + 1], previous[j + 1]))
+            previous = current
+            shoulder.append(current[-1])
+
+        # Redondear el costado y doblar el puño sobre su cara interior.
+        rim = []
+        for t in samples(14)[1:]:
+            current = []
+            for v in samples(19):
+                p = arm(1, v)
+                p.x += sign * (0.091 * sin(pi * t) - 0.64 * t * t) * (1 - 0.72 * v)
+                p.z -= 0.215 * sin(pi * t * 0.72)
+                p.y -= 0.125 * sin(pi * t) + 0.18 * t * v**6
+                p = p.lerp(
+                    arm(1, v) + V((0, 0.061 * sin(pi * t) - 0.18 * t * t, -0.42 * t)),
+                    v**5,
+                )
+                current.append(bm.verts.new(xyz(p)))
+            for j in range(19):
+                bm.faces.new((previous[j], current[j], current[j + 1], previous[j + 1]))
+            previous = current
+
+            rim.append(current[-1])
+        last = shoulder
+        for edge, t in zip(rim, samples(14)[1:]):
+            current = [
+                bm.verts.new(
+                    v.co + xyz((0, 0.061 * sin(pi * t) - 0.18 * t * t, -0.42 * t))
+                )
+                for v in shoulder[:-1]
+            ] + [edge]
+            for j in range(len(last) - 1):
+                bm.faces.new((last[j], last[j + 1], current[j + 1], current[j]))
+            last = current
+        # Cerrar la espalda de la manga siguiendo las aristas compartidas.
+        rear = last
+        for j in range(18, -1, -1):
+            v = j / 19
+            row = []
+            for k, top in enumerate(last[:-1]):
+                t = k / (len(last) - 1)
+                point = xyz(
+                    (sign * (0.68 + 0.79 * t), -0.21 - 0.29 * t, -0.174 + 0.09 * t)
+                )
+                row.append(
+                    bm.verts.new(
+                        point.lerp(top.co, v) + xyz((0, 0, -0.09 * sin(pi * v)))
+                    )
+                )
+            row.append(previous[j])
+            for k in range(len(rear) - 1):
+                bm.faces.new((rear[k], rear[k + 1], row[k + 1], row[k]))
+            rear = row
+        for v in [0.032, 0.047]:
+            tube([arm(t, v) for t in samples(40)], 0.006, "fabric", 6)
+    join = [
+        v for v in bm.verts if abs(v.co.x) > 1.01 and abs(v.co.x) < 1.68 and v.co.z > 0
+    ]
+    for _ in range(6):
+        bmesh.ops.smooth_vert(
+            bm,
+            verts=join,
+            factor=0.55,
+            use_axis_x=True,
+            use_axis_y=True,
+            use_axis_z=True,
+        )
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    for face in bm.faces:
+        face.smooth = True
+    # Comprueba que delantero y mangas formen una única superficie.
+    component = set()
+    stack = [next(iter(bm.verts))]
+    while stack:
+        vertex = stack.pop()
+        if vertex in component:
+            continue
+        component.add(vertex)
+        stack.extend(edge.other_vert(vertex) for edge in vertex.link_edges)
+    assert len(component) == len(bm.verts), "Manga desconectada"
+    bm.to_mesh(panel.data)
+    bm.free()
+    drape(panel, len(us), len(vs))
+    # Volver hacia dentro el borde inferior y los laterales.
     grid(
         [
             [
-                V(cloth(2 * t - 1, 0))
-                + V((0, -0.136 * sin(v * pi), 0.158 * (cos(v * pi) - 1)))
-                for t in samples(64)
+                cloth(u, 0) + V((0, -0.174 * sin(v * pi), 0.158 * (cos(v * pi) - 1)))
+                for u in us
             ]
-            for v in samples(12)
+            for v in samples(18)
         ],
         "fabric",
         False,
     )
-    for s in [-1, 1]:
-
-        def sleeve(t, u):
-            q = u * tau
-            return (
-                s * (1.21 + 0.54 * t + (0.258 + 0.202 * t) * cos(q)),
-                1.09 - 1.24 * t + 0.305 * cos(q) - 0.187 * cos(q) ** 2,
-                0.098 + (0.185 + 0.21 * t) * sin(q) + 0.034 * sin(3 * q + 4 * t),
-            )
-
-        grid([[sleeve(t, u) for u in samples(44)[:-1]] for t in samples(28)], "fabric")
-        for t, r in [(1, 0.041), (0.945, 0.012)]:
-            tube([sleeve(t, u) for u in samples(44)], r, "fabric")
+    for sign in [-1, 1]:
         grid(
             [
                 [
-                    V(cloth(s * (0.4 + 0.6 * t), 1))
-                    + V((0, -0.19 * (1 - cos(pi * v)), -0.37 * v))
-                    for t in samples(28)
+                    cloth(sign, t) + V((sign * 0.033 * sin(q * pi), 0, -0.31 * q))
+                    for t in vs[:14]
                 ]
-                for v in samples(18)
+                for q in samples(10)
             ],
             "fabric",
             False,
         )
-        tube([cloth(s, t) for t in samples(36)], 0.067, "fabric")
 
-    def collar(q, h):
-        return (
-            (0.785 + h) * cos(q),
-            1.286 + (0.268 + h) * sin(q),
-            0.136 - 0.276 * sin(q),
+    # El borde exterior del canalé coincide con la última fila del delantero.
+    def front(u, h):
+        p = cloth(0.5625 * u, 1)
+        return p + V(
+            (
+                -0.112 * u * h,
+                0.147 * h * sqrt(1 - u * u) + 0.01 * sin(pi * h),
+                0.021 + 0.032 * sin(pi * h) - 0.009 * h,
+            )
+        )
+
+    def back(u, h):
+        return V(
+            (
+                u * (0.756 - 0.104 * h),
+                1.481 - 0.109 * (1 - u * u) - 0.126 * h,
+                -0.077 - 0.015 * h,
+            )
         )
 
     grid(
         [
-            [
-                (
-                    0.90 * cos(q) * t,
-                    1.256 + 0.286 * sin(q) * t,
-                    -0.11 - 0.108 * sin(q) * t + 0.07 * t * t,
-                )
-                for q in [u * tau for u in samples(64)[:-1]]
-            ]
-            for t in [0.001, 0.25, 0.5, 0.75, 0.99]
+            [back(2 * t - 1, 0) + V((0, -0.78 * v, 0.136 * v)) for t in samples(48)]
+            for v in samples(10)
         ],
         "fabric",
-        True,
         False,
     )
-    for h in [-0.074, 0, 0.074]:
-        tube([collar(t * tau, h) for t in samples(72)], 0.06, "fabric", 12)
-    for j in range(110):
-        tube(
+    for curve in [front, back]:
+        rows = [[curve(2 * u - 1, h) for u in samples(72)] for h in samples(10)]
+        band = grid(rows, "fabric", False)
+        band.modifiers.new("Dobladillo", "SOLIDIFY").thickness = 0.022
+        for h in [0.024, 0.95]:
+            tube([curve(2 * u - 1, h) for u in samples(72)], 0.012, "fabric", 7)
+        for j in range(1, 78):
+            tube(
+                [curve(j / 39 - 1, h) + V((0, 0, 0.006)) for h in samples(5)],
+                0.005,
+                "fabric",
+                5,
+            )
+    for sign in [-1, 1]:
+        grid(
             [
-                V(collar(j * tau / 110, h)) + V((0, 0, 0.054))
-                for h in [-0.081, 0, 0.081]
+                [front(sign, h).lerp(back(sign, h), t) for h in samples(12)]
+                for t in samples(10)
             ],
-            0.012,
             "fabric",
-            5,
+            False,
         )
     for i in range(4):
-        x = (i - 1.5) * 0.958
-        group("tag" + str(i), (x, -0.308 + 0.145 * abs(x), 0.401), 0.238 * x)
+        x = (i - 1.5) * 0.841
+        group(
+            "tag" + str(i),
+            (x, -0.303 + 0.154 * abs(x) + 0.075 * x, 0.284 - 0.063 * abs(x)),
+            0.296 * x + 0.075,
+            tilt=-0.23,
+        )
         plaque(0.813, 1.253, 0.145, 0.085)
         ellipse((0, 0.472, 0.097), (0.071, 0, 0), (0, 0.071, 0), 0.018, "ink", 24)
         tube([(0, 0.471, 0.088), (0, 0.471, 0.107)], 0.058, "ink", 16)
@@ -664,24 +816,27 @@ def fashion():
                     0.06,
                     "paper" if k == 2 else "clay",
                 )
+        for piece in parent.children:
+            piece.location *= 0.906
+            piece.scale *= 0.906
         group("cord" + str(i))
         end = V(
             (
-                x - 0.472 * sin(0.238 * x),
-                -0.308 + 0.145 * abs(x) + 0.472 * cos(0.238 * x),
-                0.52,
+                x - 0.427 * sin(0.296 * x + 0.075),
+                -0.303 + 0.154 * abs(x) + 0.075 * x + 0.397 * cos(0.296 * x + 0.075),
+                0.283 - 0.055 * abs(x),
             )
         )
         tube(
             [
-                V((0, 0.98, 0.203)) * (1 - t)
+                V((-0.08, 1.045, -0.07)) * (1 - t)
                 + end * t
                 + V((0, -0.066, 0.074)) * sin(pi * t)
                 for t in samples(24)
             ],
             0.028,
         )
-    group("knot", (0, 0.953, 0.24))
+    group("knot", (-0.08, 1.045, -0.07))
     for k in [-1, 0, 1]:
         ellipse((k * 0.055, 0, 0), (0, 0.112, 0), (0, 0, 0.092), 0.033)
 
@@ -701,6 +856,7 @@ def setup():
         mat = bpy.data.materials.new(key)
         mats[key] = mat
         mat.use_nodes = True
+        mat.diffuse_color = (*rgb, 1)
         nodes = mat.node_tree.nodes
         bs = nodes.get("Principled BSDF")
         bs.inputs["Base Color"].default_value = (*rgb, 1)
@@ -731,6 +887,56 @@ def setup():
         link(bump.outputs["Normal"], bs.inputs["Normal"])
 
 
+def bake(o):
+    # Hornear cada grupo móvil por separado. Las sombras entre grupos
+    # se calculan en tiempo real para que no queden impresas al girarlos.
+    mesh = o.data
+    mesh.update()
+    while mesh.uv_layers:
+        mesh.uv_layers.remove(mesh.uv_layers[0])
+    uv = mesh.uv_layers.new(name="Superficie")
+    for face in mesh.polygons:
+        axis = max(range(3), key=lambda k: abs(face.normal[k]))
+        for j in face.loop_indices:
+            x, y, z = mesh.vertices[mesh.loops[j].vertex_index].co
+            uv.data[j].uv = [(y, z), (x, z), (x, y)][axis]
+    mesh.uv_layers.active = uv
+    # Muestreo cosenoidal de visibilidad y un rebote difuso local.
+    tree = BVHTree.FromPolygons(
+        [v.co for v in mesh.vertices], [f.vertices[:] for f in mesh.polygons]
+    )
+    colors = [
+        o.material_slots[f.material_index].material.diffuse_color[:3]
+        for f in mesh.polygons
+    ]
+    attr = mesh.color_attributes.new(name="Luz", type="FLOAT_COLOR", domain="POINT")
+    mesh.color_attributes.active_color = attr
+    count = 24
+    rays = [
+        V((sqrt(t) * cos(i * 2.39996), sqrt(t) * sin(i * 2.39996), sqrt(1 - t)))
+        for i in range(count)
+        for t in [(i + 0.5) / count]
+    ]
+    for vert, out_color in zip(mesh.vertices, attr.data):
+        n = vert.normal
+        if n.length < 0.01:
+            out_color.color = (1, 1, 1, 1)
+            continue
+        turn = n.to_track_quat("Z", "Y")
+        origin = vert.co + n * 0.003
+        occlusion = 0
+        bounce = V((0, 0, 0))
+        for ray in rays:
+            direction = turn @ ray
+            _, normal, idx, d = tree.ray_cast(origin, direction, 0.43)
+            if idx is not None:
+                weight = (1 - d / 0.43) ** 1.4
+                occlusion += weight
+                bounce += V(colors[idx]) * (weight * max(0, -normal.dot(direction)))
+        shade = 1 - 0.68 * occlusion / count
+        out_color.color = (*(V((shade,) * 3) + bounce * (0.27 / count)), 1)
+
+
 def save(name):
     scene = bpy.context.scene
     # Agrupar por articulación para conservar la interacción sin cientos de llamadas de dibujo.
@@ -748,12 +954,40 @@ def save(name):
         if len(children) > 1:
             bpy.ops.object.join()
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        bake(children[0])
     bpy.ops.export_scene.gltf(
-        filepath=str(out / (name + ".glb")),
+        filepath=str(studio / (name + ".glb")),
         export_format="GLB",
         export_materials="EXPORT",
-        export_texcoords=False,
+        export_texcoords=True,
+        export_vertex_color="ACTIVE",
+        export_all_vertex_colors=False,
+        export_active_vertex_color_when_no_material=True,
         export_animations=False,
+    )
+    import subprocess
+
+    # Conservar los pivotes y los atributos de iluminación de cada pieza.
+    pack = repo / "private" / "tools" / "node_modules" / "gltfpack" / "cli.js"
+    subprocess.run(
+        [
+            "node",
+            str(pack),
+            "-i",
+            str(studio / (name + ".glb")),
+            "-o",
+            str(out / (name + ".glb")),
+            "-c",
+            "-kn",
+            "-km",
+            "-kv",
+            "-vtf",
+            "-vp",
+            "16",
+            "-vn",
+            "12",
+        ],
+        check=True,
     )
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 48

@@ -22,15 +22,21 @@ Experimento sobre master 3e7de6d. Incluye los seis destacados en una sola entreg
 
 ### Modelado con Blender 4.5 LTS
 
-Los seis GLB de `public/esculturas/` están versionados. No hace falta instalar Blender para compilar ni para navegar por el sitio. Para rehacer las mallas desde la raíz del repositorio, ejecutar en una copia de trabajo limpia el siguiente comando. Sobrescribe las exportaciones y guarda los archivos editables en `private/alta/`.
+Los seis GLB de `public/esculturas/` están versionados. No hace falta instalar Blender para compilar ni para navegar por el sitio. Para rehacer las mallas y las superficies, ejecutar desde la raíz del repositorio con Node y Blender en la ruta del sistema. El compresor de texturas usa el binario de Windows x64 del paquete local o el ejecutable basisu disponible en la ruta del sistema. El proceso sobrescribe las exportaciones y guarda los archivos editables en `private/alta/`.
 
 ```sh
+npm install --prefix private/tools --ignore-scripts gltfpack@1.3.0 basisu@1.16.3
+blender --background --factory-startup --python-exit-code 1 --python scripts/superficies.py
 blender --background --factory-startup --threads 4 --python-exit-code 1 --python scripts/esculturas.py
 ```
 
 Añadir `-- --render-all` al final para obtener también las seis imágenes de estudio con Cycles y OptiX en una GPU compatible. Los renders se procesan en serie. Para generar una sola obra, usar por ejemplo `-- --only hm-fashion --render-all`. El suelo de estudio se crea después de exportar y queda fuera de la web.
 
-Cada grupo de Blender conserva su nombre y pivote en glTF. El visor usa esos nombres para asociar el movimiento y las áreas del panel. En SGPI, el crecimiento de los documentos sigue la altura de la rama desde el lomo. En la camiseta deportiva, el ribete forma parte de las caras de la prenda. Three.js asigna materiales difusos con grano y relieve a partir del nombre de material. Los nodos de Cycles solo se emplean en el estudio.
+Cada grupo de Blender conserva su nombre y pivote en glTF. El visor usa esos nombres para asociar el movimiento y las áreas del panel. En SGPI, el crecimiento de los documentos sigue la altura de la rama desde el lomo. En la camiseta deportiva, el ribete forma parte de las caras de la prenda. En H&M las mangas y el torso forman una sola superficie. El generador comprueba la conectividad, relaja el paño con gravedad y conserva los vértices de unión antes de subdividir y añadir espesor.
+
+El GLB conserva los materiales PBR, las coordenadas UV y la luz precalculada en los vértices. Para cada pieza móvil se muestrean 24 rayos por vértice con alcance local de 0,43 unidades. Se combina la oclusión con una aproximación de un rebote difuso usando el color de las caras cercanas. La iluminación entre piezas móviles depende de las sombras en tiempo real. Meshopt comprime las geometrías sin eliminar los pivotes.
+
+El entorno HDR y los mapas repetibles de algodón y arcilla son originales. Los mapas de tono también modulan la rugosidad y los mapas normales aportan relieve. Se comprimen en KTX2 con mipmaps. La carga del tejido depende de la presencia del material fabric. Si las texturas tardan más de cuatro segundos, se presenta el material base hasta terminar. Un error al cargar el GLB conserva la imagen de respaldo.
 
 ### Respaldos para la web
 
@@ -53,6 +59,6 @@ Lighthouse móvil en la portada experimental local con Chrome sin GPU, una muest
 
 ## Revisión del acabado mate
 
-[Vista conjunta de los seis modelos](../evidencias/ceramica.png) obtenida de los renders de Three.js con el tema oscuro. El material Lambert elimina el brillo especular. El grano procedural varía el color a tres escalas y modifica las normales de la superficie. Además, el tejido de la camiseta incorpora un patrón que se atenúa a distancia. Una luz direccional proyecta sombras entre las piezas con un mapa de 1024 × 1024 mientras el visor está montado.
+[Vista conjunta de los seis modelos](../evidencias/ceramica.png) obtenida de los renders de Three.js con el tema oscuro. El visor utiliza los materiales del GLB con iluminación HDR. El acabado de estudio en Cycles y la aproximación interactiva difieren por el transporte de luz, las sombras y la cámara.
 
 Las cifras de laboratorio anteriores corresponden al prototipo previo a los GLB y a las sombras. La onda usa ahora piezas independientes de Blender. Sigue pendiente medir el rendimiento en un móvil físico.
