@@ -265,6 +265,12 @@ export function useStage(project: Project, shared?: Motion) {
       window.removeEventListener("hashchange", anchor);
     };
   }, [solo]);
+  useEffect(() => {
+    if (solo) return;
+    const photo = document.querySelector<HTMLElement>(".profile-photo");
+    if (photo && (failed || !("WebGL2RenderingContext" in window)))
+      photo.dataset.lit = "true";
+  }, [failed, solo]);
   const live = usable && enabled && active && !failed;
   useEffect(() => {
     m.mode = mode;
