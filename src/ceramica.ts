@@ -2,6 +2,8 @@ import {
   DataTexture,
   RepeatWrapping,
   Group,
+  InstancedMesh,
+  Object3D,
   Mesh,
   MeshStandardMaterial,
   SphereGeometry,
@@ -84,10 +86,19 @@ export function ceramic(slug: string) {
       g.rotation.y = -0.55;
       g.userData.z = g.position.z = (1 - i) * 0.44;
       box(g, [0, 0, 0], 1.36, i === 1 ? 3.14 : 2.7, 0.25, ivory, 0.13);
-      for (let j = -7; j <= 7; j++) {
-        const x = j * 0.122,
-          bar = box(g, [x, 0, 0.24], 0.105, 1, 0.11, clay, 0.052);
-        updates.push((e, t, s) => {
+      // Una llamada de dibujo por tramo de la onda. El grupo conserva la selección.
+      const bars = new InstancedMesh(
+        new RoundedBoxGeometry(0.105, 1, 0.11, 2, 0.052),
+        clay,
+        15,
+      );
+      const bar = new Object3D();
+      bars.frustumCulled = false;
+      g.add(bars);
+      updates.push((e, t, s) => {
+        for (let j = -7; j <= 7; j++) {
+          const x = j * 0.122;
+          bar.position.set(x, 0, 0.24);
           bar.scale.y =
             0.1 +
             (i === 1 ? 1.52 : 1.1) *
@@ -95,8 +106,12 @@ export function ceramic(slug: string) {
               (0.87 + 0.13 * Math.cos(t * 2 - j * 0.45)) *
               (s < 0 || s === i ? 1 : 0.38) *
               Math.min(1, Math.max(0, e * 4 - i - 0.5 - x * 0.5));
-        });
-      }
+          bar.updateMatrix();
+          bars.setMatrixAt(j + 7, bar.matrix);
+        }
+        bars.instanceMatrix.needsUpdate = true;
+        bars.boundingSphere = null;
+      });
     }
   } else if (slug === "marketing-crm") {
     const queue = part(-1.55, -0.7, 0),
@@ -371,6 +386,7 @@ export function ceramic(slug: string) {
       grain.dispose();
       const shapes = new Set<BufferGeometry>();
       root.traverse((o) => {
+        if (o instanceof InstancedMesh) o.dispose();
         if (o instanceof Mesh) shapes.add(o.geometry);
       });
       shapes.forEach((s) => s.dispose());

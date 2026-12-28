@@ -212,3 +212,8 @@
     }
   }
 }
+/* El contenido esencial se pinta antes de la entrada del colgante. */
+[data-esculturas] .hero > div > *,
+[data-esculturas] .hero h1 > span {
+  animation: none;
+}

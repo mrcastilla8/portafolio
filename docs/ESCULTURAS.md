@@ -30,3 +30,9 @@ node scripts/medir-esculturas.mjs http://127.0.0.1:4194 evidencias/esculturas --
 La primera orden genera catorce WebP transparentes de 960 × 600 con Chrome y SwiftShader. Recompilar para incluirlos en dist. La segunda aplica la metodología de [la referencia](BASE_ESCULTURAS.md) tras la entrada y registra también las llamadas de dibujo durante un segundo de pausa. No equivale a una medición en hardware móvil.
 
 Ejecutar `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` y `npm run e2e -- --workers=1`. El servidor de pruebas reserva el puerto 4173. El bloque con WebGL usa un navegador independiente del proyecto base sin aceleración.
+
+## Observaciones de laboratorio
+
+Las [mediciones y capturas del experimento](../evidencias/esculturas/) corresponden a la revisión b532306, antes de agrupar las barras. En las ocho vistas con WebGL y movimiento ambiental, la pausa detuvo las llamadas de dibujo en el segundo observado. Las barras se agruparon después con InstancedMesh para reducir el número de llamadas.
+
+Lighthouse móvil en la portada experimental local con Chrome sin GPU, una muestra por versión. Se adelantó la selección del experimento y se retiró la espera de la animación del texto inicial. La primera muestra dio rendimiento 85 y LCP 4,2 s. La segunda dio rendimiento 94, accesibilidad 100, buenas prácticas 100, SEO 92, CLS 0 y LCP 2,9 s. El LCP aún supera la referencia de 2,5 s. No se midió el percentil 75 de visitantes reales ni se verificó el consumo en un móvil físico.
