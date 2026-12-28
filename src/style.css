@@ -765,6 +765,15 @@ button:active {
   overflow: hidden;
   border-radius: 18px;
 }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .profile-photo:has(canvas[data-ready]) img,
+  .profile-photo[data-lit] img {
+    transition: filter 520ms ease-out;
+  }
+  .profile-photo:not([data-lit]):not(:has(canvas[data-ready])) img {
+    filter: brightness(.62);
+  }
+}
 .profile-photo canvas {
   position: absolute;
   inset: 0;

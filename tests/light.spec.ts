@@ -10,7 +10,7 @@ test.describe("Luz del retrato", () => {
         const canvas = page.locator(".profile-photo canvas");
         await expect(canvas).toHaveAttribute("data-moving", "true");
         await expect(canvas).toHaveCSS("opacity", "1");
-        await page.waitForTimeout(680);
+        await page.waitForTimeout(940);
         await page.locator("#sobre-mi").screenshot({
           path: `evidencias/luz/${width}-${theme}.png`,
         });
@@ -39,10 +39,13 @@ test("El reflejo sigue al mouse, se estabiliza y se apaga al salir", async ({ pa
   await expect(canvas).toHaveCSS("opacity", "0");
   const box = (await photo.boundingBox())!;
   async function illuminate(x: number) {
-    await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.42);
+    await photo.hover({ position: { x: box.width * x, y: box.height * 0.42 } });
+    await expect(canvas).toHaveAttribute("data-hover", "true");
     await expect(canvas).toHaveCSS("opacity", "1");
     await expect(canvas).toHaveAttribute("data-moving", "false");
-    return photo.screenshot();
+    const frame = await photo.screenshot({ path: "evidencias/luz/sol-" + x + ".png" });
+    await expect(canvas).toHaveAttribute("data-hover", "true");
+    return frame;
   }
   const left = await illuminate(0.32);
   const right = await illuminate(0.68);
@@ -51,4 +54,27 @@ test("El reflejo sigue al mouse, se estabiliza y se apaga al salir", async ({ pa
   await expect(canvas).toHaveCSS("opacity", "0");
   await expect(canvas).toHaveAttribute("data-moving", "false");
   await illuminate(0.5);
+});
+
+test("La recarga conserva la sombra inicial mientras llegan las texturas", async ({ page }) => {
+  await page.goto("/#sobre-mi");
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/marco-micro.webp", async route => {
+    await gate;
+    await route.continue();
+  });
+  const pending = page.waitForRequest("**/marco-micro.webp");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await pending;
+  const image = page.locator(".profile-photo img");
+  try {
+    await image.evaluate(el => (el as HTMLImageElement).decode());
+    await expect(image).toHaveCSS("filter", "brightness(0.62)");
+    await image.screenshot({ path: "evidencias/luz/recarga.png" });
+  } finally {
+    release();
+  }
+  await expect(page.locator(".profile-photo")).toHaveAttribute("data-lit", "true");
+  await expect(image).toHaveCSS("filter", "none");
 });

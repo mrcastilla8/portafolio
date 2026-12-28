@@ -393,7 +393,9 @@ export default function ProjectCarousel3D({
     delete canvas.dataset.ready;
     delete canvas.dataset.moving;
     const error = () => {
-      if (!disposed && !portrait) callbacks.current.fail();
+      if (disposed) return;
+      if (portrait?.classList.contains("profile-photo")) portrait.dataset.lit = "true";
+      if (!portrait) callbacks.current.fail();
     };
     async function resize() {
       if (disposed || !host) return;
@@ -425,6 +427,11 @@ export default function ProjectCarousel3D({
           "/marco-normal.webp",
           "/marco-rugosidad.webp",
           "/marco-especular.webp",
+          "/marco-castilla.webp",
+          "/marco-oclusion.webp",
+          "/marco-dispersion.webp",
+          "/marco-zonas.webp",
+          "/marco-micro.webp",
         ]
       : portrait
       ? ["/marco.webp", "/relieve.webp"]
@@ -465,7 +472,7 @@ export default function ProjectCarousel3D({
       ),
     );
     textures.forEach((t, i) => {
-      if (photo ? i === 1 : !portrait || !i) t.colorSpace = SRGBColorSpace;
+      if (photo ? (i === 1 || i === 5) : !portrait || !i) t.colorSpace = SRGBColorSpace;
     });
     return () => {
       disposed = true;
