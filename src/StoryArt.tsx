@@ -1,3 +1,4 @@
+import { DataStory } from "./DataStory";
 import {
   PhoneCall,
   History,
@@ -147,6 +148,8 @@ function ImportRows({ step }: { step: number }) {
   );
 }
 export function StoryArt({ slug, step }: { slug: string; step: number }) {
+  if (slug === "bi-olist" || slug === "hm-fashion")
+    return <DataStory slug={slug} step={step} />;
   return (
     <div className="story-art" aria-hidden="true" data-step={step}>
       {slug === "marketing-crm" ? (

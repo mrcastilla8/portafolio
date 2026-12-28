@@ -28,9 +28,12 @@ Perfil publicado: https://github.com/mrcastilla8/mrcastilla8 (README y `assets/h
 - El perfil dice ETL de cuatro fuentes; verificar arquitectura y evidencia antes de presentar el número como resultado medido.
 - README de raíz no estuvo disponible en la inspección inicial: Codex debe recorrer archivos del repositorio y no inferir estados finales.
 
+## Casos de datos
+- [BI-OLIST](https://github.com/mrcastilla8/Proyecto-BI/commit/e26fcb57757fbc86997a0370a63b6868d2b768ce). Entrega académica de P01, P08, R01 y R10. La captura procede de `docs/nivel-2/evidencias/castilla/capturas/P01_ResumenEjecutivo.jpg`. El panel usa SSAS y DAX del equipo. Marco implementó el Data Mart y contrastó SQL y DAX en docs/nivel-2/evidencias/castilla/RESULTADOS_C03_C06.md. R01 y R10 se exportaron desde SSRS local.
+- [H&M Fashion Intelligence](https://github.com/mrcastilla8/Proyecto-Mineria/commit/03a98b46b9427c23eb14d09f278c1800fd6989ca). Contratos, plataforma y cliente compartido. Captura de la sección de asociaciones en Chrome sobre el código 74eda64c y las respuestas sintéticas de frontend/e2e/md2_interactions.spec.ts. No usar sus métricas como resultados científicos.
+
 ## Proyectos secundarios (sujetos a curaduría)
 - Wankas: https://github.com/mrcastilla8/deploy-wankas — ecommerce y administración, Next.js, Supabase, IA aplicada; revisar propiedad, participantes, alcance y estado desplegado.
-- BI Olist: https://github.com/mrcastilla8/Proyecto-BI — proyecto en desarrollo; README declara explícitamente ausencia de ejecución real SSIS/SSAS/Power BI. **No presentarlo como solución BI terminada**; podría omitirse de V1.
 - IA Othello: https://github.com/mrcastilla8/grupo02-proyecto-ia — investigar contribuciones y estado antes de publicar.
 
 ## Reglas editoriales de la ficha

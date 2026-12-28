@@ -32,6 +32,48 @@ export const approach = [
 
 type Step = [title: string, explanation: string];
 export const stories: Record<string, { title: string; steps: Step[] }> = {
+  "bi-olist": {
+    title: "Del archivo de pedidos al informe",
+    steps: [
+      [
+        "Extraer y registrar el lote",
+        "El paquete maestro de SSIS coordina los nueve CSV. En el ejemplo llegan dos pedidos y tres líneas de producto. Las filas entran primero en staging. El identificador de lote permite rastrear la fuente y los rechazos.",
+      ],
+      [
+        "Separar pedidos y artículos",
+        "La transformación valida las claves y carga el Data Mart. El pedido A tiene dos artículos de R$ 80 y R$ 40. Su entrega se registra una vez en FactPedidos y sus dos precios se conservan en FactDetallePedido.",
+      ],
+      [
+        "Calcular el ticket en DAX",
+        "El pedido B está cancelado. El modelo tabular conserva solo los artículos entregados y suma R$ 120. DISTINCTCOUNT cuenta una vez el pedido A. DIVIDE calcula R$ 120 por pedido. Dividir por líneas daría R$ 60 por artículo.",
+      ],
+      [
+        "Contrastar las dos salidas",
+        "Power BI muestra la medida calculada en SSAS. El informe R01 reproduce el agregado con SQL sobre el mismo periodo y región. Ambos deben devolver R$ 120. Si falla la carga, R10 permite revisar lotes y rechazos.",
+      ],
+    ],
+  },
+  "hm-fashion": {
+    title: "De la cesta a una regla de compra",
+    steps: [
+      [
+        "Agrupar por cliente y día",
+        "Cada cesta reúne categorías únicas de una persona en un día. Dos camisetas en la misma compra cuentan una vez. En este ejemplo hay diez cestas, cuatro con camiseta y cinco con pantalón.",
+      ],
+      [
+        "Encontrar coincidencias",
+        "Buscamos la regla camiseta → pantalón. Tres de las diez cestas contienen ambas categorías. Ese 30 % es el soporte. Apriori y FP-Growth identifican conjuntos frecuentes antes de que el usuario abra la aplicación.",
+      ],
+      [
+        "Cambiar el denominador",
+        "Ahora miramos solo las cuatro cestas con camiseta. Tres incluyen pantalón, así que la confianza es del 75 %. En el conjunto completo, el pantalón aparece en el 50 %. Al dividir 75 % entre 50 % obtenemos un lift de 1,5.",
+      ],
+      [
+        "Comparar reglas en la interfaz",
+        "La API filtra reglas precalculadas según las categorías elegidas. Invertir la dirección conserva el soporte, pero cambia la confianza. De las cinco cestas con pantalón, tres tienen camiseta. La confianza baja al 60 %.",
+      ],
+    ],
+  },
   "live-whisper": {
     title: "Del audio a los subtítulos",
     steps: [

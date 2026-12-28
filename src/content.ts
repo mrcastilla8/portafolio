@@ -37,7 +37,12 @@ export interface Project {
   architecture: string;
   decision: string;
   challenge: string;
-  image: { width: number; height: number; alt: string; caption: string };
+  image: {
+    width: number;
+    height: number;
+    alt: string;
+    caption: string;
+  };
   sources: Link[];
 }
 
@@ -46,6 +51,282 @@ const crm = profile.github + "/Marketing-CRM";
 const sgpi = profile.github + "/JP-SAC";
 const g6 = "https://github.com/Taller-SW-Web/G6-Productos-Ofertas-";
 const backend = g6 + "backend";
+const bi = profile.github + "/Proyecto-BI";
+const hm = profile.github + "/Proyecto-Mineria";
+const delivery =
+  bi +
+  "/blob/e26fcb57757fbc86997a0370a63b6868d2b768ce/docs/nivel-2/evidencias/castilla/ENTREGA_INTEGRACION.md";
+const report = bi + "/commit/e26fcb57757fbc86997a0370a63b6868d2b768ce";
+const audit = bi + "/commit/659378586ef3b8821330d03a074569e1dd04aba7";
+const views = hm + "/commit/03a98b46b9427c23eb14d09f278c1800fd6989ca";
+const review = hm + "/commit/ad291f7bfb8275203d1382d52b1d20fdfba82cab";
+const cards = hm + "/commit/74eda64c219252b19309d5617d56c477ae0443e3";
+
+const biFiles = bi + "/blob/03c64af14ebe0a0b94d3beaa6bfa8ae1ece6cf6c/";
+const hmFiles = hm + "/blob/74eda64c219252b19309d5617d56c477ae0443e3/";
+const mart = bi + "/commit/eab5601669682fa11dbb1037deda287469de1652";
+const retries = bi + "/commit/3efa7b170544439c4b1308b8b4188d8b9ba65aa3";
+const checks =
+  biFiles + "docs/nivel-2/evidencias/castilla/RESULTADOS_C03_C06.md";
+const contract = hm + "/commit/443e9bbc7e879194076933c3369046eccd8bfaa5";
+const platform = hm + "/commit/c3e43d6f967f945c16eff7e91cd8556eeaa8e494";
+const client = hm + "/commit/f9a58fedfc2a2f4361f0c8507dc6a58b63540966";
+const dataProjects: Project[] = [
+  {
+    slug: "bi-olist",
+    name: "BI-OLIST",
+    category: "Inteligencia de negocios",
+    repo: bi,
+    stack: "SQL Server · SSIS · SSAS Tabular · DAX · Power BI Live · SSRS",
+    technologies: ["SQL Server", "DAX", "Power BI"],
+    summary:
+      "Convierte nueve archivos de comercio electrónico en un panel de ventas y entregas con informes de gerencia y auditoría.",
+    highlight:
+      "Diseñé el Data Mart en SQL Server y concilié las medidas DAX con mis informes de SSRS y el panel de Power BI.",
+    problem:
+      "Si un pedido contiene tres artículos, ¿cómo sumar sus precios sin contar tres entregas?",
+    solution:
+      "En Olist separamos las líneas de venta de las cabeceras de pedido y contrastamos los resultados de Power BI con consultas SQL independientes.",
+    context:
+      "Los archivos de Olist describen compras, productos, pagos, reseñas y entregas con distinta granularidad. Cruzar artículos y pagos directamente puede multiplicar filas. Además, una compra sin artículos asociados sigue contando como pedido.",
+    role: "Definí los contratos de datos, implementé el esquema SQL y los controles de carga. Después construí el resumen ejecutivo y el centro de informes en Power BI, y los informes R01 y R10 en SSRS.",
+    team: "El equipo desarrolló los paquetes SSIS, el modelo tabular con sus ocho medidas DAX y el panel maestro. Verifiqué las medidas contra SQL antes de integrar mis páginas.",
+    contributions: [
+      {
+        title: "Contratos y Data Mart",
+        detail:
+          "Perfilé los CSV y definí las claves y reglas de carga. Separé los esquemas stg, dw y audit. En el almacén, seis dimensiones describen fechas, clientes, productos, vendedores y las dos geografías.",
+        evidence: [
+          ["DDL del Data Mart", mart],
+          [
+            "Perfilado de CSV",
+            bi + "/commit/7f56ac0a6851eb4a7a1e6b8998dc881d479388dc",
+          ],
+        ],
+      },
+      {
+        title: "Reintentos trazables",
+        detail:
+          "Registré el archivo, su huella y la versión del contrato por lote. Definí cómo recuperar una carga interrumpida y conservar el motivo de rechazo de cada fila sin duplicar la carga.",
+        evidence: [["Control de lotes", retries]],
+      },
+      {
+        title: "Medidas compartidas y resumen ejecutivo",
+        detail:
+          "Conecté P01 en vivo a SSAS sin crear medidas locales. Contrasté los ocho indicadores con SQL para el histórico, 2017, São Paulo, la intersección de ambos filtros y un año sin ventas.",
+        evidence: [
+          ["Conciliación SQL y DAX", checks],
+          ["Página P01", report],
+        ],
+      },
+      {
+        title: "Centro de informes y gerencia",
+        detail:
+          "Organicé en P08 los accesos a diez informes por área. En R01 pasé las fechas y el estado del cliente a dos consultas separadas, una para cabeceras y otra para detalle. Validé las exportaciones en el servidor local.",
+        evidence: [
+          ["Navegación P08", delivery],
+          [
+            "Consultas de R01",
+            biFiles + "reporting-services/datasets/R01_ResumenDetalle.sql",
+          ],
+        ],
+      },
+      {
+        title: "Auditoría de la ETL",
+        detail:
+          "En R10 ordené los lotes por fuente, inicio e identificador con ROW_NUMBER. Así se distingue la ejecución más reciente del intervalo de los registros anteriores, sin interpretar cada carga histórica como un reintento.",
+        evidence: [["Auditoría R10", audit]],
+      },
+    ],
+    architecture:
+      "El paquete maestro de SSIS coordina nueve cargas a staging. Otro paquete ejecuta dw.usp_CargarOlist en una transacción. Desde el Data Mart salen dos rutas independientes. Power BI consulta SSAS en vivo y SSRS ejecuta SQL sobre el almacén y la auditoría.",
+    diagram: [
+      {
+        name: "CSV → staging",
+        tech: "SSIS · stg",
+        connection: "Los paquetes leen los CSV y registran lotes y rechazos.",
+        work: "Definí el contrato de reintento y la trazabilidad por archivo.",
+        proof: "Control de lotes",
+      },
+      {
+        name: "Data Mart",
+        tech: "SQL Server",
+        connection: "La transformación carga dimensiones, pedidos y artículos.",
+        work: "Separé los hechos por granularidad y definí sus claves.",
+        proof: "DDL del Data Mart",
+      },
+      [
+        {
+          name: "Power BI",
+          tech: "SSAS · DAX",
+          connection: "Las medidas responden a los filtros del panel.",
+          work: "Concilié las ocho medidas y construí P01 y P08.",
+          proof: "Conciliación SQL y DAX",
+        },
+        {
+          name: "SSRS",
+          tech: "SQL · RDL",
+          connection: "R01 lee los hechos y R10 consulta la auditoría.",
+          work: "Implementé R01 y R10 y corregí el orden de los lotes.",
+          proof: "Auditoría R10",
+        },
+      ],
+    ],
+    decision:
+      "El ticket medio divide las ventas de artículos entregados entre los pedidos distintos que contienen esos artículos. Los pedidos cancelados o sin líneas están en el total general, pero usarlos como denominador reduciría artificialmente el ticket.",
+    challenge:
+      "Para medir puntualidad hay que excluir las entregas sin fechas válidas. La medida compara la fecha real y la estimada solo en los pedidos elegibles. Cuando el filtro deja el conjunto vacío, el panel debe distinguir la ausencia de datos de una tasa del cero por ciento.",
+    result:
+      "El histórico conciliado contiene 99.441 pedidos y 112.650 líneas de detalle. De los pedidos, 96.478 entregados con artículos aportan R$ 13.221.498,11 en ventas sin flete. R01 y R10 se ejecutaron y exportaron en SSRS 2022 local.",
+    image: {
+      width: 1024,
+      height: 552,
+      alt: "Resumen ejecutivo de Olist con filtros, evolución mensual de ventas y pedidos entregados con demora.",
+      caption:
+        "Power BI · P01, resumen ejecutivo con datos históricos de Olist.",
+    },
+    sources: [
+      ["Ingesta SSIS", biFiles + "ssis/ingesta/README.md"],
+      ["Transformación SQL", biFiles + "ssis/transformaciones/sql/cargar.sql"],
+      ["Modelo y DAX", biFiles + "ssas/BI_OLIST_Tabular/Model.bim"],
+      ["Resultados de SSAS", biFiles + "ssas/README.md"],
+      ["Validación y exportaciones", checks],
+      [
+        "R01 · Gerencia (PDF)",
+        biFiles +
+          "docs/nivel-2/evidencias/castilla/exportaciones/R01_Historico.pdf",
+      ],
+      [
+        "R10 · Auditoría (PDF)",
+        biFiles +
+          "docs/nivel-2/evidencias/castilla/exportaciones/R10_AuditoriaETL.pdf",
+      ],
+      ["Informe R10", audit],
+    ],
+  },
+  {
+    slug: "hm-fashion",
+    name: "H&M Fashion Intelligence",
+    category: "Minería de datos",
+    repo: hm,
+    stack: "Next.js · TypeScript · FastAPI · OpenAPI · ECharts · Python",
+    technologies: ["Next.js", "FastAPI", "ECharts"],
+    summary:
+      "Explora las compras históricas de H&M mediante segmentación de clientes, reglas de asociación, pronósticos y búsqueda de prendas similares.",
+    highlight:
+      "Definí los contratos de la API e integré los cuatro análisis en una interfaz con gráficos y resultados verificables.",
+    problem:
+      "¿Qué prendas aparecen juntas en una compra y cuáles se parecen por su descripción?",
+    solution:
+      "La aplicación separa esas preguntas y permite revisar los datos, el método y los límites de cada respuesta.",
+    context:
+      "Trabajamos con el catálogo y las compras históricas de H&M entre 2018 y 2020. El reto de integración era presentar cuatro análisis con unidades distintas, desde una cesta diaria hasta una serie temporal, sin perder el origen de cada resultado.",
+    role: "Definí los contratos de la plataforma, construí el cliente de la API y los gráficos compartidos. Integré las vistas de los cuatro módulos y ajusté la lectura de las reglas y la comparación de prendas.",
+    team: "El equipo preparó los datos, entrenó y evaluó los modelos y exportó los artefactos que consumen los servicios. El proyecto es académico e independiente de H&M.",
+    contributions: [
+      {
+        title: "Contratos antes de integrar",
+        detail:
+          "Fijé las quince operaciones de la API y los formatos de error. Cada módulo pudo desarrollar su servicio y su vista contra el mismo contrato, con metadatos para la fuente, el periodo y las limitaciones.",
+        evidence: [["Contrato OpenAPI", contract]],
+      },
+      {
+        title: "Servicios independientes",
+        detail:
+          "Monté la aplicación FastAPI para descubrir los módulos por separado. Si falta una dependencia científica, el servicio puede informar qué módulo está indisponible y conservar las demás consultas.",
+        evidence: [
+          ["Montaje de módulos", platform],
+          [
+            "Disponibilidad parcial",
+            hm + "/commit/08b07e385de01df017d22de077c33e1b663fc6fd",
+          ],
+        ],
+      },
+      {
+        title: "Validación y gráficos",
+        detail:
+          "Implementé un cliente que valida las respuestas con Ajv antes de dibujarlas. Los gráficos compartidos conservan los valores ausentes como huecos en la serie. La vista distingue una consulta vacía de un error de servicio.",
+        evidence: [["Cliente y gráficos", client]],
+      },
+      {
+        title: "Reglas de asociación",
+        detail:
+          "Ajusté la vista para que se pueda seleccionar una cesta, cambiar de regla y contrastar confianza, soporte y lift. Cubrí la interacción con pruebas de navegador que usan respuestas sintéticas.",
+        evidence: [
+          ["Métricas y pruebas", cards],
+          ["Revisión de interfaz", review],
+        ],
+      },
+      {
+        title: "Similitud de artículos",
+        detail:
+          "Integré las fotos de la prenda de referencia y sus cinco vecinas. La imagen ayuda a revisar el resultado. El modelo calcula la distancia entre descripciones de texto.",
+        evidence: [
+          ["Portada y módulos", views],
+          ["Fichas de prendas", cards],
+        ],
+      },
+    ],
+    architecture:
+      "Next.js envía las consultas a FastAPI. Cada módulo lee los artefactos que necesita y devuelve datos y metadatos bajo un contrato común. El cliente valida la respuesta antes de actualizar la tabla, la gráfica o las fichas.",
+    diagram: [
+      {
+        name: "Consulta",
+        tech: "Next.js",
+        connection: "La vista define una cesta, perfil, periodo o artículo.",
+        work: "Organicé las cuatro consultas por pregunta de análisis.",
+        proof: "Portada y módulos",
+      },
+      {
+        name: "API",
+        tech: "FastAPI · OpenAPI",
+        connection: "Cada servicio consulta sus artefactos locales.",
+        work: "Definí los contratos y el montaje independiente de los módulos.",
+        proof: "Contrato OpenAPI",
+      },
+      [
+        {
+          name: "Validación",
+          tech: "Ajv",
+          connection: "El cliente comprueba el esquema y los metadatos.",
+          work: "Separé errores de contrato y resultados vacíos.",
+          proof: "Cliente y gráficos",
+        },
+        {
+          name: "Resultados",
+          tech: "ECharts · React",
+          connection: "Las vistas muestran reglas, series y fichas de prendas.",
+          work: "Integré métricas comparables y fichas con fotos.",
+          proof: "Métricas y pruebas",
+        },
+      ],
+    ],
+    decision:
+      "Separé la preparación de modelos de la consulta. Al elegir dos categorías, la API filtra reglas ya calculadas con Apriori y FP-Growth. No necesita volver a recorrer el historial de compras en cada interacción.",
+    challenge:
+      "Una regla con mucha confianza puede describir una categoría que ya era frecuente. Por eso la interfaz presenta también el soporte y el lift. Una asociación describe compras observadas y no demuestra causalidad.",
+    result:
+      "Integré el recorrido desde la selección de categorías hasta el cambio de regla y la comparación de métricas. La captura corresponde a la interfaz real ejecutada con respuestas sintéticas de la prueba de navegador. Reproducir los resultados científicos requiere los artefactos privados del equipo.",
+    image: {
+      width: 1472,
+      height: 1091,
+      alt: "Interfaz real de asociaciones con selector de cesta, métricas y dos reglas de prueba.",
+      caption:
+        "H&M · Módulo de asociaciones en ejecución local con datos sintéticos de prueba.",
+    },
+    sources: [
+      [
+        "Prueba de la captura",
+        hmFiles + "frontend/e2e/md2_interactions.spec.ts",
+      ],
+      ["Segmentación", hmFiles + "backend/app/modules/md1/model.py"],
+      ["Reglas", hmFiles + "backend/app/modules/md2/provider.py"],
+      ["Pronóstico", hmFiles + "backend/app/modules/md3/service.py"],
+      ["Similitud", hmFiles + "backend/app/modules/md4/engine.py"],
+      ["Integración", client],
+    ],
+  },
+];
 export const projects: Project[] = [
   {
     slug: "live-whisper",
@@ -708,6 +989,7 @@ export const projects: Project[] = [
       ["Evidencias de Azure Chile", g6 + "docs/pull/168"],
     ],
   },
+  ...dataProjects,
 ];
 export const casePath = (project: Project) =>
   "/proyectos/" + project.slug + "/";

@@ -1,3 +1,4 @@
+import { DataEvidence } from "./DataStory";
 import Guide from "./Guide";
 import { useStage, type Motion } from "./useStage";
 import { Carousel } from "./Carousel";
@@ -484,6 +485,7 @@ export function Study({ project: p }: { project: Project }) {
         </div>
       </div>
       <Guide project={p} />
+      <DataEvidence slug={p.slug} />
       <Capture project={p} large />
       <div className="reading engineering">
         <small>Ingeniería</small>

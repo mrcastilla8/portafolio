@@ -89,6 +89,54 @@
         "fuentes ETL y cifras",
         "capturas/diagrama propio"
       ]
+    },
+    {
+      "category": [
+        "Inteligencia de negocios"
+      ],
+      "summary": "El equipo analizó ventas y entregas de la plataforma de comercio electrónico Olist.",
+      "sourceUrl": "https://github.com/mrcastilla8/Proyecto-BI",
+      "slug": "bi-olist",
+      "title": "BI-OLIST",
+      "tech": [
+        "SQL Server",
+        "SSIS",
+        "SSAS",
+        "Power BI",
+        "SSRS",
+        "DAX"
+      ],
+      "demoUrl": null,
+      "roleClaim": "Implementé el Data Mart, los controles y las páginas P01 y P08. Concilié SQL y DAX y publiqué R01 y R10 en SSRS local.",
+      "evidenceToVerify": [
+        "https://github.com/mrcastilla8/Proyecto-BI/commit/e26fcb57757fbc86997a0370a63b6868d2b768ce",
+        "https://github.com/mrcastilla8/Proyecto-BI/commit/eab5601669682fa11dbb1037deda287469de1652",
+        "https://github.com/mrcastilla8/Proyecto-BI/commit/659378586ef3b8821330d03a074569e1dd04aba7"
+      ]
+    },
+    {
+      "category": [
+        "Minería de datos"
+      ],
+      "summary": "El equipo reunió cuatro análisis del historial de compras de H&M en un prototipo académico independiente.",
+      "sourceUrl": "https://github.com/mrcastilla8/Proyecto-Mineria",
+      "slug": "hm-fashion",
+      "title": "H&M Fashion Intelligence",
+      "tech": [
+        "Next.js",
+        "TypeScript",
+        "FastAPI",
+        "SBERT",
+        "OpenAPI",
+        "ECharts"
+      ],
+      "demoUrl": null,
+      "roleClaim": "Definí los contratos e integré la plataforma, el cliente y las vistas de los cuatro módulos.",
+      "evidenceToVerify": [
+        "https://github.com/mrcastilla8/Proyecto-Mineria/commit/03a98b46b9427c23eb14d09f278c1800fd6989ca",
+        "https://github.com/mrcastilla8/Proyecto-Mineria/commit/443e9bbc7e879194076933c3369046eccd8bfaa5",
+        "https://github.com/mrcastilla8/Proyecto-Mineria/commit/f9a58fedfc2a2f4361f0c8507dc6a58b63540966"
+      ]
     }
   ],
   "secondaryCandidates": [
@@ -96,11 +144,6 @@
       "name": "Wankas E-Commerce",
       "sourceUrl": "https://github.com/mrcastilla8/deploy-wankas",
       "publicationStatus": "pendiente de validación de aportes y permisos"
-    },
-    {
-      "name": "Proyecto BI Olist",
-      "sourceUrl": "https://github.com/mrcastilla8/Proyecto-BI",
-      "publicationStatus": "no mostrar como sistema terminado; README indica bootstrap"
     }
   ]
 }

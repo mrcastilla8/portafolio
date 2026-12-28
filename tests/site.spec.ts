@@ -129,7 +129,9 @@ for (const [width, height, name] of [
 test("contenido sin JavaScript", async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto("/");
-  await expect(page.locator(".collection article")).toHaveCount(4);
+  await expect(page.locator(".collection article")).toHaveCount(
+    projects.length,
+  );
   await expect(page.locator(".pendant img")).toBeVisible();
   for (const p of projects) {
     await page.goto("/");
@@ -218,7 +220,12 @@ for (const project of projects) {
           panel.getByRole("link", { name: node.proof }),
         ).toHaveAttribute("href", /^https:\/\/github.com\//);
       }
-      await page.getByRole("button", { name: "Interfaz", exact: true }).click();
+      await page
+        .getByRole("button", {
+          name: "Interfaz",
+          exact: true,
+        })
+        .click();
       await page.evaluate(() => document.fonts.ready);
       expect(
         await page.evaluate(
@@ -294,7 +301,9 @@ test("Ampliar en portada, leer a tamaño real y recuperar la posición", async (
     await link.evaluate((el) => el.scrollIntoView({ block: "center" }));
     const before = await page.evaluate(() => scrollY);
     await link.locator("img").tap();
-    const viewer = page.getByRole("dialog", { name: "Captura de " + p.name });
+    const viewer = page.getByRole("dialog", {
+      name: "Captura de " + p.name,
+    });
     await expect(viewer).toBeVisible();
     await expect(page).toHaveURL("/");
     const img = viewer.locator("img");
