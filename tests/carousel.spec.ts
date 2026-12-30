@@ -22,6 +22,8 @@ test("Carrusel 2D circular, teclado, sesión y arrastre", async ({ page }) => {
   await next.press("Home");
   await next.press("ArrowLeft");
   await expect(page.locator(".meter")).toHaveText("06/06");
+  await expect(page.locator(".pages")).not.toHaveText(/\d/);
+  await expect(page.locator(".progress")).toHaveCSS("clip-path", "inset(50%)");
   await next.press("ArrowRight");
   await drag(page, 0.07);
   await expect(page.locator(".meter")).toHaveText("01/06");
