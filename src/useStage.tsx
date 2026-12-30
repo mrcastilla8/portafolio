@@ -220,7 +220,12 @@ export function useStage(project: Project, shared?: Motion) {
       // Conservar el colgante mientras apenas asoma el carrusel.
       const reserveForPortrait =
         portraitVisible && navigator.maxTouchPoints > 0 && stageRatio < 0.2;
-      const showArt = !!art && artVisible && allowed && !document.hidden;
+      const showArt =
+        !!art &&
+        artVisible &&
+        !(solo && inside && stageRatio >= 0.35) &&
+        allowed &&
+        !document.hidden;
       const show =
         !showArt &&
         inside &&
@@ -375,6 +380,7 @@ export function useStage(project: Project, shared?: Motion) {
       {["Interfaz", "Arquitectura", "Mi contribución"].map((name, i) => (
         <button
           key={name}
+          id={i === 1 ? "vista-arquitectura" : undefined}
           aria-pressed={mode === i}
           onClick={(event) => {
             setMode(i);

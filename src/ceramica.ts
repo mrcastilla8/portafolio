@@ -72,7 +72,7 @@ function ceramic(root: Group) {
         const fabric = mat.name === "fabric";
         const tile = fabric ? knit : clay;
         mat.envMap = environment;
-        mat.envMapIntensity = 0.57;
+        mat.envMapIntensity = 0.41;
         if (tile) {
           mat.map = mat.roughnessMap = tile.tone;
           mat.normalMap = tile.normal;

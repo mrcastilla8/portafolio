@@ -202,6 +202,16 @@ export function Sculpture({
                 </a>
               ))}
           </div>
+          <a
+            href="#arquitectura"
+            onClick={() => {
+              const tab = document.getElementById("vista-arquitectura");
+              tab?.click();
+              tab?.focus({ preventScroll: true });
+            }}
+          >
+            Ver diagrama de arquitectura ↓
+          </a>
           {slug === "productos-ofertas" && (
             <p>
               Las fichas ilustran el ahorro del combo. No representan precios

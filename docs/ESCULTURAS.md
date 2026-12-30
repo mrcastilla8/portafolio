@@ -62,3 +62,11 @@ Lighthouse móvil en la portada experimental local con Chrome sin GPU, una muest
 [Vista conjunta de los seis modelos](../evidencias/ceramica.png) obtenida de los renders de Three.js con el tema oscuro. El visor utiliza los materiales del GLB con iluminación HDR. El acabado de estudio en Cycles y la aproximación interactiva difieren por el transporte de luz, las sombras y la cámara.
 
 Las cifras de laboratorio anteriores corresponden al prototipo previo a los GLB y a las sombras. La onda usa ahora piezas independientes de Blender. Sigue pendiente medir el rendimiento en un móvil físico.
+
+## Luz de estudio y diagramas
+
+La vista de esculturas ajusta la exposición y el mapeo de tonos AgX mientras está montada. Una luz principal alta, una de contorno, el ambiente y el panorama HDR iluminan las piezas. Un plano transparente recibe las sombras y suaviza sus bordes al llegar al límite del visor. Al liberar el lienzo se restauran la exposición, las sombras y el mapeo de tonos para los demás visores.
+
+El enlace «Ver diagrama de arquitectura» abre la pestaña Arquitectura de cada caso. El diagrama conserva los modelos originales de Three.js en Arquitectura y Mi contribución. Cuando el lienzo no está disponible o no ha terminado de dibujarse, se muestran imágenes con fondo transparente de esos mismos modelos. Los textos y las evidencias siguen siendo HTML.
+
+Para rehacer los siete iconos, iniciar la vista previa y ejecutar `node scripts/render-diagramas.mjs http://127.0.0.1:4194`. El script recorre los seis casos en serie y comprueba que cada recorte tenga contenido y transparencia. Recompilar después de regenerar los recursos.

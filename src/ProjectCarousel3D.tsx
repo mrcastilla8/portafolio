@@ -241,6 +241,7 @@ function Screens({
     const labels = technical
       ? canvas.closest(".stage")!.querySelectorAll<HTMLElement>(".model-slot")
       : null;
+    canvas.toggleAttribute("data-diagram", !!labels?.length && !!area?.height);
     models.current.forEach((g, i) => {
       g.visible = technical;
       if (!area || !labels?.[i]) return;
@@ -373,6 +374,7 @@ export default function ProjectCarousel3D({
     let mounted = false;
     delete canvas.dataset.ready;
     delete canvas.dataset.moving;
+    delete canvas.dataset.diagram;
     const error = () => {
       if (disposed) return;
       if (portrait?.classList.contains("profile-photo"))

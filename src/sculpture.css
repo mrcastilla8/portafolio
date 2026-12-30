@@ -20,7 +20,7 @@
   cursor: grab;
   user-select: none;
   background:
-    radial-gradient(ellipse 41% 7% at 50% 87%, #02091759, transparent),
+    radial-gradient(ellipse 42% 9% at 50% 87%, #02091733, transparent),
     radial-gradient(ellipse at 40% 50%, #e8d1b520, transparent 70%);
   overflow: hidden;
   isolation: isolate;
@@ -170,7 +170,7 @@
 }
 [data-esculturas] .sculpture .art canvas,
 [data-esculturas] .sculpture .art img {
-  filter: drop-shadow(6px 16px 10px #030c1d38);
+  filter: none;
 }
 [data-esculturas] .hero h1 em,
 [data-esculturas] #contacto h2,

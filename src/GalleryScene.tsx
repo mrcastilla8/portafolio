@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
+  AgXToneMapping,
+  Mesh,
+  PlaneGeometry,
+  ShadowMaterial,
   DirectionalLight,
   HemisphereLight,
   Raycaster,
@@ -34,15 +38,56 @@ export function GalleryScene({
   canvas: HTMLCanvasElement;
   slug: string;
 }) {
+  // El suelo recibe sombras sin tapar el fondo editorial del tema.
+  const floor = useMemo(() => {
+    const heights: Record<string, number> = {
+      "live-whisper": 1.32,
+      "hm-fashion": 1.65,
+      "marketing-crm": 1.5,
+      sgpi: 1.72,
+      "bi-olist": 1.39,
+      "productos-ofertas": 1.57,
+    };
+    const mesh = new Mesh(
+      new PlaneGeometry(18, 18),
+      new ShadowMaterial({
+        color: 0x060f21,
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    const resolution = new Vector2();
+    mesh.onBeforeRender = (renderer) => {
+      renderer.getDrawingBufferSize(resolution);
+    };
+    mesh.material.onBeforeCompile = (shader) => {
+      shader.uniforms.viewportSize = { value: resolution };
+      shader.fragmentShader =
+        "uniform vec2 viewportSize;\n" +
+        shader.fragmentShader.replace(
+          "#include <tonemapping_fragment>",
+          `
+          vec2 edge=1.0-abs(2.0*gl_FragCoord.xy/viewportSize-1.0);
+          gl_FragColor.a*=smoothstep(0.,.28,min(edge.x,edge.y));
+          #include <tonemapping_fragment>
+        `,
+        );
+    };
+    mesh.receiveShadow = true;
+    mesh.rotation.x = -Math.PI / 2 + 0.235;
+    const h = heights[slug] ?? 1.6;
+    mesh.position.set(0, -h * Math.cos(0.235), -h * Math.sin(0.235));
+    return mesh;
+  }, [slug]);
   const lights = useMemo(() => {
-    const key = new DirectionalLight(0xffefdf, 2.82);
-    key.position.set(-5, 4, 4);
+    const key = new DirectionalLight(0xffefdf, 3.55);
+    key.position.set(-5, 6, 4.2);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.normalBias = 0.012;
     key.shadow.bias = -0.0004;
-    key.shadow.radius = 3;
-    key.shadow.intensity = 0.71;
+    key.shadow.radius = 14;
+    key.shadow.intensity = 0.84;
     Object.assign(key.shadow.camera, {
       left: -3.6,
       right: 3.6,
@@ -52,8 +97,8 @@ export function GalleryScene({
       far: 16,
     });
     key.shadow.camera.updateProjectionMatrix();
-    const rim = new DirectionalLight(0xffdfbb, 0.29);
-    rim.position.set(3, 3, -4);
+    const rim = new DirectionalLight(0xffe7cd, 1.02);
+    rim.position.set(1, 4, -2);
     return [new HemisphereLight(0xfff7eb, 0x926e5b, 1.2), key, rim];
   }, []);
   const invalidate = useThree((s) => s.invalidate);
@@ -79,6 +124,10 @@ export function GalleryScene({
         }
       })
       .catch(fallback);
+    const previousTone = gl.toneMapping,
+      previousExposure = gl.toneMappingExposure;
+    gl.toneMapping = AgXToneMapping;
+    gl.toneMappingExposure = 1.65;
     const old = gl.shadowMap.enabled;
     gl.shadowMap.enabled = true;
     return () => {
@@ -86,9 +135,13 @@ export function GalleryScene({
       window.clearTimeout(timeout);
       delete canvas.dataset.finish;
       gl.shadowMap.enabled = old;
+      gl.toneMapping = previousTone;
+      gl.toneMappingExposure = previousExposure;
+      floor.geometry.dispose();
+      floor.material.dispose();
       for (const light of lights) light.dispose();
     };
-  }, [gl, lights, model, canvas, invalidate]);
+  }, [gl, lights, model, canvas, invalidate, floor]);
   const state = useRef({
     visible: false,
     time: 0,
@@ -182,16 +235,21 @@ export function GalleryScene({
       0,
       Math.max(9, 14 / aspect) + 0.8 * (1 - e) - travel * 0.48,
     );
-    lights[1].position.x = -4 + travel * 2;
+    lights[1].position.x = -5 + travel * 1.4;
     camera.rotation.set(0, 0, 0);
     cameraRef.current.fov = 27;
     cameraRef.current.updateProjectionMatrix();
     const dark = document.documentElement.dataset.tema === "oscuro";
-    lights[0].intensity = dark ? 0.48 : 0.68;
+    lights[0].intensity = dark ? 0.41 : 0.59;
 
-    model.root.rotation.set(0.11, m.angle + 0.055 * Math.sin(t * 0.78), 0);
+    floor.material.opacity = dark ? 0.52 : 0.24;
+    model.root.rotation.set(
+      0.235,
+      m.angle + 0.065 + 0.055 * Math.sin(t * 0.78),
+      0,
+    );
     model.root.scale.setScalar(
-      slug === "live-whisper" ? 0.84 : slug === "productos-ofertas" ? 0.94 : 1,
+      slug === "live-whisper" ? 0.84 : slug === "productos-ofertas" ? 0.877 : 1,
     );
     if (slug === "sgpi" && (s === 0 || s === 1))
       model.root.scale.multiplyScalar(1.035);
@@ -225,6 +283,7 @@ export function GalleryScene({
       {lights.map((l) => (
         <primitive key={l.uuid} object={l} />
       ))}
+      <primitive object={floor} />
       <primitive object={model.root} />
     </>
   );

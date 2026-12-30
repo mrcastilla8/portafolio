@@ -364,8 +364,16 @@ html:has(.viewer[open]) {
   font: 600 15px monospace;
   color: var(--ink);
 }
-.exhibit[data-live="true"]:not([data-mode="0"]) .model-slot {
-  color: transparent;
+.model-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.exhibit[data-live="true"]
+  .stage:has(.stage-slot canvas[data-diagram]:not([hidden]))
+  .model-slot
+  img {
+  visibility: hidden;
 }
 .piece small {
   text-transform: none;

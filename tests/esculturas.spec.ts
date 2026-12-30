@@ -46,6 +46,20 @@ test("las seis obras conservan el panel sin movimiento ni WebGL", async ({
         /^https:/,
       );
     }
+    await page.locator('.art-info a[href="#arquitectura"]').click();
+    await expect(page.locator("#vista-arquitectura")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    const icons = page.locator(".model-slot img:visible");
+    await expect(icons).toHaveCount(project.diagram.flat().length);
+    await expect
+      .poll(() =>
+        icons.evaluateAll((nodes) =>
+          nodes.every((el) => (el as HTMLImageElement).naturalWidth === 116),
+        ),
+      )
+      .toBe(true);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -98,6 +112,12 @@ test("esculturas con WebGL, pausa, selección y regreso", async ({
       await expect(art).toHaveAttribute("data-angle", "0.35");
       await page.locator(".art-tools").getByText("Restablecer").click();
       await expect(art).toHaveAttribute("data-choice", "-1");
+      await page.locator('.art-info a[href="#arquitectura"]').click();
+      const diagram = page.locator(".stage-slot canvas[data-diagram]");
+      await expect(diagram).toBeVisible({ timeout: 15000 });
+      await expect(page.locator(".model-slot img").first()).toBeHidden();
+      await page.locator(".perspectives button").last().click();
+      await expect(diagram).toBeVisible();
     }
     await page.route("**/algodon-normal.ktx2", (route) => route.abort());
     await page.goto("/proyectos/hm-fashion/?esculturas=1");

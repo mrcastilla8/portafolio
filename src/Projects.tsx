@@ -311,10 +311,17 @@ function Architecture({
                         defaultChecked={i === 0 && j === 0}
                         aria-describedby={id}
                       />
-                      <span className="model-slot" aria-hidden="true">
-                        {String(
-                          project.diagram.flat().indexOf(node) + 1,
-                        ).padStart(2, "0")}
+                      <span
+                        className="model-slot"
+                        data-model={node.model}
+                        aria-hidden="true"
+                      >
+                        <img
+                          alt=""
+                          width="58"
+                          height="58"
+                          src={"/diagramas/" + node.model + ".webp"}
+                        />
                       </span>
                       <span>
                         {node.name}
