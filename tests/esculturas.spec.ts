@@ -1,19 +1,37 @@
 import { expect, test } from "@playwright/test";
 
-test("el experimento se activa por sesión y conserva las rutas originales", async ({
+test("las esculturas son la vista inicial y se puede elegir la clásica por sesión", async ({
   page,
 }) => {
   const root = page.locator("html");
   await page.goto("/");
-  await expect(root).not.toHaveAttribute("data-esculturas", "true");
-  await page.goto("/?esculturas=1");
   await expect(root).toHaveAttribute("data-esculturas", "true");
-  await page.goto("/proyectos/live-whisper/");
-  await expect(root).toHaveAttribute("data-esculturas", "true");
-  await expect(page.locator("h1")).toContainText("Live Whisper");
+  await expect(page.locator(".preview .art")).toBeVisible();
   await page.goto("/?esculturas=0");
-  await page.reload();
+  await page.goto("/proyectos/live-whisper/");
   await expect(root).not.toHaveAttribute("data-esculturas", "true");
+  await expect(page.locator(".detail .art")).toBeHidden();
+  await page.goto("/?esculturas=1");
+  await page.goto("/proyectos/live-whisper/");
+  await expect(page.locator(".detail .art")).toBeVisible();
+});
+test("sin almacenamiento se respeta la URL y se usa 3D por defecto", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "sessionStorage", {
+      get() {
+        throw new Error("bloqueado");
+      },
+    }),
+  );
+  await page.goto("/?esculturas=0");
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-esculturas",
+    "true",
+  );
+  await page.goto("/");
+  await expect(page.locator(".preview .art")).toBeVisible();
 });
 
 import { chromium } from "@playwright/test";
@@ -25,7 +43,7 @@ test("las seis obras conservan el panel sin movimiento ni WebGL", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
   for (const project of projects) {
-    await page.goto(casePath(project) + "?esculturas=1");
+    await page.goto(casePath(project));
     const art = page.locator(".art");
     await art.scrollIntoViewIfNeeded();
     await expect(art.locator("img:visible")).toHaveCount(1);
@@ -83,7 +101,7 @@ test("esculturas con WebGL, pausa, selección y regreso", async ({
     });
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto("/?esculturas=1#proyectos");
+    await page.goto("/#proyectos");
     const art = page.locator(".art");
     const canvas = art.locator("canvas[data-ready]");
     await expect(canvas).toBeVisible({ timeout: 15000 });
@@ -124,7 +142,7 @@ test("esculturas con WebGL, pausa, selección y regreso", async ({
       await expect(diagram).toBeVisible();
     }
     await page.route("**/algodon-normal.ktx2", (route) => route.abort());
-    await page.goto("/proyectos/hm-fashion/?esculturas=1");
+    await page.goto("/proyectos/hm-fashion/");
     await art.evaluate((el) =>
       el.scrollIntoView({ block: "center", behavior: "instant" }),
     );
@@ -153,7 +171,7 @@ test("tacto directo, giro y pérdida del contexto en móvil", async ({
       viewport: { width: 390, height: 844 },
       hasTouch: true,
     });
-    await page.goto("/proyectos/live-whisper/?esculturas=1");
+    await page.goto("/proyectos/live-whisper/");
     const art = page.locator(".art");
     await art.evaluate((el) =>
       el.scrollIntoView({ block: "center", behavior: "instant" }),
@@ -209,7 +227,7 @@ test("si falla el GLB se conserva el render y el acceso al caso", async ({
       assets.push(new URL(route.request().url()).pathname);
       return route.fulfill({ status: 503, body: "" });
     });
-    await page.goto("/proyectos/sgpi/?esculturas=1");
+    await page.goto("/proyectos/sgpi/");
     const art = page.locator(".art");
     await art.evaluate((el) =>
       el.scrollIntoView({ block: "start", behavior: "instant" }),
@@ -255,7 +273,7 @@ test("el cambio de proyecto comienza a moverse antes de recibir la iluminación"
       await route.continue();
     });
     const pending = page.waitForRequest("**/marketing-crm.glb");
-    await page.goto("/?esculturas=1#proyectos");
+    await page.goto("/#proyectos");
     const canvas = page.locator(".preview canvas[data-ready]");
     await expect(canvas).toHaveAttribute("data-finish", "studio", {
       timeout: 20000,

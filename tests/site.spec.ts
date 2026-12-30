@@ -48,7 +48,7 @@ for (const [width, height, name] of [
         await expect(cards.locator("h3")).toHaveText(p.name);
         await expect(cards).toContainText(p.highlight);
       }
-      const shots = page.locator(".collection img");
+      const shots = page.locator(".collection .art img:visible");
       await expect(shots).toHaveCount(1);
       for (const shot of await shots.all()) {
         await expect(shot).toHaveAttribute("loading", "lazy");
@@ -57,7 +57,9 @@ for (const [width, height, name] of [
         if (width === 390) {
           expect(
             await shot.evaluate((img) => (img as HTMLImageElement).currentSrc),
-          ).toMatch(/-800\.webp$/);
+          ).toContain(
+            "/esculturas/" + projects.at(-1)!.slug + "-" + mode + ".webp",
+          );
         }
       }
       await page.evaluate(() =>
@@ -294,7 +296,7 @@ test("Ampliar en portada, leer a tamaño real y recuperar la posición", async (
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
   });
-  await page.goto("/");
+  await page.goto("/?esculturas=0");
   for (const [i, p] of projects.entries()) {
     await page.locator(".pages button").nth(i).tap();
     const link = page.locator(".photo");
@@ -305,7 +307,7 @@ test("Ampliar en portada, leer a tamaño real y recuperar la posición", async (
       name: "Captura de " + p.name,
     });
     await expect(viewer).toBeVisible();
-    await expect(page).toHaveURL("/");
+    await expect(page).toHaveURL("/?esculturas=0");
     const img = viewer.locator("img");
     await img.evaluate((el) => (el as HTMLImageElement).decode());
     expect((await img.boundingBox())!.width).toBeLessThanOrEqual(390);

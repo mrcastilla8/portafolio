@@ -124,7 +124,8 @@
   margin: 0.6rem 1rem 0.6rem 0;
   text-decoration: underline;
 }
-.art-info h3 {
+.art-info h2 {
+  font-size: clamp(21px, 2vw, 27px);
   margin: 1rem 0 0.5rem;
 }
 .art-info p {
@@ -144,10 +145,29 @@
       fixed,
     var(--page);
 }
+/* La ficha más larga no debe desplazar Contacto durante un salto de sección. */
+[data-esculturas] .scene[data-pinned]:not([data-paused]):has(> #proyectos) {
+  height: calc(100dvh - 85px + var(--travel));
+}
+[data-esculturas] .scene[data-pinned]:not([data-paused]) > #proyectos {
+  min-height: calc(100dvh - 85px);
+}
 @media (min-width: 900px) {
   .detail {
     grid-template-columns: 100% 0%;
+    overflow: clip;
     transition: grid-template-columns 0.65s var(--ease);
+  }
+  /* Reservar el alto frontal mientras la obra se abre hacia el panel lateral. */
+  .detail::before {
+    content: "";
+    grid-area: 1 / 1 / 2 / -1;
+    width: 100%;
+    aspect-ratio: 1.6;
+    pointer-events: none;
+  }
+  .detail .art {
+    grid-area: 1 / 1;
   }
   .detail .art-info {
     grid-column: 2;
@@ -169,6 +189,7 @@
     opacity: 1;
     visibility: visible;
     position: static;
+    min-width: min(360px, 40vw);
     width: auto;
     transition-delay: 0.35s;
   }

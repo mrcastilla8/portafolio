@@ -32,7 +32,7 @@ for (const reduced of [false, true]) {
           });
         });
       });
-      await page.goto("/");
+      await page.goto("/?esculturas=0");
       const blocks = page.locator(".hero > div > *, .hero > figure");
       await expect(blocks).toHaveCount(5);
       await page.evaluate(async () => {

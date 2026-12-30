@@ -191,7 +191,7 @@ export function Sculpture({
             ))}
           </div>
           <div aria-live="polite">
-            <h3>{choice < 0 ? "Vista general" : entry.title}</h3>
+            <h2>{choice < 0 ? "Vista general" : entry.title}</h2>
             <p>{choice < 0 ? project.highlight : entry.detail}</p>
             {choice >= 0 &&
               entry.evidence.map(([title, url]) => (

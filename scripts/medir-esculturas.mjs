@@ -48,7 +48,7 @@ for (const webgl of [false, true]) {
           await page.goto(
             new URL(
               (home ? "/" : "/proyectos/live-whisper/") +
-                (gallery ? "?esculturas=1" : ""),
+                (gallery ? "" : "?esculturas=0"),
               process.argv[2] || "http://127.0.0.1:4173",
             ).href,
           );

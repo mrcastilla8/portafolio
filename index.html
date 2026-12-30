@@ -50,12 +50,12 @@
     <script>
       // Elegir el recorrido antes de pintar la portada.
       {
-        const experiment = new URLSearchParams(location.search).get("esculturas");
-        let enabled = experiment === "1";
+        const choice = new URLSearchParams(location.search).get("esculturas");
+        let enabled = choice !== "0";
         try {
-          if (experiment === "1" || experiment === "0")
-            sessionStorage.setItem("esculturas", experiment);
-          enabled = sessionStorage.getItem("esculturas") === "1";
+          if (choice === "1" || choice === "0")
+            sessionStorage.setItem("esculturas", choice);
+          else enabled = sessionStorage.getItem("esculturas") !== "0";
         } catch {
           // En navegación restringida, solo se conserva la elección de esta URL.
         }

@@ -15,7 +15,7 @@ async function drag(page: Page, fraction: number) {
 }
 
 test("Carrusel 2D circular, teclado, sesión y arrastre", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?esculturas=0");
   const next = page.getByRole("button", { name: "Proyecto siguiente" });
   await next.click();
   await expect(page.locator("canvas")).toHaveCount(0);
@@ -68,7 +68,7 @@ test("Deslizamiento táctil y ampliación al 200 %", async ({ browser }) => {
     viewport: { width: 390, height: 844 },
     hasTouch: true,
   });
-  await page.goto("/");
+  await page.goto("/?esculturas=0");
   await page
     .locator(".capture")
     .evaluate((el) =>
@@ -112,7 +112,7 @@ test("WebGL2, interrupción, reposo y pérdida de contexto", async ({
     page.on("console", (e) => {
       if (e.type() === "error") errors.push(e.text());
     });
-    await page.goto("/");
+    await page.goto("/?esculturas=0");
     const portrait = page.locator(".pendant canvas");
     await expect(portrait).toBeVisible({ timeout: 15000 });
     const original = await portrait.evaluateHandle((el) => el);

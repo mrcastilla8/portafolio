@@ -4,7 +4,7 @@ import { projects, casePath } from "../src/content";
 test("La ficha acompaña al escenario sin solaparse en cinco anchos", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?esculturas=0");
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 960 });
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -74,7 +74,7 @@ test("Una escena persistente en la portada y en cada explorador", async ({
       if (e.type() === "error") errors.push(e.text());
     });
     for (const project of [null, ...projects]) {
-      await page.goto(project ? casePath(project) : "/");
+      await page.goto(project ? casePath(project) : "/?esculturas=0");
       await page
         .locator(".stage")
         .evaluate((e) =>
