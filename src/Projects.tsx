@@ -1,3 +1,4 @@
+import { Sculpture } from "./Sculpture";
 import { DataEvidence } from "./DataStory";
 import Guide from "./Guide";
 import { useStage, type Motion } from "./useStage";
@@ -66,6 +67,7 @@ function Capture({
       {large && <h2 id="arquitectura">Explorador técnico</h2>}
       {stage.perspectives}
       <div className="stage" ref={stage.frame}>
+        {!large && <Sculpture project={project} preview />}
         <a
           className="photo"
           ref={stage.opener}
@@ -309,10 +311,17 @@ function Architecture({
                         defaultChecked={i === 0 && j === 0}
                         aria-describedby={id}
                       />
-                      <span className="model-slot" aria-hidden="true">
-                        {String(
-                          project.diagram.flat().indexOf(node) + 1,
-                        ).padStart(2, "0")}
+                      <span
+                        className="model-slot"
+                        data-model={node.model}
+                        aria-hidden="true"
+                      >
+                        <img
+                          alt=""
+                          width="58"
+                          height="58"
+                          src={"/diagramas/" + node.model + ".webp"}
+                        />
                       </span>
                       <span>
                         {node.name}
@@ -458,6 +467,7 @@ export function Study({ project: p }: { project: Project }) {
       <p className="lead">
         {p.problem} {p.solution}
       </p>
+      <Sculpture project={p} />
       <div className="case-cover">
         <div>
           <code>{p.technologies.join(" · ")}</code>

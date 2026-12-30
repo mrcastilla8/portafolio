@@ -7,29 +7,52 @@ test("La ficha acompaña al escenario sin solaparse en cinco anchos", async ({
   await page.goto("/");
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 960 });
-    const frame = (await page.locator(".capture").boundingBox())!;
-    const editor = (await page.locator(".editorial").boundingBox())!;
-    if (width < 961) {
-      expect(editor.y).toBeGreaterThanOrEqual(frame.y + frame.height);
-      expect(frame.width).toBeGreaterThan(width * 0.8);
-    } else {
-      expect(editor.x).toBeGreaterThanOrEqual(frame.x + frame.width);
-      expect(editor.y).toBeLessThan(frame.y + frame.height);
-      expect(frame.width).toBeGreaterThan(width * 0.4);
-      expect(frame.height).toBeGreaterThanOrEqual(500);
-      expect(frame.height).toBeLessThanOrEqual(620);
-    }
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await expect(async () => {
+      const { frame, editor } = await page.evaluate(() => ({
+        frame: document
+          .querySelector(".capture")!
+          .getBoundingClientRect()
+          .toJSON(),
+        editor: document
+          .querySelector(".editorial")!
+          .getBoundingClientRect()
+          .toJSON(),
+      }));
+
+      if (width < 961) {
+        expect(editor.y).toBeGreaterThanOrEqual(frame.y + frame.height);
+        expect(frame.width).toBeGreaterThan(width * 0.8);
+      } else {
+        expect(editor.x).toBeGreaterThanOrEqual(frame.x + frame.width);
+        expect(editor.y).toBeLessThan(frame.y + frame.height);
+        expect(frame.width).toBeGreaterThan(width * 0.4);
+        expect(frame.height).toBeGreaterThanOrEqual(500);
+        expect(frame.height).toBeLessThanOrEqual(620);
+      }
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    }).toPass({ timeout: 3000 });
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const frame = (await page.locator(".capture").boundingBox())!;
-  expect(
-    (await page.locator(".editorial").boundingBox())!.y,
-  ).toBeGreaterThanOrEqual(frame.y + frame.height);
+  // El cambio de medio recalcula la altura de las escenas fijadas.
+  // Medir ambos bordes en el mismo ciclo de diseño.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const frame = document
+          .querySelector(".capture")!
+          .getBoundingClientRect();
+        const editor = document
+          .querySelector(".editorial")!
+          .getBoundingClientRect();
+        return editor.top - frame.bottom;
+      }),
+    )
+    .toBeGreaterThanOrEqual(0);
 });
 
 test("Una escena persistente en la portada y en cada explorador", async ({
@@ -72,8 +95,11 @@ test("Una escena persistente en la portada y en cada explorador", async ({
       await expect(page.locator(".inspect-controls output")).toHaveText(
         "130 %",
       );
-      await page.getByLabel("Girar a la izquierda").click();
-      await page.getByLabel("Inclinar hacia arriba").click();
+      await expect(
+        page.getByRole("button", { name: /^(Girar|Inclinar)/ }),
+      ).toHaveCount(0);
+      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.press("ArrowUp");
       await page.getByText("Restablecer vista").click();
       await expect(page.locator(".inspect-controls output")).toHaveText(
         "100 %",

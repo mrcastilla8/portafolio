@@ -364,8 +364,16 @@ html:has(.viewer[open]) {
   font: 600 15px monospace;
   color: var(--ink);
 }
-.exhibit[data-live="true"]:not([data-mode="0"]) .model-slot {
-  color: transparent;
+.model-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.exhibit[data-live="true"]
+  .stage:has(.stage-slot canvas[data-diagram]:not([hidden]))
+  .model-slot
+  img {
+  visibility: hidden;
 }
 .piece small {
   text-transform: none;
@@ -707,6 +715,8 @@ html:has(.viewer[open]) {
   margin-left: auto;
 }
 .pages button {
+  display: grid;
+  place-items: center;
   border: none;
   color: var(--ink);
 }
@@ -714,11 +724,20 @@ html:has(.viewer[open]) {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  width: 29px;
-  height: 29px;
-  border: 1px solid var(--line);
+  width: 10px;
+  height: 10px;
+  background: var(--body);
 }
+.pages span:not(:empty),
 .pages [aria-current] span {
+  width: 23px;
+  height: 23px;
+  font-size: 15px;
+  background: transparent;
+  border: 1px solid var(--body);
+}
+.pages button[aria-current] span {
+  border-color: transparent;
   background: var(--ink);
   color: var(--page);
   outline: 2px solid var(--highlight);
@@ -730,9 +749,12 @@ html:has(.viewer[open]) {
   min-width: 132px;
   justify-content: center;
 }
+.progress[data-reward="false"],
 .spoken {
   position: absolute;
   clip-path: inset(50%);
+  min-width: 0;
+  min-height: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;

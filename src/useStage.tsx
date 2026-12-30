@@ -9,16 +9,7 @@ import {
   useState,
   type PointerEvent,
 } from "react";
-import {
-  ZoomIn,
-  ZoomOut,
-  RotateCcw,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
-  ArrowDown,
-  X,
-} from "lucide-react";
+import { ZoomIn, ZoomOut, RotateCcw, X } from "lucide-react";
 import type { Project } from "./content";
 
 class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
@@ -197,6 +188,12 @@ export function useStage(project: Project, shared?: Motion) {
   }
   useEffect(() => {
     setEnhanced(true);
+    const art = document.documentElement.dataset.esculturas
+      ? solo
+        ? document.querySelector<HTMLElement>(".study .art")
+        : frame.current?.querySelector<HTMLElement>(".art")
+      : null;
+    let artVisible = false;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     let inside = false;
     let portraitVisible = false;
@@ -214,14 +211,29 @@ export function useStage(project: Project, shared?: Motion) {
       // Conservar el colgante mientras apenas asoma el carrusel.
       const reserveForPortrait =
         portraitVisible && navigator.maxTouchPoints > 0 && stageRatio < 0.2;
-      const show = inside && !reserveForPortrait && allowed && !document.hidden;
+      const showArt =
+        !!art &&
+        artVisible &&
+        !(solo && inside && stageRatio >= 0.35) &&
+        allowed &&
+        !document.hidden;
+      const show =
+        !showArt &&
+        inside &&
+        !reserveForPortrait &&
+        allowed &&
+        !document.hidden;
       setVisible(show);
       const showPortrait =
         !show &&
         (portraitVisible || photoVisible) &&
         allowed &&
         !document.hidden;
-      setPortraitActive(showPortrait);
+      setPortraitActive(showPortrait || showArt);
+      if (showArt) {
+        setPendant(art);
+        return;
+      }
       // Conservar la escena en reposo al ocultar la pestaña o salir de ambas zonas.
       if (show || showPortrait)
         setPendant(showPortrait ? (portraitVisible ? portrait : photo) : null);
@@ -229,7 +241,8 @@ export function useStage(project: Project, shared?: Motion) {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.target === photo)
+          if (entry.target === art) artVisible = entry.isIntersecting;
+          else if (entry.target === photo)
             photoVisible = entry.intersectionRatio >= 0.35;
           else if (entry.target === portrait)
             portraitVisible = entry.isIntersecting;
@@ -243,6 +256,7 @@ export function useStage(project: Project, shared?: Motion) {
       { threshold: [0, 0.2, 0.35] },
     );
     observer.observe(frame.current!);
+    if (art) observer.observe(art);
     if (portrait) observer.observe(portrait);
     if (photo) observer.observe(photo);
     media.addEventListener("change", sync);
@@ -258,7 +272,7 @@ export function useStage(project: Project, shared?: Motion) {
       document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("hashchange", anchor);
     };
-  }, [solo]);
+  }, [solo, project.slug]);
   useEffect(() => {
     if (solo) return;
     const photo = document.querySelector<HTMLElement>(".profile-photo");
@@ -338,6 +352,9 @@ export function useStage(project: Project, shared?: Motion) {
             <Scene
               canvas={canvas}
               portrait={pendant}
+              artSlug={
+                pendant?.classList.contains("art") ? project.slug : undefined
+              }
               motion={m}
               visible={visible && enabled}
               solo={solo ? project : undefined}
@@ -354,6 +371,7 @@ export function useStage(project: Project, shared?: Motion) {
       {["Interfaz", "Arquitectura", "Mi contribución"].map((name, i) => (
         <button
           key={name}
+          id={i === 1 ? "vista-arquitectura" : undefined}
           aria-pressed={mode === i}
           onClick={(event) => {
             setMode(i);
@@ -369,7 +387,20 @@ export function useStage(project: Project, shared?: Motion) {
     </div>
   );
   const controls = inspect && live && (
-    <div className="inspect-controls">
+    <div
+      className="inspect-controls"
+      role="group"
+      aria-label="Inspección 3D. Usa las flechas para girar e inclinar."
+      onKeyDown={(e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        const dx =
+          e.key === "ArrowLeft" ? -0.4 : e.key === "ArrowRight" ? 0.4 : 0;
+        const dy = e.key === "ArrowUp" ? -0.4 : e.key === "ArrowDown" ? 0.4 : 0;
+        if (!dx && !dy) return;
+        e.preventDefault();
+        orient(m.x + dx, m.y + dy, zoom, region);
+      }}
+    >
       <button ref={close} onClick={() => inspectView(false)}>
         <X />
         Cerrar inspección
@@ -388,30 +419,6 @@ export function useStage(project: Project, shared?: Motion) {
         onClick={() => orient(m.x, m.y, zoom + 0.3, region)}
       >
         <ZoomIn />
-      </button>
-      <button
-        aria-label="Girar a la izquierda"
-        onClick={() => orient(m.x - 0.4, m.y, zoom, region)}
-      >
-        <ArrowLeft />
-      </button>
-      <button
-        aria-label="Girar a la derecha"
-        onClick={() => orient(m.x + 0.4, m.y, zoom, region)}
-      >
-        <ArrowRight />
-      </button>
-      <button
-        aria-label="Inclinar hacia arriba"
-        onClick={() => orient(m.x, m.y - 0.4, zoom, region)}
-      >
-        <ArrowUp />
-      </button>
-      <button
-        aria-label="Inclinar hacia abajo"
-        onClick={() => orient(m.x, m.y + 0.4, zoom, region)}
-      >
-        <ArrowDown />
       </button>
       <button onClick={() => orient()}>
         <RotateCcw />

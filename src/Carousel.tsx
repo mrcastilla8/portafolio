@@ -321,6 +321,7 @@ export function Carousel({ card }: { card: Card }) {
             {projects.map((p, i) => (
               <button
                 key={p.slug}
+                title={p.name}
                 aria-label={
                   "Mostrar " +
                   p.name +
@@ -329,8 +330,8 @@ export function Carousel({ card }: { card: Card }) {
                 aria-current={i === index ? "true" : undefined}
                 onClick={() => choose(i)}
               >
-                <span key={i === index ? tick : -1}>
-                  {visits.includes(i) ? "✓" : i + 1}
+                <span aria-hidden="true" key={i === index ? tick : -1}>
+                  {visits.includes(i) ? "✓" : null}
                 </span>
               </button>
             ))}
