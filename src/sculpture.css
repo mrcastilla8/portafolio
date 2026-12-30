@@ -41,8 +41,44 @@
 }
 [data-tema="oscuro"] .art [data-theme="claro"],
 [data-tema="claro"] .art [data-theme="oscuro"],
-.art:has(canvas[data-ready]:not([hidden])) img {
+.art:has(canvas[data-ready]:not([hidden])) img[data-theme] {
   display: none;
+}
+
+[data-esculturas] .sculpture .art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      123deg,
+      transparent 14%,
+      #ffefda12 27%,
+      transparent 32%,
+      #ffefda0c 38%,
+      transparent 46%
+    ),
+    radial-gradient(ellipse 45% 16% at 48% 86%, #e8d1b51c, transparent),
+    radial-gradient(ellipse at center, transparent 44%, #02091730);
+  mask-image: radial-gradient(ellipse 68% 65%, black 50%, transparent);
+}
+[data-esculturas] .sculpture .art img.cycles-plate {
+  display: block;
+  opacity: 0;
+  z-index: 1;
+  mask-image:
+    linear-gradient(90deg, transparent, black 9% 91%, transparent),
+    linear-gradient(transparent, black 5% 96%, transparent);
+  mask-composite: intersect;
+}
+.art:has(canvas[data-hybrid="still"]:not([hidden])) img.cycles-plate {
+  opacity: 1 !important;
+  transition: opacity 0.45s;
+}
+.art canvas[data-hybrid="still"] {
+  opacity: 0;
+  transition: opacity 0.24s 0.21s;
 }
 .art-tools,
 .art-info > div:first-of-type {

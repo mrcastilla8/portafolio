@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
   AgXToneMapping,
+  BasicShadowMap,
+  PCFShadowMap,
   Mesh,
   PlaneGeometry,
   ShadowMaterial,
@@ -13,6 +15,7 @@ import {
   PerspectiveCamera,
 } from "three";
 import { loadCeramic } from "./ceramica";
+import { studioPass, studioMaterial } from "./studio";
 export { loadCeramic };
 const seen = new Set<string>();
 function first(slug: string) {
@@ -103,6 +106,11 @@ export function GalleryScene({
   }, []);
   const invalidate = useThree((s) => s.invalidate);
   const gl = useThree((s) => s.gl);
+  const pass = useRef<ReturnType<typeof studioPass> | null>(null);
+  const photo = location.search.includes("render=1");
+  const saving = (
+    navigator as Navigator & { connection?: { saveData?: boolean } }
+  ).connection?.saveData;
   useEffect(() => {
     let live = true;
     const fallback = () => {
@@ -128,10 +136,24 @@ export function GalleryScene({
       previousExposure = gl.toneMappingExposure;
     gl.toneMapping = AgXToneMapping;
     gl.toneMappingExposure = 1.65;
+    const oldType = gl.shadowMap.type;
+    const rich =
+      !saving &&
+      (photo || innerWidth > 640) &&
+      gl.extensions.has("EXT_color_buffer_float");
+    if (rich) {
+      gl.shadowMap.type = BasicShadowMap;
+      for (const mat of [...model.materials, floor.material])
+        studioMaterial(mat);
+      pass.current = studioPass(gl);
+    }
     const old = gl.shadowMap.enabled;
     gl.shadowMap.enabled = true;
     return () => {
       live = false;
+      pass.current?.dispose();
+      pass.current = null;
+      gl.shadowMap.type = oldType;
       window.clearTimeout(timeout);
       delete canvas.dataset.finish;
       gl.shadowMap.enabled = old;
@@ -141,13 +163,16 @@ export function GalleryScene({
       floor.material.dispose();
       for (const light of lights) light.dispose();
     };
-  }, [gl, lights, model, canvas, invalidate, floor]);
+  }, [gl, lights, model, canvas, invalidate, floor, photo, saving]);
   const state = useRef({
     visible: false,
     time: 0,
     start: -1,
     angle: 0,
 
+    idle: 0,
+    amplitude: 1,
+    decoded: false,
     slow: 0,
     travel: 0,
   });
@@ -158,9 +183,32 @@ export function GalleryScene({
       if (m.visible) invalidate();
     });
     obs.observe(host);
-    const wake = () => invalidate();
+    const plate = new Image();
+    plate.alt = "";
+    plate.className = "cycles-plate";
+    plate.fetchPriority = "low";
+    const timer = setTimeout(() => {
+      if (saving || photo) return;
+      plate.src = "/esculturas/" + slug + "-cycles.webp";
+      plate
+        .decode()
+        .then(() => {
+          if (cancelled) return;
+          host.appendChild(plate);
+          m.decoded = true;
+          invalidate();
+        })
+        .catch(() => {});
+    }, 1800);
+    let cancelled = false;
+    const wake = () => {
+      m.idle = 0;
+      invalidate();
+    };
+    host.addEventListener("pointerdown", wake);
     function travel() {
       if (!m.visible) return;
+      wake();
       const rect = host.getBoundingClientRect();
       m.travel = MathUtils.clamp(
         (innerHeight / 2 - rect.top - rect.height / 2) / innerHeight,
@@ -194,13 +242,18 @@ export function GalleryScene({
     host.addEventListener("pick", hit);
     return () => {
       window.removeEventListener("scroll", travel);
+      cancelled = true;
+      clearTimeout(timer);
+      plate.remove();
+      host.removeEventListener("pointerdown", wake);
+      delete canvas.dataset.hybrid;
       obs.disconnect();
       changes.disconnect();
       document.removeEventListener("visibilitychange", wake);
       host.removeEventListener("pick", hit);
       model.dispose();
     };
-  }, [host, model, invalidate]);
+  }, [host, model, invalidate, canvas, slug, saving, photo]);
   const cameraRef = useRef<PerspectiveCamera | null>(null);
   useFrame(({ camera, size, setDpr }, delta) => {
     const m = state.current;
@@ -213,7 +266,7 @@ export function GalleryScene({
     )
       return;
     cameraRef.current = camera as PerspectiveCamera;
-    const photo = location.search.includes("render=1");
+
     const paused = host.dataset.paused === "true" || photo;
     const s = Number(host.dataset.choice ?? -1);
     const dt = Math.min(delta, 0.06);
@@ -229,7 +282,24 @@ export function GalleryScene({
     m.angle = MathUtils.damp(m.angle, angle, 12, dt);
     const t = m.time;
     const aspect = size.width / size.height;
-    const travel = photo || paused || s >= 0 ? 0 : m.travel;
+    if (!paused) m.idle += Math.min(delta, 0.25);
+    const rest =
+      m.decoded &&
+      !paused &&
+      s < 0 &&
+      angle === 0 &&
+      Math.abs(aspect - 1.6) < 0.012 &&
+      m.idle > 4;
+    if (photo) m.amplitude = 0;
+    else if (!paused)
+      m.amplitude = MathUtils.damp(m.amplitude, rest ? 0 : 1, 5, dt);
+    const still =
+      (rest && m.amplitude < 0.003 && Math.abs(m.angle) < 0.001) ||
+      (paused && canvas.dataset.hybrid === "still" && angle === 0 && s < 0);
+    const a = still ? 0 : m.amplitude;
+    if (canvas.dataset.hybrid !== (still ? "still" : "live"))
+      canvas.dataset.hybrid = still ? "still" : "live";
+    const travel = photo || paused || s >= 0 ? 0 : m.travel * a;
     camera.position.set(
       0,
       0,
@@ -245,7 +315,7 @@ export function GalleryScene({
     floor.material.opacity = dark ? 0.52 : 0.24;
     model.root.rotation.set(
       0.235,
-      m.angle + 0.065 + 0.055 * Math.sin(t * 0.78),
+      m.angle + 0.065 + a * 0.055 * Math.sin(t * 0.78),
       0,
     );
     model.root.scale.setScalar(
@@ -256,7 +326,7 @@ export function GalleryScene({
     // Reservar margen al acercar las esquinas del libro o las fichas a la cámara.
     if (slug === "sgpi" || slug === "productos-ofertas")
       model.root.scale.multiplyScalar(1 - 0.09 * Math.abs(Math.sin(m.angle)));
-    model.root.position.y = 0.036 * Math.sin(t * 1.2);
+    model.root.position.y = a * 0.036 * Math.sin(t * 1.2);
     for (const g of model.parts) {
       // La encuadernación, las ramas y sus hojas comparten profundidad.
       const bound = slug === "sgpi" && g.name !== "lens";
@@ -271,13 +341,39 @@ export function GalleryScene({
           );
       g.scale.setScalar(bound ? 1 : (0.77 + 0.23 * e) * (active ? 1.06 : 1));
     }
-    for (const update of model.updates) update(e, t, s);
+    for (const update of model.updates) update(e, t, s, a);
     if (!canvas.dataset.ready) canvas.dataset.ready = "true";
     if (m.start === 2 && canvas.dataset.entry !== "reposo")
       canvas.dataset.entry = "reposo";
-    if (delta > 0.039 && ++m.slow === 24 && !photo) setDpr(1);
-    if (!paused || Math.abs(angle - m.angle) > 0.001) invalidate();
+    m.slow = delta > 0.039 ? m.slow + 1 : Math.max(0, m.slow - 1);
+    if (m.slow === 24 && !photo) {
+      if (pass.current) {
+        gl.shadowMap.type = PCFShadowMap;
+        for (const mat of [...model.materials, floor.material])
+          mat.needsUpdate = true;
+      }
+      pass.current?.dispose();
+      pass.current = null;
+      setDpr(1);
+    }
+    if ((!paused && !still) || Math.abs(angle - m.angle) > 0.001) invalidate();
   });
+  useFrame(({ scene, camera }) => {
+    if (
+      canvas.hidden ||
+      !state.current.visible ||
+      document.hidden ||
+      !canvas.dataset.finish
+    )
+      return;
+    if (pass.current && camera instanceof PerspectiveCamera)
+      pass.current.draw(
+        scene,
+        camera,
+        Math.max(0, 1 - state.current.start / 2),
+      );
+    else gl.render(scene, camera);
+  }, 1);
   return (
     <>
       {lights.map((l) => (

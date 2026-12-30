@@ -156,10 +156,15 @@ test("tacto directo, giro y pérdida del contexto en móvil", async ({
     );
     const canvas = art.locator("canvas[data-ready]");
     await expect(canvas).toBeVisible({ timeout: 15000 });
+    await expect(canvas).toHaveAttribute("data-hybrid", "still", {
+      timeout: 22000,
+    });
+    await expect(art.locator(".cycles-plate")).toHaveCSS("opacity", "1");
     const b = (await art.boundingBox())!;
     const x = b.x + b.width / 2,
       y = b.y + b.height / 2;
     await page.touchscreen.tap(x, y);
+    await expect(canvas).toHaveAttribute("data-hybrid", "live");
     await expect(art).toHaveAttribute("data-choice", "1");
     const cdp = await page.context().newCDPSession(page);
     for (const [type, dx] of [

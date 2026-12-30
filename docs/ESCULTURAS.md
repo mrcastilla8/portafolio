@@ -27,16 +27,16 @@ Los seis GLB de `public/esculturas/` están versionados. No hace falta instalar 
 ```sh
 npm install --prefix private/tools --ignore-scripts gltfpack@1.3.0 basisu@1.16.3
 blender --background --factory-startup --python-exit-code 1 --python scripts/superficies.py
-blender --background --factory-startup --threads 4 --python-exit-code 1 --python scripts/esculturas.py
+blender --background --factory-startup --threads 4 --python-exit-code 1 --python scripts/esculturas.py -- --hybrid
 ```
 
-Añadir `-- --render-all` al final para obtener también las seis imágenes de estudio con Cycles y OptiX en una GPU compatible. Los renders se procesan en serie. Para generar una sola obra, usar por ejemplo `-- --only hm-fashion --render-all`. El suelo de estudio se crea después de exportar y queda fuera de la web.
+Cambiar `--hybrid` por `--render-all` para obtener también las seis imágenes de estudio con Cycles y OptiX en una GPU compatible. Los renders se procesan en serie. Para generar una sola obra, usar por ejemplo `-- --only hm-fashion --render-all`. El suelo de estudio se crea después de exportar y queda fuera de la web.
 
 Cada grupo de Blender conserva su nombre y pivote en glTF. El visor usa esos nombres para asociar el movimiento y las áreas del panel. En SGPI, el crecimiento de los documentos sigue la altura de la rama desde el lomo. En la camiseta deportiva, el ribete forma parte de las caras de la prenda. En H&M las mangas y el torso forman una sola superficie. El generador comprueba la conectividad, relaja el paño con gravedad y conserva los vértices de unión antes de subdividir y añadir espesor.
 
-El GLB conserva los materiales PBR, las coordenadas UV y la luz precalculada en los vértices. Para cada pieza móvil se muestrean 24 rayos por vértice con alcance local de 0,43 unidades. Se combina la oclusión con una aproximación de un rebote difuso usando el color de las caras cercanas. La iluminación entre piezas móviles depende de las sombras en tiempo real. Meshopt comprime las geometrías sin eliminar los pivotes.
+El GLB conserva los materiales PBR, las coordenadas UV y la luz precalculada en los vértices. Cycles separa las articulaciones en una malla temporal y calcula oclusión y luz difusa indirecta con 32 muestras y hasta cuatro rebotes difusos. Los dos pases se combinan en el atributo de color de los vértices. Para equipos sin OptiX, añadir `--cpu` después de `--hybrid`. La iluminación entre piezas móviles depende de las sombras en tiempo real. Meshopt comprime las geometrías sin eliminar los pivotes.
 
-El entorno HDR y los mapas repetibles de algodón y arcilla son originales. Los mapas de tono también modulan la rugosidad y los mapas normales aportan relieve. Se comprimen en KTX2 con mipmaps. La carga del tejido depende de la presencia del material fabric. Si las texturas tardan más de cuatro segundos, se presenta el material base hasta terminar. Un error al cargar el GLB conserva la imagen de respaldo.
+El entorno HDR y los mapas repetibles de algodón, arcilla, marfil, papel, cordón y cuero son originales. Los mapas de tono también modulan la rugosidad y los mapas normales aportan relieve. Se comprimen en KTX2 con mipmaps. Cada escena descarga solo los pares de mapas correspondientes a sus materiales. Si las texturas tardan más de cuatro segundos, se presenta el material base hasta terminar. Un error al cargar el GLB conserva la imagen de respaldo.
 
 ### Respaldos para la web
 
@@ -59,7 +59,7 @@ Lighthouse móvil en la portada experimental local con Chrome sin GPU, una muest
 
 ## Revisión del acabado mate
 
-[Vista conjunta de los seis modelos](../evidencias/ceramica.png) obtenida de los renders de Three.js con el tema oscuro. El visor utiliza los materiales del GLB con iluminación HDR. El acabado de estudio en Cycles y la aproximación interactiva difieren por el transporte de luz, las sombras y la cámara.
+[Vista conjunta de los seis modelos](../evidencias/ceramica.png) obtenida de los renders de Three.js con el tema oscuro. El visor utiliza los materiales del GLB con iluminación HDR. El acabado de estudio en Cycles y la aproximación interactiva difieren por el transporte de luz, las sombras y el microdetalle.
 
 Las cifras de laboratorio anteriores corresponden al prototipo previo a los GLB y a las sombras. La onda usa ahora piezas independientes de Blender. Sigue pendiente medir el rendimiento en un móvil físico.
 
@@ -70,3 +70,11 @@ La vista de esculturas ajusta la exposición y el mapeo de tonos AgX mientras es
 El enlace «Ver diagrama de arquitectura» abre la pestaña Arquitectura de cada caso. El diagrama conserva los modelos originales de Three.js en Arquitectura y Mi contribución. Cuando el lienzo no está disponible o no ha terminado de dibujarse, se muestran imágenes con fondo transparente de esos mismos modelos. Los textos y las evidencias siguen siendo HTML.
 
 Para rehacer los siete iconos, iniciar la vista previa y ejecutar `node scripts/render-diagramas.mjs http://127.0.0.1:4194`. El script recorre los seis casos en serie y comprueba que cada recorte tenga contenido y transparencia. Recompilar después de regenerar los recursos.
+
+## Modo híbrido
+
+La opción de Blender `--hybrid` genera seis WebP transparentes de 1280 × 800 con 40 muestras en Cycles. La cámara replica la pose frontal de Three.js, con 27 grados de campo vertical. Al terminar el movimiento ambiental, el visor atenúa el giro y la distancia vinculada al desplazamiento. Solo sustituye la escena en la pose inicial, sin selección, con encuadre 16:10 y tras decodificar la imagen. La pausa conserva la pose. El giro y la selección reactivan el visor. Si la imagen falla o se solicita ahorro de datos, sigue funcionando Three.js. El parámetro `render=1` captura únicamente la versión interactiva en pose fija.
+
+En equipos compatibles, la luz principal usa PCSS con búsqueda de bloqueadores y penumbra variable. Se procesa la imagen en un destino HDR con hasta cuatro muestras por píxel. El pase de pantalla aproxima la oclusión mediante horizontes en cuatro direcciones y estima sombras de contacto hacia la luz. Aplica desenfoque de entrada, halo de altas luces, curva de color por canal, viñeta y grano. El marfil incorpora una aproximación cálida en los bordes. El mapa de profundidad solo contiene las superficies visibles y el cálculo de dispersión es aproximado.
+
+El visor omite el pase HDR en pantallas de hasta 640 px, con ahorro de datos o sin soporte de color flotante. Si se acumulan fotogramas lentos, libera el destino, reduce la densidad y usa sombras filtradas. Para verificar el cambio de pose, ejecutar la compilación y después `npm run e2e -- --workers=1`. La prueba táctil espera el render de reposo y comprueba el regreso al giro y la recuperación de la imagen al perder el contexto.

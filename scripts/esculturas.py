@@ -3,7 +3,7 @@
 import bpy
 import bmesh
 import sys
-from mathutils.bvhtree import BVHTree
+import numpy as np
 from math import sin, cos, pi, exp, sqrt, tau
 from mathutils import Vector, Matrix
 from pathlib import Path
@@ -297,7 +297,7 @@ def research():
                         ]
                     ]
                 )
-            grid(rows, "ivory" if j else "paper", True, True)
+            grid(rows, "paper" if j else "ivory", True, True)
     tube([(0, 0, -0.94), (0, 0, 0.94)], 0.08, "paper")
     ball((0, 0.335, 0), 0.091, "clay")
     for s in [-1, 0, 1]:
@@ -835,10 +835,11 @@ def fashion():
                 for t in samples(24)
             ],
             0.028,
+            "cord",
         )
     group("knot", (-0.08, 1.045, -0.07))
     for k in [-1, 0, 1]:
-        ellipse((k * 0.055, 0, 0), (0, 0.112, 0), (0, 0, 0.092), 0.033)
+        ellipse((k * 0.055, 0, 0), (0, 0.112, 0), (0, 0, 0.092), 0.033, "cord")
 
 
 def setup():
@@ -847,10 +848,11 @@ def setup():
     mats = {}
     for key, rgb in dict(
         ivory=(1, 0.79, 0.551),
-        paper=(0.72, 0.468, 0.265),
+        paper=(0.91, 0.74, 0.56),
         clay=(0.594, 0.123, 0.042),
         fabric=(1, 0.808, 0.578),
         leather=(0.749, 0.174, 0.049),
+        cord=(0.43, 0.074, 0.021),
         ink=(0.105, 0.026, 0.012),
     ).items():
         mat = bpy.data.materials.new(key)
@@ -860,7 +862,17 @@ def setup():
         nodes = mat.node_tree.nodes
         bs = nodes.get("Principled BSDF")
         bs.inputs["Base Color"].default_value = (*rgb, 1)
-        bs.inputs["Roughness"].default_value = 1
+        bs.inputs["Roughness"].default_value = {
+            "ivory": 0.9,
+            "clay": 0.97,
+            "leather": 0.78,
+            "paper": 0.965,
+            "cord": 0.93,
+            "fabric": 0.98,
+        }.get(key, 0.94)
+        if key == "ivory":
+            bs.inputs["Subsurface Weight"].default_value = 0.058
+            bs.inputs["Subsurface Scale"].default_value = 0.035
         bs.inputs["Specular IOR Level"].default_value = 0
         tex = nodes.new("ShaderNodeTexNoise")
         tex.inputs["Scale"].default_value = 112
@@ -901,40 +913,106 @@ def bake(o):
             x, y, z = mesh.vertices[mesh.loops[j].vertex_index].co
             uv.data[j].uv = [(y, z), (x, z), (x, y)][axis]
     mesh.uv_layers.active = uv
-    # Muestreo cosenoidal de visibilidad y un rebote difuso local.
-    tree = BVHTree.FromPolygons(
-        [v.co for v in mesh.vertices], [f.vertices[:] for f in mesh.polygons]
-    )
-    colors = [
-        o.material_slots[f.material_index].material.diffuse_color[:3]
-        for f in mesh.polygons
-    ]
-    attr = mesh.color_attributes.new(name="Luz", type="FLOAT_COLOR", domain="POINT")
+
+
+def cycles(scene):
+    scene.render.engine = "CYCLES"
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    if "--cpu" not in sys.argv:
+        prefs.compute_device_type = "OPTIX"
+        for d in prefs.get_devices_for_type("OPTIX"):
+            d.use = d.type == "OPTIX"
+        scene.cycles.device = "GPU"
+    scene.cycles.max_bounces = 5
+    scene.cycles.diffuse_bounces = 4
+
+
+def irradiance(scene):
+    # Separar los grupos en un único objeto temporal evita fijar sombras
+    # entre piezas que se desplazan durante la coreografía.
+    cycles(scene)
+    scene.cycles.samples = 32
+    scene.world = bpy.data.worlds.new("Luz difusa")
+    scene.world.color = (1, 1, 1)
+    meshes = [o for o in scene.objects if o.type == "MESH"]
+    vertices = []
+    faces = []
+    indices = []
+    for i, obj in enumerate(meshes):
+        obj.hide_render = True
+        offset = len(vertices)
+        vertices.extend(
+            v.co + V((i % 8 * 48, i // 8 * 48, 0)) for v in obj.data.vertices
+        )
+        lookup = [
+            list(mats.values()).index(slot.material) for slot in obj.material_slots
+        ]
+        for face in obj.data.polygons:
+            faces.append([offset + j for j in face.vertices])
+            indices.append(lookup[face.material_index])
+    mesh = bpy.data.meshes.new("Luz temporal")
+    mesh.from_pydata(vertices, [], faces)
+    for mat in mats.values():
+        mesh.materials.append(mat)
+    mesh.polygons.foreach_set("material_index", np.array(indices, dtype=np.int32))
+    for face in mesh.polygons:
+        face.use_smooth = True
+    proxy = bpy.data.objects.new("Islas", mesh)
+    bpy.context.collection.objects.link(proxy)
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = proxy
+    proxy.select_set(True)
+    attr = mesh.color_attributes.new(name="Ciclos", type="FLOAT_COLOR", domain="POINT")
     mesh.color_attributes.active_color = attr
-    count = 24
-    rays = [
-        V((sqrt(t) * cos(i * 2.39996), sqrt(t) * sin(i * 2.39996), sqrt(1 - t)))
-        for i in range(count)
-        for t in [(i + 0.5) / count]
-    ]
-    for vert, out_color in zip(mesh.vertices, attr.data):
-        n = vert.normal
-        if n.length < 0.01:
-            out_color.color = (1, 1, 1, 1)
-            continue
-        turn = n.to_track_quat("Z", "Y")
-        origin = vert.co + n * 0.003
-        occlusion = 0
-        bounce = V((0, 0, 0))
-        for ray in rays:
-            direction = turn @ ray
-            _, normal, idx, d = tree.ray_cast(origin, direction, 0.43)
-            if idx is not None:
-                weight = (1 - d / 0.43) ** 1.4
-                occlusion += weight
-                bounce += V(colors[idx]) * (weight * max(0, -normal.dot(direction)))
-        shade = 1 - 0.68 * occlusion / count
-        out_color.color = (*(V((shade,) * 3) + bounce * (0.27 / count)), 1)
+
+    def capture(kind, passes):
+        bpy.ops.object.bake(type=kind, target="VERTEX_COLORS", pass_filter=passes)
+        values = np.empty(len(vertices) * 4, dtype=np.float32)
+        attr.data.foreach_get("color", values)
+        values = values.reshape(-1, 4)[:, :3]
+        print("Baking", kind, values.min(), values.mean(), values.max(), flush=True)
+        assert np.isfinite(values).all() and values.max() > 0
+        return values
+
+    ao = capture("AO", set())
+    indirect = capture("DIFFUSE", {"INDIRECT"})
+    light = np.clip(0.36 + 0.64 * ao + 0.30 * indirect, 0.36, 1)
+    start = 0
+    for obj in meshes:
+        obj.hide_render = False
+        n = len(obj.data.vertices)
+        layer = obj.data.color_attributes.new(
+            name="Luz", type="FLOAT_COLOR", domain="POINT"
+        )
+        obj.data.color_attributes.active_color = layer
+        colors = np.ones((n, 4), dtype=np.float32)
+        colors[:, :3] = light[start : start + n]
+        layer.data.foreach_set("color", colors.ravel())
+        start += n
+    bpy.data.objects.remove(proxy, do_unlink=True)
+    bpy.data.meshes.remove(mesh)
+
+
+def hybrid(scene, name, ground):
+    # Proyección idéntica al encuadre 16:10 del visor en reposo.
+    camera = scene.camera
+    camera.data.type = "PERSP"
+    camera.data.sensor_fit = "VERTICAL"
+    camera.data.angle_y = 27 * pi / 180
+    scale = {"live-whisper": 0.84, "productos-ofertas": 0.877}.get(name, 1)
+    axis = Matrix.Rotation(-0.065, 4, "Z") @ Matrix.Rotation(-0.235, 4, "X")
+    camera.location = axis @ V((0, -9 / scale, 0))
+    camera.rotation_euler = (axis @ Matrix.Rotation(pi / 2, 4, "X")).to_euler()
+    ground.is_shadow_catcher = True
+    scene.render.film_transparent = True
+    scene.render.resolution_x = 1280
+    scene.render.resolution_y = 800
+    scene.cycles.samples = 40
+    scene.render.image_settings.file_format = "WEBP"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.image_settings.quality = 94
+    scene.render.filepath = str(out / (name + "-cycles.webp"))
+    bpy.ops.render.render(write_still=True)
 
 
 def save(name):
@@ -955,6 +1033,7 @@ def save(name):
             bpy.ops.object.join()
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         bake(children[0])
+    irradiance(scene)
     bpy.ops.export_scene.gltf(
         filepath=str(studio / (name + ".glb")),
         export_format="GLB",
@@ -1037,7 +1116,9 @@ def save(name):
     scene.render.filepath = str(studio / (name + ".png"))
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(studio / (name + ".blend")), compress=True)
-    if "--render-all" in sys.argv:
+    if "--hybrid" in sys.argv:
+        hybrid(scene, name, ground)
+    elif "--render-all" in sys.argv:
         prefs = bpy.context.preferences.addons["cycles"].preferences
         prefs.compute_device_type = "OPTIX"
         for d in prefs.get_devices_for_type("OPTIX"):

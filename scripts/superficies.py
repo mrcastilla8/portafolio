@@ -45,11 +45,30 @@ def image(name, data, hdr=False):
 
 y, x = np.mgrid[0:256, 0:256] * np.pi * 2 / 256
 rng = np.random.default_rng(17)
-for name in ["arcilla", "algodon"]:
+for name in ["arcilla", "algodon", "marfil", "papel", "cuero", "cordon"]:
     noise = rng.normal(size=x.shape)
     height = noise * 0.12
     if name == "algodon":
         height += 0.48 * np.cos(26 * x) + 0.33 * np.cos(31 * y + 1.8 * np.cos(26 * x))
+    elif name == "papel":
+        height = (noise + np.roll(noise, 1, 1) + np.roll(noise, 2, 1)) * 0.047
+    elif name == "marfil":
+        height = noise * 0.075 - 0.25 * (noise < -1.85)
+    elif name == "cuero":
+        height = (
+            0.05 * noise
+            + 0.62
+            * np.maximum(
+                0,
+                np.cos(19 * x + 0.5 * np.sin(8 * y))
+                * np.cos(19 * y + 0.33 * np.sin(7 * x)),
+            )
+            ** 0.65
+        )
+    elif name == "cordon":
+        height = 0.05 * noise + 0.42 * np.cos(
+            18 * x + 24 * y + 1.2 * np.cos(12 * x - 16 * y)
+        )
     else:
         height += 0.11 * np.sin(17 * x + np.sin(12 * y)) + 0.06 * np.cos(9 * y)
     a, b = [np.roll(height, 1, i) - np.roll(height, -1, i) for i in (1, 0)]

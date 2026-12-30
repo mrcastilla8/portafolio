@@ -21,6 +21,19 @@ export async function loadCeramic(slug: string, signal: AbortSignal) {
   return ceramic(gltf.scene);
 }
 
+const profiles: Record<string, [string, number]> = {
+  fabric: ["algodon", 0.32],
+  leather: ["cuero", 0.46],
+  cord: ["cordon", 0.44],
+  clay: ["arcilla", 0.34],
+  ink: ["arcilla", 0.22],
+  paper: ["papel", 0.18],
+  ivory: ["marfil", 0.29],
+};
+function surface(m: MeshStandardMaterial) {
+  return profiles[m.name] ?? profiles.ivory;
+}
+
 function ceramic(root: Group) {
   const materials = new Set<MeshStandardMaterial>();
   const textures = new Set<Texture>();
@@ -57,38 +70,37 @@ function ceramic(root: Group) {
       return { tone: tone.value, normal: normal.value };
     }
     try {
-      const needsKnit = [...materials].some((m) => m.name === "fabric");
-      const [environment, clay, knit] = await Promise.all([
+      const names = [...new Set([...materials].map((m) => surface(m)[0]))];
+      const [environment, tiles] = await Promise.all([
         studio
           .loadAsync(base + "estudio.hdr")
           .then(keep)
           .catch(() => null),
-        maps("arcilla"),
-        needsKnit ? maps("algodon") : undefined,
+        Promise.all(names.map(maps)),
       ]);
       if (disposed) return;
       if (environment) environment.mapping = EquirectangularReflectionMapping;
       for (const mat of materials) {
-        const fabric = mat.name === "fabric";
-        const tile = fabric ? knit : clay;
+        const [name, strength] = surface(mat);
+        const tile = tiles[names.indexOf(name)];
         mat.envMap = environment;
         mat.envMapIntensity = 0.41;
         if (tile) {
           mat.map = mat.roughnessMap = tile.tone;
           mat.normalMap = tile.normal;
-          mat.normalScale.setScalar(fabric ? 0.47 : 0.49);
+          mat.normalScale.setScalar(strength);
         }
         mat.needsUpdate = true;
       }
       return {
-        maps: !!clay && (!needsKnit || !!knit),
+        maps: tiles.every(Boolean),
         environment: !!environment,
       };
     } finally {
       loader.dispose();
     }
   }
-  const updates: ((e: number, t: number, s: number) => void)[] = [];
+  const updates: ((e: number, t: number, s: number, a: number) => void)[] = [];
   const parts = root.children;
 
   for (const g of parts) {
@@ -118,30 +130,30 @@ function ceramic(root: Group) {
       angle = g.rotation.z;
     if (name.startsWith("wave")) {
       const j = Number(name.split("x")[1]) - 12;
-      updates.push((e, t, s) => {
+      updates.push((e, t, s, a) => {
         g.scale.y *=
           0.13 +
           0.87 *
             Math.min(1, Math.max(0, e * 4 - index - 0.45 - j * 0.055)) *
-            (0.91 + 0.09 * Math.cos(t * 2 - j * 0.45)) *
+            (1 + a * 0.09 * (Math.cos(t * 2 - j * 0.45) - 1)) *
             (s < 0 || s === index ? 1 : 0.38);
       });
     } else if (name === "phone")
-      updates.push((e, t) => {
-        g.rotation.z = angle + 0.034 * Math.sin(t);
+      updates.push((e, t, _s, a) => {
+        g.rotation.z = angle + 0.034 * a * Math.sin(t);
         g.position.y = y + 0.6 * (1 - e);
       });
     else if (name.startsWith("bead"))
-      updates.push((e, t) => {
-        g.position.x = x + 0.052 * Math.sin(t);
+      updates.push((e, t, _s, a) => {
+        g.position.x = x + 0.052 * a * Math.sin(t);
       });
     else if (name === "coil")
-      updates.push((e, t) => {
-        g.scale.y *= 0.97 + 0.03 * Math.cos(t * 2);
+      updates.push((e, t, _s, a) => {
+        g.scale.y *= 1 + a * 0.03 * (Math.cos(t * 2) - 1);
       });
     else if (name === "lens")
-      updates.push((e, t, s) => {
-        g.position.x = x + 0.139 * Math.sin(t * 0.75);
+      updates.push((e, t, s, a) => {
+        g.position.x = x + 0.139 * a * Math.sin(t * 0.75);
         g.position.y = s === 2 ? 0.61 : y;
       });
     else if (name.startsWith("branches"))
@@ -160,14 +172,14 @@ function ceramic(root: Group) {
         g.rotation.x = 0.31 + 0.18 * (1 - e) + (s === 0 ? 0.055 : 0);
       });
     else if (name.startsWith("flow"))
-      updates.push((e, t) => {
-        g.scale.y *= 0.62 + 0.38 * e + 0.012 * Math.sin(t + i);
+      updates.push((e, t, _s, a) => {
+        g.scale.y *= 0.62 + 0.38 * e + 0.012 * a * Math.sin(t + i);
       });
     else if (name.startsWith("tag") || name.startsWith("cord"))
-      updates.push((e, t) => {
+      updates.push((e, t, _s, a) => {
         if (name.startsWith("tag")) {
           g.position.x = x * e;
-          g.rotation.z = angle + 0.019 * Math.sin(t + i);
+          g.rotation.z = angle + 0.019 * a * Math.sin(t + i);
         } else g.scale.x *= e;
       });
     else if (/^(product|basket|bow|coin)/.test(name))
@@ -183,6 +195,7 @@ function ceramic(root: Group) {
   }
 
   return {
+    materials,
     root,
     parts,
     illuminate,
