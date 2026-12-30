@@ -1,17 +1,17 @@
 # Esculturas interactivas
 
-Experimento sobre master 3e7de6d. Incluye los seis destacados en una sola entrega de revisión. No modifica la activación predeterminada ni despliega la web.
+La portada y los seis casos muestran las esculturas de forma predeterminada. Con movimiento reducido o sin WebGL se conservan las imágenes de respaldo y el contenido técnico.
 
 ## Probar la experiencia
 
 1. Con Node 24 ejecutar `npm ci`, `npm run build` y `npm run preview -- --host 127.0.0.1 --port 4194 --strictPort`.
-2. Abrir [la portada experimental](http://127.0.0.1:4194/?esculturas=1#proyectos). Cambiar de proyecto por flechas o arrastre horizontal. Pulsar una escultura abre su caso.
+2. Abrir [la portada](http://127.0.0.1:4194/#proyectos). Cambiar de proyecto por flechas o arrastre horizontal. Pulsar una escultura abre su caso.
 3. En el caso, desplazarse hasta ver la explicación lateral. En móvil aparece debajo. Tocar una pieza o usar los botones para leer el aporte y consultar el código. Arrastrar para girar. Con el foco en pausa o restablecimiento, las flechas izquierda y derecha del teclado giran la escultura. Escape restablece la vista. En la inspección de capturas, las flechas verticales también permiten inclinar la vista.
-4. Cambiar de tema, volver y repetir con movimiento reducido. Abrir [la versión estable](http://127.0.0.1:4194/?esculturas=0) para desactivar el experimento.
+4. Cambiar de tema, volver y repetir con movimiento reducido. Abrir [la vista clásica](http://127.0.0.1:4194/?esculturas=0) para usar capturas durante la sesión de la pestaña. Con `?esculturas=1` se vuelve a las esculturas.
 
 ## Decisiones
 
-- El atributo data-esculturas habilita la composición experimental. La entrada se recuerda por proyecto en la sesión y se registra al comenzar, aunque se interrumpa. Si se bloquea sessionStorage, el interruptor se limita a la URL y la memoria de entradas al documento.
+- El atributo data-esculturas habilita la composición predeterminada. La entrada se recuerda por proyecto en la sesión y se registra al comenzar, aunque se interrumpa. Si se bloquea sessionStorage, el interruptor se limita a la URL y la memoria de entradas al documento.
 - useStage entrega un único lienzo al colgante, retrato, escultura o visor técnico. ProjectCarousel3D solicita GalleryScene de forma diferida. En el carrusel se prepara también la siguiente obra en orden circular después de 650 ms de visibilidad. Se guarda una sola geometría adicional con sus animaciones, luz y mapas, sin crear otro lienzo ni consumir la entrada de sesión. Se reutiliza la solicitud incluso si el usuario avanza durante la descarga. Se omite en los casos individuales y con ahorro de datos. Al cambiar de escena se cancela la descarga pendiente y se descarta cualquier resultado tardío. Si falla la carga, se conserva el render estático y el panel técnico. Al cambiar de escena libera las geometrías, texturas y materiales.
 - El encuadre y la luz siguen al desplazamiento. Cada pieza utiliza una selección común para la intersección del puntero y los botones HTML. El panel reutiliza las contribuciones y sus evidencias de src/content.ts. El diagrama y la captura originales siguen disponibles en el caso.
 - La transición comparte el nombre de la obra entre las dos páginas. Los navegadores compatibles animan las vistas de cada documento. El enlace normal sigue funcionando sin esa API. No se conserva un contexto WebGL entre documentos.

@@ -17,7 +17,7 @@ for (const reduced of [true, false]) {
     await expect(stages.last()).toHaveAttribute("aria-pressed", "true");
     await page.locator(".wave").tap({ position: { x: 15, y: 30 } });
     await expect(stages.first()).toHaveAttribute("aria-pressed", "true");
-    await page.goto("/");
+    await page.goto("/?esculturas=0");
     const photo = page.locator(".photo").first();
     await photo.tap();
     const modal = page.locator("dialog[open]");
