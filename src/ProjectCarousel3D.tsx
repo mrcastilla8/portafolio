@@ -354,6 +354,9 @@ export default function ProjectCarousel3D({
   const callbacks = useRef({ fail, ready });
   callbacks.current = { fail, ready };
   const renderer = useRef<ReturnType<typeof createRoot> | null>(null);
+  const queue = useRef<ReturnType<
+    typeof import("./ceramica").ceramicQueue
+  > | null>(null);
   useEffect(() => {
     const root = createRoot(canvas);
     renderer.current = root;
@@ -361,6 +364,7 @@ export default function ProjectCarousel3D({
     canvas.addEventListener("webglcontextlost", lost);
     return () => {
       canvas.removeEventListener("webglcontextlost", lost);
+      queue.current?.clear();
       root.unmount();
       renderer.current = null;
     };
@@ -406,7 +410,8 @@ export default function ProjectCarousel3D({
       Promise.all([resize(), import("./GalleryScene")])
         .then(async ([, module]) => {
           if (disposed) return;
-          const model = await module.loadCeramic(artSlug, request.signal);
+          const buffer = (queue.current ??= module.ceramicQueue());
+          const model = await buffer.take(artSlug, request.signal);
           if (disposed) {
             model.dispose();
             return;
@@ -414,6 +419,7 @@ export default function ProjectCarousel3D({
           mounted = true;
           root.render(
             <module.GalleryScene
+              queue={buffer}
               model={model}
               key={artSlug}
               canvas={canvas}
@@ -432,6 +438,7 @@ export default function ProjectCarousel3D({
         if (mounted && renderer.current) root.render(null);
       };
     }
+    queue.current?.clear();
     const loader = new TextureLoader();
     const items = solo ? [solo] : projects;
     const photo = portrait?.classList.contains("profile-photo");

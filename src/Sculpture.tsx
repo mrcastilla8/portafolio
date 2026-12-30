@@ -116,7 +116,7 @@ export function Sculpture({
       {active &&
         ["claro", "oscuro"].map((theme) => (
           <img
-            key={theme}
+            key={slug + theme}
             data-theme={theme}
             src={
               "/esculturas/" +

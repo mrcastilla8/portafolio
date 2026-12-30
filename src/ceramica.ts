@@ -12,13 +12,63 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 
-export async function loadCeramic(slug: string, signal: AbortSignal) {
-  const response = await fetch("/esculturas/" + slug + ".glb", { signal });
+export async function loadCeramic(
+  slug: string,
+  signal: AbortSignal,
+  priority: RequestPriority = "auto",
+) {
+  const response = await fetch("/esculturas/" + slug + ".glb", {
+    signal,
+    priority,
+  });
   if (!response.ok) throw Error("Escultura no disponible");
   const gltf = await new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)
     .parseAsync(await response.arrayBuffer(), "");
   return ceramic(gltf.scene);
+}
+
+// Un solo modelo en espera por visor. Su reloj de entrada aún no existe.
+export function ceramicQueue() {
+  type Model = Awaited<ReturnType<typeof loadCeramic>>;
+  let next:
+    | { slug: string; request: AbortController; model: Promise<Model | null> }
+    | undefined;
+  function clear() {
+    if (!next) return;
+    next.request.abort();
+    void next.model.then((model) => model?.dispose());
+    next = undefined;
+  }
+  return {
+    clear,
+    prepare(slug: string, gl: WebGLRenderer) {
+      if (next?.slug === slug) return;
+      clear();
+      const request = new AbortController();
+      const model = loadCeramic(slug, request.signal, "low")
+        .then((value) => {
+          if (!request.signal.aborted)
+            void value.illuminate(gl).catch(() => {});
+          return value;
+        })
+        .catch(() => null);
+      next = { slug, request, model };
+    },
+    async take(slug: string, signal: AbortSignal) {
+      if (next?.slug === slug) {
+        const pending = next;
+        next = undefined;
+        const abort = () => pending.request.abort();
+        signal.addEventListener("abort", abort, { once: true });
+        const model = await pending.model;
+        signal.removeEventListener("abort", abort);
+        if (model) return model;
+      } else clear();
+      signal.throwIfAborted();
+      return loadCeramic(slug, signal);
+    },
+  };
 }
 
 const profiles: Record<string, [string, number]> = {
@@ -38,6 +88,7 @@ function ceramic(root: Group) {
   const materials = new Set<MeshStandardMaterial>();
   const textures = new Set<Texture>();
   let disposed = false;
+  let lighting: ReturnType<typeof illuminate> | undefined;
   async function illuminate(renderer: WebGLRenderer) {
     const loader = new KTX2Loader()
       .setTranscoderPath(
@@ -198,7 +249,9 @@ function ceramic(root: Group) {
     materials,
     root,
     parts,
-    illuminate,
+    illuminate(renderer: WebGLRenderer) {
+      return (lighting ??= illuminate(renderer));
+    },
     updates,
     dispose() {
       disposed = true;

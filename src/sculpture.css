@@ -41,7 +41,7 @@
 }
 [data-tema="oscuro"] .art [data-theme="claro"],
 [data-tema="claro"] .art [data-theme="oscuro"],
-.art:has(canvas[data-ready]:not([hidden])) img[data-theme] {
+.detail .art:has(canvas[data-ready]:not([hidden])) img[data-theme] {
   display: none;
 }
 
@@ -79,6 +79,12 @@
 .art canvas[data-hybrid="still"] {
   opacity: 0;
   transition: opacity 0.24s 0.21s;
+}
+.preview .art canvas:not([data-ready]) {
+  opacity: 0;
+}
+.preview .art:has(canvas[data-ready]:not([hidden])) img[data-theme] {
+  opacity: 0;
 }
 .art-tools,
 .art-info > div:first-of-type {
@@ -231,6 +237,27 @@
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Mantener el movimiento durante la descarga y revelar el lienzo ya dibujado. */
+  [data-esculturas]
+    .preview
+    .art[data-paused="false"]:has(canvas:not([hidden]))
+    img[data-theme] {
+    animation: llegada-obra 1.4s cubic-bezier(0.18, 0.6, 0.26, 1) both;
+    transition: opacity 0.16s ease-out;
+  }
+  @keyframes llegada-obra {
+    from {
+      translate: 5% 1%;
+      scale: 0.88;
+    }
+    to {
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+  .preview .art canvas[data-ready][data-entry="entrada"] {
+    transition: opacity 0.16s ease-out;
+  }
   [data-esculturas] .art {
     view-transition-class: escultura;
   }

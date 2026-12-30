@@ -226,3 +226,91 @@ test("si falla el GLB se conserva el render y el acceso al caso", async ({
     await browser.close();
   }
 });
+
+test("el cambio de proyecto comienza a moverse antes de recibir la iluminación", async ({
+  baseURL,
+}) => {
+  test.setTimeout(60000);
+  const browser = await chromium.launch({
+    channel: process.env.CI ? "chromium" : "chrome",
+    args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+  });
+  let releaseModel!: () => void, releaseLight!: () => void;
+  const model = new Promise<void>((resolve) => {
+    releaseModel = resolve;
+  });
+  const light = new Promise<void>((resolve) => {
+    releaseLight = resolve;
+  });
+  try {
+    const page = await browser.newPage({
+      baseURL,
+      viewport: { width: 1440, height: 900 },
+      colorScheme: "dark",
+    });
+    let downloads = 0;
+    await page.route("**/marketing-crm.glb", async (route) => {
+      downloads++;
+      await model;
+      await route.continue();
+    });
+    const pending = page.waitForRequest("**/marketing-crm.glb");
+    await page.goto("/?esculturas=1#proyectos");
+    const canvas = page.locator(".preview canvas[data-ready]");
+    await expect(canvas).toHaveAttribute("data-finish", "studio", {
+      timeout: 20000,
+    });
+    await pending;
+    expect(
+      await page.evaluate(() =>
+        sessionStorage.getItem("entrada:marketing-crm"),
+      ),
+    ).toBeNull();
+    await expect(page.locator("canvas")).toHaveCount(1);
+    await page.route("**/estudio.hdr", async (route) => {
+      await light;
+      await route.continue();
+    });
+
+    await page
+      .getByRole("button", { name: "Proyecto siguiente", exact: true })
+      .click();
+    await expect(canvas).toHaveCount(0);
+    const image = page.locator('.preview img[data-theme="oscuro"]');
+    await expect(image).toHaveCSS("animation-name", "llegada-obra");
+    await expect(image).toHaveCSS("opacity", "1");
+    const paper = page.waitForResponse("**/papel-normal.ktx2");
+    releaseModel();
+    await expect(canvas).toHaveAttribute("data-entry", "entrada", {
+      timeout: 15000,
+    });
+    await expect(canvas).toHaveAttribute("data-finish", "base");
+    await expect(image).toHaveCSS("opacity", "0");
+    expect(downloads).toBe(1);
+    releaseLight();
+    await expect(canvas).toHaveAttribute("data-finish", "studio", {
+      timeout: 15000,
+    });
+    await paper;
+    expect(
+      await page.evaluate(() => sessionStorage.getItem("entrada:sgpi")),
+    ).toBeNull();
+    await page
+      .getByRole("button", { name: "Proyecto siguiente", exact: true })
+      .click();
+    await expect(page.locator(".preview a")).toHaveAttribute("href", /sgpi/);
+    await expect
+      .poll(() => page.evaluate(() => sessionStorage.getItem("entrada:sgpi")), {
+        timeout: 15000,
+      })
+      .toBe("1");
+    await expect(canvas).toHaveAttribute("data-finish", "studio", {
+      timeout: 15000,
+    });
+    await expect(page.locator("canvas")).toHaveCount(1);
+  } finally {
+    releaseModel();
+    releaseLight();
+    await browser.close();
+  }
+});

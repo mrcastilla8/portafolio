@@ -14,10 +14,11 @@ import {
   MathUtils,
   PerspectiveCamera,
 } from "three";
-import { loadCeramic } from "./ceramica";
+import { type loadCeramic, ceramicQueue } from "./ceramica";
+import { projects } from "./content";
 import { colorLut } from "./colorEstudio";
 import { studioPass, studioMaterial } from "./studio";
-export { loadCeramic };
+export { ceramicQueue };
 const seen = new Set<string>();
 function first(slug: string) {
   const key = "entrada:" + slug;
@@ -33,11 +34,13 @@ function first(slug: string) {
 }
 export function GalleryScene({
   model,
+  queue,
   host,
   canvas,
   slug,
 }: {
   model: Awaited<ReturnType<typeof loadCeramic>>;
+  queue: ReturnType<typeof ceramicQueue>;
   host: HTMLElement;
   canvas: HTMLCanvasElement;
   slug: string;
@@ -120,11 +123,12 @@ export function GalleryScene({
         invalidate();
       }
     };
-    const timeout = window.setTimeout(fallback, 4000);
+    // La malla ya contiene color y luz horneada. No bloquear la entrada por HDR o KTX2.
+    canvas.dataset.finish = "base";
+    invalidate();
     void model
       .illuminate(gl)
       .then((result) => {
-        window.clearTimeout(timeout);
         if (live && result) {
           canvas.dataset.finish =
             result.maps && result.environment ? "studio" : "base";
@@ -157,7 +161,8 @@ export function GalleryScene({
       pass.current?.dispose();
       pass.current = null;
       gl.shadowMap.type = oldType;
-      window.clearTimeout(timeout);
+      delete canvas.dataset.ready;
+      delete canvas.dataset.entry;
       delete canvas.dataset.finish;
       gl.shadowMap.enabled = old;
       gl.toneMapping = previousTone;
@@ -181,9 +186,20 @@ export function GalleryScene({
   });
   useEffect(() => {
     const m = state.current;
+    let advance: number | undefined;
     const obs = new IntersectionObserver(([e]) => {
       m.visible = e.isIntersecting;
-      if (m.visible) invalidate();
+      window.clearTimeout(advance);
+      if (!m.visible) return;
+      invalidate();
+      if (!photo && !saving && host.closest(".preview")) {
+        advance = window.setTimeout(() => {
+          if (cancelled || canvas.hidden || document.hidden || !m.visible)
+            return;
+          const index = projects.findIndex((p) => p.slug === slug);
+          queue.prepare(projects[(index + 1) % projects.length].slug, gl);
+        }, 650);
+      }
     });
     obs.observe(host);
     const plate = new Image();
@@ -247,6 +263,7 @@ export function GalleryScene({
       window.removeEventListener("scroll", travel);
       cancelled = true;
       clearTimeout(timer);
+      window.clearTimeout(advance);
       plate.remove();
       host.removeEventListener("pointerdown", wake);
       delete canvas.dataset.hybrid;
@@ -256,7 +273,7 @@ export function GalleryScene({
       host.removeEventListener("pick", hit);
       model.dispose();
     };
-  }, [host, model, invalidate, canvas, slug, saving, photo]);
+  }, [host, model, invalidate, canvas, slug, saving, photo, queue, gl]);
   const cameraRef = useRef<PerspectiveCamera | null>(null);
   useFrame(({ camera, size, setDpr }, delta) => {
     const m = state.current;
@@ -345,7 +362,7 @@ export function GalleryScene({
       g.scale.setScalar(bound ? 1 : (0.77 + 0.23 * e) * (active ? 1.06 : 1));
     }
     for (const update of model.updates) update(e, t, s, a);
-    if (!canvas.dataset.ready) canvas.dataset.ready = "true";
+
     if (m.start === 2 && canvas.dataset.entry !== "reposo")
       canvas.dataset.entry = "reposo";
     m.slow = delta > 0.039 ? m.slow + 1 : Math.max(0, m.slow - 1);
@@ -376,6 +393,7 @@ export function GalleryScene({
         Math.max(0, 1 - state.current.start / 2),
       );
     else gl.render(scene, camera);
+    if (!canvas.dataset.ready) canvas.dataset.ready = "true";
   }, 1);
   return (
     <>
