@@ -154,29 +154,27 @@ export function Sculpture({
       ) : (
         art
       )}
-      <div className="art-tools">
-        {!preview && (
-          <button
-            onClick={() => rotate(angle - 0.35)}
-            aria-label="Girar escultura a la izquierda"
-          >
-            ←
-          </button>
-        )}
+      <div
+        className="art-tools"
+        role="group"
+        aria-label={
+          preview
+            ? "Movimiento de la escultura"
+            : "Escultura. Usa las flechas izquierda y derecha para girar."
+        }
+        onKeyDown={(e) => {
+          if (preview || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)
+            return;
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          e.preventDefault();
+          const step = e.key === "ArrowLeft" ? -0.35 : 0.35;
+          rotate((value) => value + step);
+        }}
+      >
         <button onClick={() => pause(!paused)}>
           {paused ? "Reanudar" : "Pausar movimiento"}
         </button>
-        {!preview && (
-          <>
-            <button
-              onClick={() => rotate(angle + 0.35)}
-              aria-label="Girar escultura a la derecha"
-            >
-              →
-            </button>
-            <button onClick={reset}>Restablecer</button>
-          </>
-        )}
+        {!preview && <button onClick={reset}>Restablecer</button>}
       </div>
       {!preview && (
         <div className="art-info">

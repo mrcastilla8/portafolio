@@ -95,8 +95,11 @@ test("Una escena persistente en la portada y en cada explorador", async ({
       await expect(page.locator(".inspect-controls output")).toHaveText(
         "130 %",
       );
-      await page.getByLabel("Girar a la izquierda").click();
-      await page.getByLabel("Inclinar hacia arriba").click();
+      await expect(
+        page.getByRole("button", { name: /^(Girar|Inclinar)/ }),
+      ).toHaveCount(0);
+      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.press("ArrowUp");
       await page.getByText("Restablecer vista").click();
       await expect(page.locator(".inspect-controls output")).toHaveText(
         "100 %",

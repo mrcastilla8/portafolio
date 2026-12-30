@@ -9,16 +9,7 @@ import {
   useState,
   type PointerEvent,
 } from "react";
-import {
-  ZoomIn,
-  ZoomOut,
-  RotateCcw,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
-  ArrowDown,
-  X,
-} from "lucide-react";
+import { ZoomIn, ZoomOut, RotateCcw, X } from "lucide-react";
 import type { Project } from "./content";
 
 class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
@@ -396,7 +387,20 @@ export function useStage(project: Project, shared?: Motion) {
     </div>
   );
   const controls = inspect && live && (
-    <div className="inspect-controls">
+    <div
+      className="inspect-controls"
+      role="group"
+      aria-label="Inspección 3D. Usa las flechas para girar e inclinar."
+      onKeyDown={(e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        const dx =
+          e.key === "ArrowLeft" ? -0.4 : e.key === "ArrowRight" ? 0.4 : 0;
+        const dy = e.key === "ArrowUp" ? -0.4 : e.key === "ArrowDown" ? 0.4 : 0;
+        if (!dx && !dy) return;
+        e.preventDefault();
+        orient(m.x + dx, m.y + dy, zoom, region);
+      }}
+    >
       <button ref={close} onClick={() => inspectView(false)}>
         <X />
         Cerrar inspección
@@ -415,30 +419,6 @@ export function useStage(project: Project, shared?: Motion) {
         onClick={() => orient(m.x, m.y, zoom + 0.3, region)}
       >
         <ZoomIn />
-      </button>
-      <button
-        aria-label="Girar a la izquierda"
-        onClick={() => orient(m.x - 0.4, m.y, zoom, region)}
-      >
-        <ArrowLeft />
-      </button>
-      <button
-        aria-label="Girar a la derecha"
-        onClick={() => orient(m.x + 0.4, m.y, zoom, region)}
-      >
-        <ArrowRight />
-      </button>
-      <button
-        aria-label="Inclinar hacia arriba"
-        onClick={() => orient(m.x, m.y - 0.4, zoom, region)}
-      >
-        <ArrowUp />
-      </button>
-      <button
-        aria-label="Inclinar hacia abajo"
-        onClick={() => orient(m.x, m.y + 0.4, zoom, region)}
-      >
-        <ArrowDown />
       </button>
       <button onClick={() => orient()}>
         <RotateCcw />

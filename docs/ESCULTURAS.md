@@ -6,7 +6,7 @@ Experimento sobre master 3e7de6d. Incluye los seis destacados en una sola entreg
 
 1. Con Node 24 ejecutar `npm ci`, `npm run build` y `npm run preview -- --host 127.0.0.1 --port 4194 --strictPort`.
 2. Abrir [la portada experimental](http://127.0.0.1:4194/?esculturas=1#proyectos). Cambiar de proyecto por flechas o arrastre horizontal. Pulsar una escultura abre su caso.
-3. En el caso, desplazarse hasta ver la explicación lateral. En móvil aparece debajo. Tocar una pieza o usar los botones para leer el aporte y consultar el código. Arrastrar para girar, usar las flechas, pausar o restablecer. Escape restablece si el foco está en los controles.
+3. En el caso, desplazarse hasta ver la explicación lateral. En móvil aparece debajo. Tocar una pieza o usar los botones para leer el aporte y consultar el código. Arrastrar para girar. Con el foco en pausa o restablecimiento, las flechas izquierda y derecha del teclado giran la escultura. Escape restablece la vista. En la inspección de capturas, las flechas verticales también permiten inclinar la vista.
 4. Cambiar de tema, volver y repetir con movimiento reducido. Abrir [la versión estable](http://127.0.0.1:4194/?esculturas=0) para desactivar el experimento.
 
 ## Decisiones

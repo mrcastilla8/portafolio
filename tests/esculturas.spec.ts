@@ -106,11 +106,15 @@ test("esculturas con WebGL, pausa, selección y regreso", async ({
       await expect(page.locator("canvas")).toHaveCount(1);
       await page.locator(".art-info button").last().click();
       await expect(page.locator(".art-info a").first()).toBeVisible();
-      await page
-        .getByRole("button", { name: "Girar escultura a la derecha" })
-        .click();
+      await expect(page.getByRole("button", { name: /^Girar/ })).toHaveCount(0);
+      const reset = page.locator(".art-tools").getByText("Restablecer");
+      await reset.press("ArrowLeft");
+      await expect(art).toHaveAttribute("data-angle", "-0.35");
+      await reset.press("ArrowRight");
+      await reset.press("ArrowRight");
       await expect(art).toHaveAttribute("data-angle", "0.35");
-      await page.locator(".art-tools").getByText("Restablecer").click();
+      await reset.click();
+      await expect(art).toHaveAttribute("data-angle", "0");
       await expect(art).toHaveAttribute("data-choice", "-1");
       await page.locator('.art-info a[href="#arquitectura"]').click();
       const diagram = page.locator(".stage-slot canvas[data-diagram]");
