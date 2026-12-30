@@ -78,3 +78,20 @@ La opción de Blender `--hybrid` genera seis WebP transparentes de 1280 × 800 c
 En equipos compatibles, la luz principal usa PCSS con búsqueda de bloqueadores y penumbra variable. Se procesa la imagen en un destino HDR con hasta cuatro muestras por píxel. El pase de pantalla aproxima la oclusión mediante horizontes en cuatro direcciones y estima sombras de contacto hacia la luz. Aplica desenfoque de entrada, halo de altas luces, curva de color por canal, viñeta y grano. El marfil incorpora una aproximación cálida en los bordes. El mapa de profundidad solo contiene las superficies visibles y el cálculo de dispersión es aproximado.
 
 El visor omite el pase HDR en pantallas de hasta 640 px, con ahorro de datos o sin soporte de color flotante. Si se acumulan fotogramas lentos, libera el destino, reduce la densidad y usa sombras filtradas. Para verificar el cambio de pose, ejecutar la compilación y después `npm run e2e -- --workers=1`. La prueba táctil espera el render de reposo y comprueba el regreso al giro y la recuperación de la imagen al perder el contexto.
+
+## Calibración cromática frente a Cycles
+
+[Comparación visual de BI Olist y SGPI](../evidencias/calibracion.png). Las columnas corresponden a la versión anterior, la versión calibrada y el render de referencia. La exposición AgX es 1,56 y el relleno hemisférico es 0,41 en ambos temas. La opacidad de la sombra del suelo conserva el ajuste de cada tema.
+
+El visor aplica una tabla de color sRGB después del mapeo de tonos. La tabla tiene una fila para la terracota y otra para el marfil. Interpola entre ambas según el color del píxel. Cada ruta de renderizado tiene sus propios valores de entrada. Los anclajes son percentiles por canal de las capturas sin corrección y de los renders de Cycles, con el mismo peso para cada proyecto. Los extremos se mantienen en negro y blanco. La salida directa usa la tabla del material y la ruta HDR aplica la suya en el pase final, una sola vez.
+
+Para comprobar los respaldos, ejecutar `node scripts/medir-color.mjs public/esculturas oscuro` y repetir con `claro`. El tercer argumento opcional indica una carpeta con las imágenes de la otra versión de Three.js para intersectar las máscaras. La medición descarta transparencias y separa familias por color. El marfil incluye papel y algodón. La ruta ligera se comprobó en Chrome con un viewport de 600 px y el mismo lienzo de comparación de 960 × 600.
+
+| Media de las seis esculturas en oscuro | Antes | Calibrado | Cycles |
+| --- | ---: | ---: | ---: |
+| Saturación HSL de terracota | 47,92 % | 58,47 % | 59,02 % |
+| Luminosidad HSL de terracota | 50,09 % | 44,31 % | 44,16 % |
+| Saturación HSL de marfil | 22,94 % | 16,27 % | 15,64 % |
+| Luminosidad HSL de marfil | 68,05 % | 67,88 % | 67,99 % |
+
+Se compararon los mismos píxeles en ambas versiones y Cycles, en pose frontal. La media del error absoluto por canal RGB en escala de 0 a 255 pasó de 21,13 a 12,26 en terracota y de 14,73 a 12,35 en marfil. Siguen existiendo diferencias locales de sombreado y textura. Las cifras describen estas seis vistas, sin extrapolación a otros ángulos ni pantallas.

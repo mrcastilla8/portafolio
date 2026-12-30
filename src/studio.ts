@@ -4,14 +4,14 @@ import {
   WebGLRenderTarget,
   HalfFloatType,
   DepthTexture,
-  DataTexture,
-  LinearFilter,
+  type DataTexture,
   Vector2,
   type Material,
   type WebGLRenderer,
   type PerspectiveCamera,
   type Scene,
 } from "three";
+import { colorLut, calibrate } from "./colorEstudio";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 
 // PCSS para la cámara ortográfica de la luz principal.
@@ -35,7 +35,7 @@ for(int i=1;i<=20;i++){
 }`,
 );
 
-export function studioMaterial(mat: Material) {
+export function studioMaterial(mat: Material, direct: DataTexture) {
   const previous = mat.onBeforeCompile;
   mat.customProgramCacheKey = () => "studio-" + mat.type + mat.name;
   mat.onBeforeCompile = (shader, renderer) => {
@@ -44,6 +44,17 @@ export function studioMaterial(mat: Material) {
       "#include <shadowmap_pars_fragment>",
       shadow,
     );
+    if (mat.type !== "ShadowMaterial") {
+      shader.uniforms.grade = { value: direct };
+      shader.fragmentShader =
+        "uniform sampler2D grade;\n" +
+        shader.fragmentShader.replace(
+          "#include <colorspace_fragment>",
+          "#include <colorspace_fragment>\n#ifdef TONE_MAPPING\n" +
+            calibrate +
+            "\n#endif",
+        );
+    }
     if (mat.name === "ivory")
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <opaque_fragment>",
@@ -107,31 +118,15 @@ void main(){
  }
  gl_FragColor=vec4(c.rgb/c.a,c.a);
  #include <tonemapping_fragment>
- vec3 rgb=gl_FragColor.rgb;
- rgb=vec3(texture2D(grade,vec2(rgb.r,.5)).r,texture2D(grade,vec2(rgb.g,.5)).g,texture2D(grade,vec2(rgb.b,.5)).b);
- gl_FragColor.rgb=rgb*(1.-.13*dot(uv0-.5,uv0-.5));
+ gl_FragColor.rgb *=(1.-.13*dot(uv0-.5,uv0-.5));
  #include <colorspace_fragment>
+ ${calibrate}
  float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5;
  gl_FragColor.rgb=(gl_FragColor.rgb+grain*.009)*c.a;
 }`;
 
 export function studioPass(gl: WebGLRenderer) {
-  const data = new Uint8Array(256 * 4);
-  for (let i = 0; i < 256; i++) {
-    const t = i / 255;
-    data.set(
-      [
-        i + Math.round(9 * t * (1 - t)),
-        i,
-        Math.round(i * 0.98 + 3 * (1 - t)),
-        255,
-      ],
-      i * 4,
-    );
-  }
-  const grade = new DataTexture(data, 256, 1);
-  grade.magFilter = grade.minFilter = LinearFilter;
-  grade.needsUpdate = true;
+  const grade = colorLut(true);
   const target = new WebGLRenderTarget(1, 1, {
     type: HalfFloatType,
     depthTexture: new DepthTexture(1, 1),

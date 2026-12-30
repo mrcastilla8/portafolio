@@ -1,3 +1,4 @@
+import { colorLut } from "./colorEstudio";
 import { progressAt } from "./Progress";
 import { projectAt } from "./timeline";
 import { test } from "node:test";
@@ -150,4 +151,22 @@ test("Los recorridos de datos incluyen cálculos y evidencia sin JavaScript", ()
     "similitud coseno",
   ])
     assert.ok(hm.includes(text), text);
+});
+
+test("la calibración de estudio conserva extremos y gradaciones en ambas rutas", () => {
+  for (const full of [true, false]) {
+    const lut = colorLut(full);
+    const data = lut.image.data as Uint8Array;
+    for (const row of [0, 1])
+      for (let channel = 0; channel < 3; channel++) {
+        const offset = row * 1024 + channel;
+        assert.equal(data[offset], 0);
+        assert.equal(data[offset + 1020], 255);
+        for (let i = 4; i < 1024; i += 4)
+          assert.ok(data[offset + i] >= data[offset + i - 4]);
+      }
+    assert.equal(data[4 * (full ? 72 : 66) + 2], 51);
+    assert.equal(data[1024 + 4 * (full ? 161 : 154) + 2], 168);
+    lut.dispose();
+  }
 });

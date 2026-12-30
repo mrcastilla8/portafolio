@@ -15,6 +15,7 @@ import {
   PerspectiveCamera,
 } from "three";
 import { loadCeramic } from "./ceramica";
+import { colorLut } from "./colorEstudio";
 import { studioPass, studioMaterial } from "./studio";
 export { loadCeramic };
 const seen = new Set<string>();
@@ -135,22 +136,24 @@ export function GalleryScene({
     const previousTone = gl.toneMapping,
       previousExposure = gl.toneMappingExposure;
     gl.toneMapping = AgXToneMapping;
-    gl.toneMappingExposure = 1.65;
+    gl.toneMappingExposure = 1.56;
     const oldType = gl.shadowMap.type;
     const rich =
       !saving &&
-      (photo || innerWidth > 640) &&
+      innerWidth > 640 &&
       gl.extensions.has("EXT_color_buffer_float");
+    const direct = colorLut(false);
+    for (const mat of [...model.materials, floor.material])
+      studioMaterial(mat, direct);
     if (rich) {
       gl.shadowMap.type = BasicShadowMap;
-      for (const mat of [...model.materials, floor.material])
-        studioMaterial(mat);
       pass.current = studioPass(gl);
     }
     const old = gl.shadowMap.enabled;
     gl.shadowMap.enabled = true;
     return () => {
       live = false;
+      direct.dispose();
       pass.current?.dispose();
       pass.current = null;
       gl.shadowMap.type = oldType;
@@ -163,7 +166,7 @@ export function GalleryScene({
       floor.material.dispose();
       for (const light of lights) light.dispose();
     };
-  }, [gl, lights, model, canvas, invalidate, floor, photo, saving]);
+  }, [gl, lights, model, canvas, invalidate, floor, saving]);
   const state = useRef({
     visible: false,
     time: 0,
@@ -310,7 +313,7 @@ export function GalleryScene({
     cameraRef.current.fov = 27;
     cameraRef.current.updateProjectionMatrix();
     const dark = document.documentElement.dataset.tema === "oscuro";
-    lights[0].intensity = dark ? 0.41 : 0.59;
+    lights[0].intensity = 0.41;
 
     floor.material.opacity = dark ? 0.52 : 0.24;
     model.root.rotation.set(
