@@ -24,7 +24,7 @@ export function About() {
         </p>
         <p>
           Soy de la base 23 de Ingeniería de Software de la Universidad Nacional
-          Mayor de San Marcos (UNMSM). Curso el octavo ciclo, pertenezco al{" "}
+          Mayor de San Marcos (UNMSM). Pertenezco al{" "}
           <strong>quinto superior</strong> y mi rendimiento académico me
           permitió obtener la <strong>Beca Permanencia del Pronabec</strong>.
         </p>

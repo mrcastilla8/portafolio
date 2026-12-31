@@ -120,7 +120,10 @@ test("Sobre mí y enlace real de WhatsApp", async ({ page }) => {
       );
       await page
         .locator("#sobre-mi img")
-        .evaluate((el) => (el as HTMLImageElement).decode());
+        .evaluate((image: HTMLImageElement) => {
+          image.loading = "eager";
+          return image.decode();
+        });
       await page.locator("#sobre-mi").screenshot({
         path: "evidencias/perfil/" + width + "-" + tema + ".png",
       });

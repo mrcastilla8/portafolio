@@ -80,6 +80,8 @@ Las seis imágenes pasaron de 276 484 a 202 984 bytes. Las tres versiones de 800
 
 ## Revisión de publicación
 
+Marco confirmó en la revisión del portafolio que lidera los seis proyectos y autoriza la difusión de las evidencias que están bajo su responsabilidad. Esa confirmación actualiza la aprobación del titular registrada en la tabla histórica. La eventual autorización de otra parte para difundir una interfaz autenticada o identidad institucional se verifica por separado. Las capturas mantienen explícito el uso de datos de prueba cuando corresponda.
+
 Aplica también a las variantes de 800 px y a las vistas del portafolio que reproducen estas imágenes. Los datos ficticios y la visibilidad de un repositorio no acreditan autorización para divulgar la interfaz.
 
 | Imagen | Origen y datos | Restricciones documentadas | Decisión pendiente antes de publicar |

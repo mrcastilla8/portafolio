@@ -1,0 +1,30 @@
+Live Whisper Assistant · Prueba de captura por proceso
+Fecha: 2026-12-31
+Código: https://github.com/mrcastilla8/Live-Whisper-Assistant/tree/18375ed2b6c5da7806f08ee2e54711e8721b6749
+
+Entorno: Windows 11 Pro, compilación 26300. DLL nativa del repositorio.
+Motor: faster-whisper 1.2.1, modelo small, CPU e inferencia int8.
+Fuente: síntesis de voz de Windows guardada como WAV y reproducida
+por un proceso auxiliar con winsound.
+
+Procedimiento
+1. Sintetizar «This is a local test. The blue notebook is on the table.»
+2. Iniciar el reproductor auxiliar con tres segundos de espera
+   y registrar su PID.
+3. Iniciar AudioWorker con ese PID y el idioma en, conectando
+   la señal transcribed al registro. Mantener el proceso activo
+   tras la reproducción para detectar la pausa.
+4. Comprobar que la señal final incluya «blue notebook» y «table».
+5. Repetir desde InterpreterApp con la salida gráfica fuera de pantalla.
+   Confirmar que el texto figura en una fila visible del historial.
+
+Resultado observado
+AudioWorker envió 5,44 s de audio al motor. La señal final en inglés
+contuvo «This is a local test. The Blue Notebook is on the table.»
+La repetición desde InterpreterApp produjo el mismo texto en el historial.
+
+Alcance
+La prueba cubre la reproducción, la captura WASAPI por PID, el
+procesamiento del hilo, el resultado de inferencia y el historial PyQt6.
+No se midieron latencia,
+precisión general ni aislamiento frente a dos fuentes concurrentes.
