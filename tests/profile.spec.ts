@@ -121,7 +121,7 @@ test("Sobre mí y enlace real de WhatsApp", async ({ page }) => {
       await page
         .locator("#sobre-mi img")
         .evaluate((image: HTMLImageElement) => {
-          image.scrollIntoView({ block: "center", behavior: "instant" });
+          image.loading = "eager";
           return image.decode();
         });
       await page.locator("#sobre-mi").screenshot({
