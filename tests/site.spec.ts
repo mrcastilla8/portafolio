@@ -150,7 +150,9 @@ test("contenido sin JavaScript", async ({ browser }) => {
     );
     await expect(page.locator("h1")).toHaveText(p.name);
     await expect(
-      page.locator(".study > h1 + .sculpture.detail + .lead"),
+      page.locator(
+        ".study > h1 + .sculpture.detail + .lead + .study-technologies + .art-info",
+      ),
     ).toBeVisible();
     await expect(
       page

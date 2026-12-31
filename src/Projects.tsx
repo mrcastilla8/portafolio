@@ -465,14 +465,26 @@ export function Study({ project: p }: { project: Project }) {
         Estudio 0{projects.indexOf(p) + 1} · {p.category}
       </small>
       <h1>{p.name}</h1>
-      <Sculpture project={p} />
-      <p className="lead">
-        {p.problem} {p.solution}
-      </p>
-      <section className="study-technologies" aria-labelledby="tecnologias">
-        <h2 id="tecnologias">Tecnologías y herramientas</h2>
-        <TechnologyList names={p.stack.split(" · ")} labelledBy="tecnologias" />
-      </section>
+      <Sculpture
+        project={p}
+        beforeContribution={
+          <>
+            <p className="lead">
+              {p.problem} {p.solution}
+            </p>
+            <section
+              className="study-technologies"
+              aria-labelledby="tecnologias"
+            >
+              <h2 id="tecnologias">Tecnologías y herramientas</h2>
+              <TechnologyList
+                names={p.stack.split(" · ")}
+                labelledBy="tecnologias"
+              />
+            </section>
+          </>
+        }
+      />
       <div className="case-cover">
         <div>
           <a className="btn" href="#demostracion">
