@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   Mail,
+  Download,
   Copy,
   Check,
 } from "lucide-react";
@@ -19,6 +20,15 @@ import { About, WhatsApp } from "./About";
 import HeroPendant from "./HeroPendant";
 import { Projects, Study } from "./Projects";
 import { type Project, profile, projects } from "./content";
+
+function DownloadCV() {
+  return (
+    <a className="cv-download" href="/CV_Marco_Castilla_2027.pdf" download>
+      <Download aria-hidden="true" />
+      Descargar CV (PDF)
+    </a>
+  );
+}
 
 function CopyEmail() {
   const [state, setState] = useState("idle");
@@ -243,9 +253,7 @@ export default function App({ project }: { project?: Project }) {
                     <a className="btn" href="#proyectos">
                       Explorar proyectos <ArrowDown />
                     </a>
-                    <a className="btn outline" href="#contacto">
-                      Contactar <Mail />
-                    </a>
+                    <DownloadCV />
                   </div>
                 </div>
                 <HeroPendant />
@@ -269,6 +277,7 @@ export default function App({ project }: { project?: Project }) {
                   </a>
                   <CopyEmail />
                   <WhatsApp />
+                  <DownloadCV />
                   <a href={profile.github}>
                     GitHub <ArrowUpRight />
                   </a>

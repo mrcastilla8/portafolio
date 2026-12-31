@@ -123,12 +123,35 @@ for (const [width, height, name] of [
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#proyectos$/);
     await page.locator("footer a").click();
-    await page.getByText("Contactar", { exact: true }).click();
+    if (mobile) await page.getByRole("button", { name: "Menú" }).tap();
+    await page.getByRole("navigation").getByRole("link", { name: "Contacto", exact: true }).click();
     await expect(page).toHaveURL(/#contacto$/);
     expect(errors).toEqual([]);
     await page.close();
   });
 }
+test("Descarga real del CV desde portada y contacto", async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    javaScriptEnabled: false,
+  });
+  try {
+    await page.goto("/");
+    const headingLink = page.locator(".hero").getByRole("link", { name: "Descargar CV (PDF)", exact: true });
+    const contactLink = page.locator("#contacto").getByRole("link", { name: "Descargar CV (PDF)", exact: true });
+    await expect(headingLink).toBeVisible();
+    await expect(contactLink).toHaveAttribute("href", "/CV_Marco_Castilla_2027.pdf");
+    const downloaded = page.waitForEvent("download");
+    await headingLink.tap();
+    const file = await downloaded;
+    expect(file.suggestedFilename()).toBe("CV_Marco_Castilla_2027.pdf");
+    expect(await file.failure()).toBeNull();
+  } finally {
+    await page.close();
+  }
+});
+
 test("contenido sin JavaScript", async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto("/");
