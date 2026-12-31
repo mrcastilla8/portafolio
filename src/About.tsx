@@ -17,26 +17,23 @@ export function About() {
           Marco Renato <em>Castilla Huanca</em>
         </h2>
         <p>
-          Busco prácticas preprofesionales en desarrollo de software. Trabajo
-          con <strong>Python y TypeScript</strong> y me interesa aplicar la
-          inteligencia artificial a tareas cotidianas, como transcribir una
-          llamada o extraer datos de documentos escaneados.
-        </p>
-        <p>
-          Soy de la base 23 de Ingeniería de Software de la Universidad Nacional
-          Mayor de San Marcos (UNMSM). Pertenezco al{" "}
-          <strong>quinto superior</strong> y mi rendimiento académico me
-          permitió obtener la <strong>Beca Permanencia del Pronabec</strong>.
+          Estudio Ingeniería de Software en la UNMSM y busco prácticas
+          preprofesionales en desarrollo web, IA aplicada, inteligencia de
+          negocios o análisis de datos. En proyectos de equipo he coordinado
+          entregas e implementado interfaces, integraciones y modelos de
+          datos con <strong>Python, TypeScript y SQL</strong>.
         </p>
         <p>
           Trabajé como intérprete de español e inglés en atención médica y
-          servicio al cliente. Aprendí a escuchar con precisión, aclarar
-          términos técnicos y cuidar la confidencialidad de cada conversación.
-          Tengo inglés C1 certificado por el ICPNA.
+          servicio al cliente. De esa experiencia nació{" "}
+          <strong>Live Whisper Assistant</strong>, un proyecto personal que
+          diseñé y desarrollé de principio a fin para transcribir el audio
+          de una aplicación de Windows en el propio equipo.
         </p>
-        <p className="interests">
-          En mi tiempo libre veo películas, escucho música y sigo a
-          ThePrimeagen, Theo (t3.gg) y Dot CSV en YouTube.
+        <p className="profile-credentials">
+          Pertenezco al <strong>quinto superior</strong> de mi carrera,
+          recibí la <strong>Beca Permanencia de Pronabec</strong> y cuento
+          con certificación de <strong>inglés C1 del ICPNA</strong>.
         </p>
       </div>
     </section>
