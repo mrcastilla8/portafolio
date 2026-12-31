@@ -827,7 +827,7 @@ button:active {
   font-size: clamp(16px, 1.35vw, 19px);
   margin: 0 0 16px;
 }
-#sobre-mi .interests {
+#sobre-mi .profile-credentials {
   margin: 24px 0 0;
   padding-top: 20px;
   border-top: 1px solid var(--line);
@@ -948,7 +948,7 @@ button:active {
   .scene[data-pinned] #sobre-mi p {
     translate: 0 calc(16px * (1 - var(--scene)));
   }
-  .scene[data-pinned] #sobre-mi .interests {
+  .scene[data-pinned] #sobre-mi .profile-credentials {
     translate: 0 calc(30px * (1 - var(--scene)));
   }
   .scene > #contacto {

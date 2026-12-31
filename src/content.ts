@@ -358,9 +358,9 @@ export const projects: Project[] = [
     summary:
       "Transcribe en español e inglés el audio de una aplicación de Windows y conserva los subtítulos en el equipo.",
     highlight:
-      "Implementé la captura por proceso en C++ y conecté el audio con la inferencia local y la interfaz PyQt6.",
+      "Diseñé y desarrollé esta aplicación personal de principio a fin, desde la captura por proceso en C++ hasta el historial de subtítulos en PyQt6.",
     technologies: ["C++", "Python", "PyQt6"],
-    role: "Lideré el proyecto Live Whisper Assistant. Desarrollé el recorrido completo del audio, desde la selección de una aplicación hasta el historial bilingüe. El rediseño de temas sigue en revisión.",
+    role: "Live Whisper Assistant es un proyecto personal que diseñé y desarrollé de principio a fin. Implementé la captura de audio por proceso en C++, el procesamiento de la señal, la inferencia local con faster-whisper y la interfaz bilingüe en PyQt6.",
     contributions: [
       {
         title: "Captura selectiva",
