@@ -18,6 +18,7 @@ export interface Project {
   slug: string;
   name: string;
   category: string;
+  area: string;
   repo: string;
   stack: string;
   problem: string;
@@ -77,6 +78,7 @@ const dataProjects: Project[] = [
     slug: "bi-olist",
     name: "BI-OLIST",
     category: "Inteligencia de negocios",
+    area: "Inteligencia de negocios",
     repo: bi,
     stack: "SQL Server · SSIS · SSAS Tabular · DAX · Power BI Live · SSRS",
     technologies: ["SQL Server", "DAX", "Power BI"],
@@ -90,7 +92,7 @@ const dataProjects: Project[] = [
       "En Olist separamos las líneas de venta de las cabeceras de pedido y contrastamos los resultados de Power BI con consultas SQL independientes.",
     context:
       "Los archivos de Olist describen compras, productos, pagos, reseñas y entregas con distinta granularidad. Cruzar artículos y pagos directamente puede multiplicar filas. Además, una compra sin artículos asociados sigue contando como pedido.",
-    role: "Definí los contratos de datos, implementé el esquema SQL y los controles de carga. Después construí el resumen ejecutivo y el centro de informes en Power BI, y los informes R01 y R10 en SSRS.",
+    role: "Lideré el proyecto BI-OLIST. Definí los contratos de datos, implementé el esquema SQL y los controles de carga. Después construí el resumen ejecutivo y el centro de informes en Power BI, y los informes R01 y R10 en SSRS.",
     team: "El equipo desarrolló los paquetes SSIS, el modelo tabular con sus ocho medidas DAX y el panel maestro. Verifiqué las medidas contra SQL antes de integrar mis páginas.",
     contributions: [
       {
@@ -188,7 +190,7 @@ const dataProjects: Project[] = [
       height: 552,
       alt: "Resumen ejecutivo de Olist con filtros, evolución mensual de ventas y pedidos entregados con demora.",
       caption:
-        "Power BI · P01, resumen ejecutivo con datos históricos de Olist.",
+        "Captura de Power BI · P01, resumen ejecutivo con datos históricos de Olist.",
     },
     sources: [
       ["Ingesta SSIS", biFiles + "ssis/ingesta/README.md"],
@@ -213,6 +215,7 @@ const dataProjects: Project[] = [
     slug: "hm-fashion",
     name: "H&M Fashion Intelligence",
     category: "Minería de datos",
+    area: "Análisis de datos",
     repo: hm,
     stack: "Next.js · TypeScript · FastAPI · OpenAPI · ECharts · Python",
     technologies: ["Next.js", "FastAPI", "ECharts"],
@@ -226,7 +229,7 @@ const dataProjects: Project[] = [
       "La aplicación separa esas preguntas y permite revisar los datos, el método y los límites de cada respuesta.",
     context:
       "Trabajamos con el catálogo y las compras históricas de H&M entre 2018 y 2020. El reto de integración era presentar cuatro análisis con unidades distintas, desde una cesta diaria hasta una serie temporal, sin perder el origen de cada resultado.",
-    role: "Definí los contratos de la plataforma, construí el cliente de la API y los gráficos compartidos. Integré las vistas de los cuatro módulos y ajusté la lectura de las reglas y la comparación de prendas.",
+    role: "Lideré el proyecto H&M Fashion Intelligence. Definí los contratos de la plataforma, construí el cliente de la API y los gráficos compartidos. Integré las vistas de los cuatro módulos y ajusté la lectura de las reglas y la comparación de prendas.",
     team: "El equipo preparó los datos, entrenó y evaluó los modelos y exportó los artefactos que consumen los servicios. El proyecto es académico e independiente de H&M.",
     contributions: [
       {
@@ -321,7 +324,7 @@ const dataProjects: Project[] = [
       height: 1091,
       alt: "Interfaz real de asociaciones con selector de cesta, métricas y dos reglas de prueba.",
       caption:
-        "H&M · Módulo de asociaciones en ejecución local con datos sintéticos de prueba.",
+        "Captura con datos de prueba · Módulo de asociaciones en ejecución local con datos sintéticos de prueba.",
     },
     sources: [
       [
@@ -341,6 +344,7 @@ export const projects: Project[] = [
     slug: "live-whisper",
     name: "Live Whisper Assistant",
     category: "Audio e IA local",
+    area: "IA aplicada",
     repo: live,
     stack: "C++ · Python · faster-whisper · PyQt6",
     problem:
@@ -352,7 +356,7 @@ export const projects: Project[] = [
     highlight:
       "Implementé la captura por proceso en C++ y conecté el audio con la inferencia local y la interfaz PyQt6.",
     technologies: ["C++", "Python", "PyQt6"],
-    role: "Desarrollé el recorrido completo del audio, desde la selección de una aplicación hasta el historial bilingüe. El rediseño de temas sigue en revisión.",
+    role: "Lideré el proyecto Live Whisper Assistant. Desarrollé el recorrido completo del audio, desde la selección de una aplicación hasta el historial bilingüe. El rediseño de temas sigue en revisión.",
     contributions: [
       {
         title: "Captura selectiva",
@@ -444,7 +448,7 @@ export const projects: Project[] = [
       width: 1400,
       height: 956,
       alt: "Live Whisper en tema claro con seis segmentos de prueba en español e inglés, sus tiempos y botones de copia.",
-      caption: "Datos de demostración · Tema claro en revisión, sin audio.",
+      caption: "Captura con datos de prueba · Tema claro en revisión, sin audio.",
     },
     context:
       "Durante una interpretación entre español e inglés, quien interpreta necesita volver a leer una frase sin perder el hilo de la siguiente. La ventana conserva ambos idiomas y permite copiar segmentos.",
@@ -467,6 +471,7 @@ export const projects: Project[] = [
     slug: "marketing-crm",
     name: "Marketing CRM",
     category: "Gestión comercial",
+    area: "Frontend e integración de API",
     repo: crm,
     stack: "React · TypeScript · Spring Boot · MySQL",
     problem:
@@ -478,7 +483,7 @@ export const projects: Project[] = [
     highlight:
       "Desarrollé el flujo de llamadas, desde la cola de contactos hasta la grabación, la transcripción y el seguimiento con Ventas.",
     technologies: ["React", "Spring Boot", "MySQL"],
-    role: "Trabajé en las pantallas y los servicios de campañas telefónicas. También implementé funciones compartidas de acceso, manejo de errores y navegación entre módulos.",
+    role: "Lideré el proyecto Marketing CRM. Trabajé en las pantallas y los servicios de campañas telefónicas. También implementé funciones compartidas de acceso, manejo de errores y navegación entre módulos.",
     team: "Otros integrantes desarrollaron el gestor general de campañas, la captación y segmentación de contactos, el correo y las encuestas. Mi integración se centró en campañas y encuestas vinculadas a llamadas.",
     contributions: [
       {
@@ -638,7 +643,7 @@ export const projects: Project[] = [
       width: 1440,
       height: 1045,
       alt: "Grabaciones de la campaña ficticia Órbita con filtros, duración, resultado de cada llamada y estado de procesamiento.",
-      caption: "Datos de demostración · Llamadas ficticias, sin audio.",
+      caption: "Captura con datos de prueba · Llamadas ficticias, sin audio.",
     },
     context:
       "Los equipos de marketing gestionan campañas y contactos potenciales. En telemarketing, el agente toma un contacto de la cola, consulta el guion y registra el resultado. Después puede revisar la conversación desde el historial.",
@@ -672,6 +677,7 @@ export const projects: Project[] = [
     slug: "sgpi",
     name: "SGPI · Investigación FISI-UNMSM",
     category: "Integración de datos",
+    area: "Backend e integración",
     repo: sgpi,
     stack: "Next.js · FastAPI · Python · PostgreSQL · Redis",
     problem:
@@ -683,7 +689,7 @@ export const projects: Project[] = [
     highlight:
       "Desarrollé el buscador y conectores para extraer datos de convocatorias, perfiles y tesis e integrarlos en el proceso ETL.",
     technologies: ["Python", "FastAPI", "Next.js"],
-    role: "Como analista de requisitos evalué el acceso a fuentes académicas. Después desarrollé componentes de extracción, búsqueda y generación de informes, e integré la API con el portal.",
+    role: "Lideré el proyecto SGPI. Como analista de requisitos evalué el acceso a fuentes académicas. Después desarrollé componentes de extracción, búsqueda y generación de informes, e integré la API con el portal.",
     team: "Otros integrantes diseñaron el modelo de datos, el importador inicial de Excel y vistas de investigadores, grupos y proyectos. Trabajé sobre esas bases para conectar las consultas y ampliar la importación.",
     contributions: [
       {
@@ -840,7 +846,7 @@ export const projects: Project[] = [
       width: 1440,
       height: 1025,
       alt: "Búsqueda de agua en SGPI con dos proyectos, una investigadora ficticia y un artículo, con filtros de fuente y estado.",
-      caption: "Datos de demostración · Registros y fuentes simulados.",
+      caption: "Captura con datos de prueba · Registros y fuentes simulados.",
     },
     context:
       "El personal de investigación de la FISI necesita relacionar proyectos con personas, grupos y publicaciones. La búsqueda unificada permite consultar distintos tipos de registro desde la misma pantalla.",
@@ -866,6 +872,7 @@ export const projects: Project[] = [
     slug: "productos-ofertas",
     name: "Productos y Ofertas — G6",
     category: "Sistemas distribuidos",
+    area: "Backend e integración",
     repo: g6 + "frontend",
     stack: "React · NestJS · Azure Service Bus · KQL",
     problem:
@@ -983,7 +990,7 @@ export const projects: Project[] = [
       width: 1440,
       height: 1066,
       alt: "Gestión de productos con filtros, exportación y tabla de SKU, preparación y estado de venta.",
-      caption: "Catálogo de G6 con datos de demostración oficiales.",
+      caption: "Captura con datos de prueba · Catálogo de G6.",
     },
     context:
       "Quienes administran el catálogo necesitan actualizar muchos productos en una sola operación y comprobar qué artículos pueden venderse juntos. El panel reúne variantes, precios, promociones, cupones y existencias.",

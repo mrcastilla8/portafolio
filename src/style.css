@@ -1023,3 +1023,10 @@ button:active {
     display: none;
   }
 }
+
+.hero p + p {
+  margin-block-start: 0;
+}
+.hero p:has(+ p) {
+  margin-block-end: 10px;
+}

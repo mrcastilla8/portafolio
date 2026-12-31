@@ -226,24 +226,22 @@ export default function App({ project }: { project?: Project }) {
                 <div>
                   <small>Hola, soy Marco Castilla</small>
                   <h1>
-                    <span>Construyo</span>
-                    <span>software que</span>
-                    <span>
-                      <u>resuelve</u>
-                    </span>
-                    <span>
-                      <em>problemas reales.</em>
-                    </span>
+                    <span>Desarrollo</span>
+                    <span>software y</span>
+                    <span><em>soluciones de datos</em></span>
                   </h1>
                   <p>
-                    Soy estudiante de{" "}
-                    <strong>Ingeniería de Software en la UNMSM</strong>.
-                    Desarrollo aplicaciones web y sistemas que combinan datos e
-                    inteligencia artificial.
+                    Estudio <strong>Ingeniería de Software en la UNMSM</strong> y
+                    busco prácticas preprofesionales en desarrollo web, IA aplicada,
+                    inteligencia de negocios o análisis de datos.
+                  </p>
+                  <p>
+                    He liderado proyectos en estas áreas, con aportes en interfaces,
+                    integraciones y modelos de datos.
                   </p>
                   <div className="actions">
                     <a className="btn" href="#proyectos">
-                      Explorar proyectos <ArrowDown />
+                      Ver proyectos por área <ArrowDown />
                     </a>
                     <a className="btn outline" href="#contacto">
                       Contactar <Mail />

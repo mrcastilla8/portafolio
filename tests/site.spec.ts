@@ -112,7 +112,7 @@ for (const [width, height, name] of [
       await expect(page.locator("nav")).toBeHidden();
       await page.locator("footer a").click();
     }
-    const cta = page.getByText("Explorar proyectos");
+    const cta = page.getByText("Ver proyectos por área");
     await cta.hover();
     if (reduced) {
       await page.mouse.down();

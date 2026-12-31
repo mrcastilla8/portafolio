@@ -29,7 +29,7 @@ test("Portada, Enfoque y Live Whisper responden al desplazamiento", async ({
   );
   await expect(page.locator(".hero h1 span").first()).toHaveCSS("opacity", "1");
   await expect(
-    page.getByRole("link", { name: "Explorar proyectos" }),
+    page.getByRole("link", { name: "Ver proyectos por área" }),
   ).toBeInViewport();
   const hero = page.locator(".scene").first();
   await expect(hero).toHaveAttribute("data-pinned", "");
@@ -126,4 +126,28 @@ test("Los casos abren con título, escultura y captura animados", async ({
     "none",
   );
   await expect(cover.locator("img")).toHaveCSS("animation-name", "none");
+});
+
+test("El carrusel permite abrir un caso por área sin cambiar la selección", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+    await page.getByRole("link", { name: "Ver proyectos por área" }).tap();
+    const links = page.locator(".case-links");
+    await expect(links.getByRole("link")).toHaveCount(6);
+    await links.getByRole("link", { name: /BI-OLIST/ }).tap();
+    await expect(page).toHaveURL(/\/proyectos\/bi-olist\/$/);
+    await expect(page.getByRole("heading", { name: "Mi rol", exact: true })).toBeVisible();
+    await expect(page.locator(".case-summary .proof")).toHaveAttribute("href", /^https:\/\/github\.com\//);
+    await page.getByRole("link", { name: "Todos los proyectos" }).tap();
+    await expect(page.getByRole("button", { name: /Mostrar BI-OLIST/ })).toHaveAttribute("aria-current", "true");
+  } finally {
+    await context.close();
+  }
 });

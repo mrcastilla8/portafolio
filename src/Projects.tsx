@@ -397,31 +397,43 @@ export function Projects() {
   return (
     <section tabIndex={-1} id="proyectos">
       <small>Trabajo seleccionado</small>
-      <h2 data-entrance="title">Proyectos destacados</h2>
+      <h2 data-entrance="title">Proyectos por área</h2>
       <Carousel
         card={(project, motion, tick) => (
           <>
             <Capture project={project} motion={motion} tick={tick} />
-            <div className="editorial">
-              <Fragment key={project.slug}>
-                <small>{project.category}</small>
-                <h3>{project.name}</h3>
-                <TechnologyList names={project.technologies} />
-                <p>{project.summary}</p>
-                <p>
-                  <strong>Mi aporte. </strong>
-                  {project.highlight}
-                </p>
-              </Fragment>
-              <div className="actions">
-                <a
-                  className="btn"
-                  href={casePath(project)}
-                  aria-label={"Explorar proyecto de " + project.name}
-                >
-                  Explorar proyecto <ArrowRight />
-                </a>
-                <CodeLink project={project} />
+            <div>
+              <ul className="case-links" aria-label="Casos por área">
+                {projects.map((item) => (
+                  <li key={item.slug}>
+                    <a href={casePath(item)}>
+                      <span>{item.area}</span>
+                      {item.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <div className="editorial">
+                <Fragment key={project.slug}>
+                  <small>{project.category}</small>
+                  <h3>{project.name}</h3>
+                  <TechnologyList names={project.technologies} />
+                  <p>{project.summary}</p>
+                  <p>
+                    <strong>Mi aporte. </strong>
+                    {project.highlight}
+                  </p>
+                </Fragment>
+                <div className="actions">
+                  <a
+                    className="btn"
+                    href={casePath(project)}
+                    aria-label={"Explorar proyecto de " + project.name}
+                  >
+                    Explorar proyecto <ArrowRight />
+                  </a>
+                  <CodeLink project={project} />
+                </div>
               </div>
             </div>
           </>
@@ -476,29 +488,41 @@ export function Study({ project: p }: { project: Project }) {
           </Fragment>
         ))}
       </h1>
-      <Sculpture
-        project={p}
-        beforeContribution={
-          <>
-            <p className="lead" data-entrance="copy">
-              {p.problem} {p.solution}
-            </p>
-            <section
-              className="study-technologies"
-              data-entrance="technology"
-              aria-labelledby="tecnologias"
-            >
-              <h2 id="tecnologias" data-entrance="title">
-                Tecnologías y herramientas
-              </h2>
-              <TechnologyList
-                names={p.stack.split(" · ")}
-                labelledBy="tecnologias"
-              />
-            </section>
-          </>
-        }
-      />
+      <p className="lead" data-entrance="copy">
+        {p.problem} {p.solution}
+      </p>
+      <div className="case-summary">
+        <div>
+          <h2>Mi rol</h2>
+          <p>{p.role}</p>
+          {p.team && <p>{p.team}</p>}
+        </div>
+        <div>
+          <h2>Mi aporte</h2>
+          <p>{p.highlight}</p>
+          <a className="proof" href={p.contributions[0].evidence[0][1]}>
+            {p.contributions[0].evidence[0][0]}
+            <ArrowUpRight aria-hidden />
+          </a>
+        </div>
+        {p.result && (
+          <div>
+            <h2>Resultados comprobables</h2>
+            <p>{p.result}</p>
+          </div>
+        )}
+      </div>
+      <Sculpture project={p} />
+      <section
+        className="study-technologies"
+        data-entrance="technology"
+        aria-labelledby="tecnologias"
+      >
+        <h2 id="tecnologias" data-entrance="title">
+          Tecnologías y herramientas
+        </h2>
+        <TechnologyList names={p.stack.split(" · ")} labelledBy="tecnologias" />
+      </section>
       <div className="case-cover" data-entrance="cover">
         <div>
           <a className="btn" href="#demostracion">
@@ -512,22 +536,10 @@ export function Study({ project: p }: { project: Project }) {
           alt=""
         />
       </div>
-      <div className="case-pair">
-        <div data-entrance="block">
-          <small>El problema</small>
-          <h2>Contexto</h2>
-          <p>{p.context}</p>
-        </div>
-        <div data-entrance="block">
-          <small>Mi contribución</small>
-          <h2>Mi rol y alcance</h2>
-          <p>{p.role}</p>
-          {p.team && <p>{p.team}</p>}
-          <a className="proof" href={p.contributions[0].evidence[0][1]}>
-            {p.contributions[0].evidence[0][0]}
-            <ArrowUpRight aria-hidden />
-          </a>
-        </div>
+      <div className="reading" data-entrance="block">
+        <small>El problema</small>
+        <h2>Contexto</h2>
+        <p>{p.context}</p>
       </div>
       <Guide project={p} />
       <DataEvidence slug={p.slug} />
@@ -542,12 +554,6 @@ export function Study({ project: p }: { project: Project }) {
         <p>{p.architecture}</p>
         <code>{p.stack}</code>
 
-        {p.result && (
-          <>
-            <h2 data-entrance="title">Resultados comprobables</h2>
-            <p>{p.result}</p>
-          </>
-        )}
         <h2 data-entrance="title">Código y referencias</h2>
         <References links={p.sources} project={p} />
       </div>
