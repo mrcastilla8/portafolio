@@ -144,14 +144,16 @@ test("contenido sin JavaScript", async ({ browser }) => {
     await expect(page.locator(".collection article:visible h3")).toHaveText(
       p.name,
     );
-    await page.goto(casePath(p));
+    await page.locator(".collection article:visible .case-links")
+      .getByRole("link", { name: p.name, exact: false }).click();
+    await expect(page).toHaveURL(new RegExp(casePath(p) + "$"));
     await expect(page.locator(".pipeline li")).toHaveCount(
       p.slug === "live-whisper" ? 4 : 0,
     );
     await expect(page.locator("h1")).toHaveText(p.name);
     await expect(
       page.locator(
-        ".study > h1 + .sculpture.detail + .lead + .study-technologies + .art-info",
+        ".study > h1 + .lead + .case-summary + .sculpture.detail + .art-info",
       ),
     ).toBeVisible();
     await expect(
