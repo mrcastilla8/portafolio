@@ -65,7 +65,11 @@ function Capture({
       data-inspect={stage.inspect}
       data-live={stage.live}
     >
-      {large && <h2 id="arquitectura">Explorador técnico</h2>}
+      {large && (
+        <h2 id="arquitectura" data-entrance="title">
+          Explorador técnico
+        </h2>
+      )}
       {stage.perspectives}
       <div className="stage" ref={stage.frame}>
         {!large && <Sculpture project={project} preview />}
@@ -393,7 +397,7 @@ export function Projects() {
   return (
     <section tabIndex={-1} id="proyectos">
       <small>Trabajo seleccionado</small>
-      <h2>Proyectos destacados</h2>
+      <h2 data-entrance="title">Proyectos destacados</h2>
       <Carousel
         card={(project, motion, tick) => (
           <>
@@ -476,7 +480,9 @@ export function Study({ project: p }: { project: Project }) {
               className="study-technologies"
               aria-labelledby="tecnologias"
             >
-              <h2 id="tecnologias">Tecnologías y herramientas</h2>
+              <h2 id="tecnologias" data-entrance="title">
+                Tecnologías y herramientas
+              </h2>
               <TechnologyList
                 names={p.stack.split(" · ")}
                 labelledBy="tecnologias"
@@ -501,12 +507,12 @@ export function Study({ project: p }: { project: Project }) {
       <div className="case-pair">
         <div>
           <small>El problema</small>
-          <h2>Contexto</h2>
+          <h2 data-entrance="title">Contexto</h2>
           <p>{p.context}</p>
         </div>
         <div>
           <small>Mi contribución</small>
-          <h2>Mi rol y alcance</h2>
+          <h2 data-entrance="title">Mi rol y alcance</h2>
           <p>{p.role}</p>
           {p.team && <p>{p.team}</p>}
           <a className="proof" href={p.contributions[0].evidence[0][1]}>
@@ -520,21 +526,21 @@ export function Study({ project: p }: { project: Project }) {
       <Capture project={p} large />
       <div className="reading engineering">
         <small>Ingeniería</small>
-        <h2>Decisiones técnicas</h2>
+        <h2 data-entrance="title">Decisiones técnicas</h2>
         <p>{p.decision}</p>
-        <h2>El reto técnico</h2>
+        <h2 data-entrance="title">El reto técnico</h2>
         <p>{p.challenge}</p>
-        <h2>Tecnologías y recorrido de datos</h2>
+        <h2 data-entrance="title">Tecnologías y recorrido de datos</h2>
         <p>{p.architecture}</p>
         <code>{p.stack}</code>
 
         {p.result && (
           <>
-            <h2>Resultados comprobables</h2>
+            <h2 data-entrance="title">Resultados comprobables</h2>
             <p>{p.result}</p>
           </>
         )}
-        <h2>Código y referencias</h2>
+        <h2 data-entrance="title">Código y referencias</h2>
         <References links={p.sources} project={p} />
       </div>
       <a className="next" href={casePath(next)}>

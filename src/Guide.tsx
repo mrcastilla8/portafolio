@@ -21,6 +21,7 @@ export default function Guide({ project }: { project: Project }) {
     let frame = 0;
     function update() {
       frame = 0;
+      if (!media.matches) return;
       const rect = section.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > innerHeight) return;
       const pivot = innerHeight * 0.55;
@@ -63,7 +64,9 @@ export default function Guide({ project }: { project: Project }) {
           ? "Datos ficticios"
           : "Ejemplo ilustrativo"}
       </small>
-      <h2 id="guia">{story.title}</h2>
+      <h2 id="guia" data-entrance="title">
+        {story.title}
+      </h2>
       <div className="narrative" data-guided={guided}>
         <div className="stage-art">
           {slug === "live-whisper" ? (
@@ -74,7 +77,11 @@ export default function Guide({ project }: { project: Project }) {
         </div>
         <ol className="sequence">
           {story.steps.map(([title, body], i) => (
-            <li key={title} data-active={guided ? step === i : undefined}>
+            <li
+              key={title}
+              data-active={guided ? step === i : undefined}
+              data-entrance="block"
+            >
               <small>Paso 0{i + 1}</small>
               <h3>{title}</h3>
               <p>{body}</p>

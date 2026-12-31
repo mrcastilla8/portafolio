@@ -1,4 +1,11 @@
-import { memo, useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  memo,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from "react";
 import {
   AudioLines,
   ArrowUpRight,
@@ -128,9 +135,23 @@ export default function Signal({ step }: { step?: number }) {
           <span key={active}>{stages[active][3]}</span>
         </div>
       </div>
-      <ol className="pipeline" aria-label="Del audio a los subtítulos">
+      <ol
+        className="pipeline"
+        data-guided-stage={step === undefined ? undefined : active}
+        style={
+          step === undefined
+            ? undefined
+            : ({
+                "--signal-progress": (active + 1) / stages.length,
+              } as CSSProperties)
+        }
+        aria-label="Del audio a los subtítulos"
+      >
         {stages.map(([Icon, name, detail], i) => (
-          <li key={name}>
+          <li
+            key={name}
+            data-completed={step !== undefined && i < active ? true : undefined}
+          >
             <Icon />
             <strong>{name}</strong>
             <span>{detail}</span>

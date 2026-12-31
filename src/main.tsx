@@ -7,6 +7,7 @@ import "./projects.css";
 import "./editorial.css";
 import "./data-story.css";
 import "./sculpture.css";
+import "./motion.css";
 import App from "./App";
 import { projects, casePath } from "./content";
 const project = projects.find(

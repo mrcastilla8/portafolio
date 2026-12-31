@@ -1,6 +1,7 @@
 import Approach from "./Approach";
 import Progress from "./Progress";
 import { Scene } from "./Scene";
+import { useEditorialEntrances } from "./useEditorialEntrances";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -175,6 +176,7 @@ function Header({ home }: { home: string }) {
   );
 }
 export default function App({ project }: { project?: Project }) {
+  useEditorialEntrances(project?.slug);
   useEffect(() => {
     // Las escenas anteriores pueden cambiar de altura al hidratar el documento.
     const hash = location.hash;
@@ -261,7 +263,7 @@ export default function App({ project }: { project?: Project }) {
             <Scene>
               <section tabIndex={-1} id="contacto">
                 <small>Contacto</small>
-                <h2>Hablemos</h2>
+                <h2 data-entrance="title">Hablemos</h2>
                 <div className="actions">
                   <a className="btn" href={"mailto:" + profile.email}>
                     {profile.email}

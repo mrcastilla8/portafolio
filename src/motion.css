@@ -1,0 +1,122 @@
+@media (prefers-reduced-motion: no-preference) {
+  /* La portada conserva el contraste y la visibilidad desde el primer cuadro. */
+  [data-esculturas] .hero h1 > span {
+    animation: hero-line-settle 620ms var(--ease) backwards;
+    animation-delay: calc(var(--line-index) * 65ms);
+  }
+
+  @keyframes hero-line-settle {
+    from {
+      transform: translateY(0.12em);
+    }
+  }
+
+  [data-entrance="title"][data-entered]:not(:target):not(:focus-within) {
+    animation: editorial-title 550ms var(--ease) both;
+  }
+
+  [data-entrance="image"][data-entered]:not(:focus-within) {
+    animation: editorial-image 660ms var(--ease) both;
+  }
+
+  [data-entrance="block"][data-entered]:not(:focus-within) > :is(small, h3, p) {
+    animation: editorial-title 520ms var(--ease) both;
+  }
+
+  [data-entrance="block"][data-entered] > h3 {
+    animation-delay: 65ms;
+  }
+
+  [data-entrance="block"][data-entered] > p {
+    animation-delay: 120ms;
+  }
+
+  @keyframes editorial-title {
+    from {
+      opacity: 0.85;
+      transform: translateY(0.45em);
+    }
+  }
+
+  @keyframes editorial-image {
+    from {
+      opacity: 0.75;
+      transform: scale(0.965);
+    }
+  }
+}
+
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .scene[data-pinned] .hero > div:first-child {
+    translate: 0 calc(-3vh * var(--scene));
+  }
+
+  .scene[data-pinned] .hero .pendant {
+    scale: calc(1 - 0.09 * var(--scene));
+  }
+}
+
+@media (min-width: 901px) and (min-height: 670px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .method-plate {
+    animation: method-reveal 480ms var(--ease) both;
+  }
+
+  .method-plate span {
+    animation: editorial-title 420ms var(--ease) both;
+  }
+
+  .method-plate span:nth-child(2) {
+    animation-delay: 70ms;
+  }
+
+  .method-plate span:nth-child(3) {
+    animation-delay: 140ms;
+  }
+
+  @keyframes method-reveal {
+    from {
+      opacity: 0.6;
+      transform: translateY(14px);
+      clip-path: inset(0 0 26% 0);
+    }
+  }
+
+  #enfoque article[data-current="true"] h3 {
+    color: var(--highlight);
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (max-height: 669px) {
+  .method-plate {
+    display: none;
+  }
+}
+
+.pipeline[data-guided-stage] {
+  position: relative;
+}
+
+.pipeline[data-guided-stage]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--highlight);
+  transform: scaleY(var(--signal-progress));
+  transform-origin: top;
+  pointer-events: none;
+}
+
+.pipeline[data-guided-stage] li[data-completed]::after {
+  border-color: var(--highlight);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pipeline[data-guided-stage]::before {
+    transition: transform var(--panel) var(--ease);
+  }
+
+  .pipeline[data-guided-stage] li::after {
+    transition: border-color var(--panel) var(--ease);
+  }
+}

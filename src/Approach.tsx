@@ -20,9 +20,13 @@ export default function Approach() {
   const [current, setCurrent] = useState(0);
   useEffect(() => {
     const items = Array.from(root.current!.querySelectorAll("article"));
+    const media = matchMedia(
+      "(min-width: 901px) and (min-height: 670px) and (prefers-reduced-motion: no-preference)",
+    );
     let frame = 0;
     function update() {
       frame = 0;
+      if (!media.matches) return;
       const midpoint = innerHeight * 0.52;
       const positions = items.map((el) => el.getBoundingClientRect().top);
       setCurrent(
@@ -35,10 +39,12 @@ export default function Approach() {
     update();
     window.addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("resize", scroll);
+    media.addEventListener("change", scroll);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("resize", scroll);
+      media.removeEventListener("change", scroll);
     };
   }, []);
   const Icon = glyphs[current];
@@ -46,8 +52,13 @@ export default function Approach() {
     <section id="enfoque" tabIndex={-1} ref={root}>
       <div className="method-index">
         <small>Mi enfoque</small>
-        <h2>Cómo trabajo</h2>
-        <div className="method-plate" aria-hidden="true" key={current}>
+        <h2 data-entrance="title">Cómo trabajo</h2>
+        <div
+          className="method-plate"
+          aria-hidden="true"
+          key={current}
+          data-stage={current}
+        >
           <Icon strokeWidth={1.25} />
           <div>
             {labels[current].map((label, i) => (
@@ -61,7 +72,11 @@ export default function Approach() {
       </div>
       <div>
         {approach.map((a, i) => (
-          <article key={a.slug} data-current={i === current}>
+          <article
+            key={a.slug}
+            data-current={i === current}
+            data-entrance="block"
+          >
             <small>
               0{i + 1} / {a.title}
             </small>

@@ -1,0 +1,95 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+function center(locator: Locator) {
+  return locator.evaluate((node) =>
+    node.scrollIntoView({ behavior: "instant", block: "center" }),
+  );
+}
+
+async function openGuide(page: Page) {
+  await page.goto("/proyectos/live-whisper/#demostracion");
+  await expect(page.locator(".pipeline button")).toHaveCount(4);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    // La portada de un caso reajusta el ancla tras hidratar y cargar las fuentes.
+    for (let frame = 0; frame < 3; frame++) {
+      await new Promise(requestAnimationFrame);
+    }
+  });
+}
+
+test("Portada, Enfoque y Live Whisper responden al desplazamiento", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator(".hero h1 span").first()).toHaveCSS(
+    "animation-name",
+    "hero-line-settle",
+  );
+  await expect(page.locator(".hero h1 span").first()).toHaveCSS("opacity", "1");
+  await expect(
+    page.getByRole("link", { name: "Explorar proyectos" }),
+  ).toBeInViewport();
+  const hero = page.locator(".scene").first();
+  await expect(hero).toHaveAttribute("data-pinned", "");
+  await hero.evaluate((track) =>
+    scrollBy({
+      top: track.getBoundingClientRect().top - 85 + 160,
+      behavior: "instant",
+    }),
+  );
+  await expect
+    .poll(() =>
+      hero.evaluate((el) => Number(el.style.getPropertyValue("--scene"))),
+    )
+    .toBeGreaterThan(0);
+
+  const examples = page.locator("#enfoque article");
+  const plate = page.locator(".method-plate");
+  for (const step of [2, 0]) {
+    await center(examples.nth(step).locator("h3"));
+    await expect(plate).toHaveAttribute("data-stage", String(step));
+  }
+
+  await openGuide(page);
+  await expect(
+    page.getByRole("heading", { name: "Del audio a los subtítulos" }),
+  ).toBeInViewport();
+  const steps = page.locator(".sequence > li");
+  const pipeline = page.locator(".pipeline");
+  for (const step of [3, 1]) {
+    await center(steps.nth(step).locator("h3"));
+    await expect(pipeline).toHaveAttribute("data-guided-stage", String(step));
+    await expect(pipeline.locator("[data-completed]")).toHaveCount(step);
+  }
+  const lastStage = pipeline.getByRole("button", { name: "Salida" });
+  await lastStage.focus();
+  await page.keyboard.press("Enter");
+  await expect(lastStage).toBeFocused();
+  await expect(lastStage).toHaveAttribute("aria-pressed", "true");
+});
+
+test("Revelado móvil con scroll libre y alternativa sin movimiento", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#enfoque");
+  await expect(page.locator("[data-pinned]")).toHaveCount(0);
+  await expect(page.locator(".method-plate")).toBeHidden();
+  const heading = page.getByRole("heading", { name: "Cómo trabajo" });
+  await expect(heading).toBeInViewport();
+  await expect(heading).toHaveAttribute("data-entered", "");
+  await openGuide(page);
+  await expect(page.locator(".narrative")).toHaveAttribute(
+    "data-guided",
+    "false",
+  );
+  const lastStep = page.locator(".sequence > li").last();
+  await center(lastStep);
+  await expect(lastStep).toHaveAttribute("data-entered", "");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("[data-entered]")).toHaveCount(0);
+  await expect(lastStep.locator("h3")).toHaveCSS("animation-name", "none");
+  await expect(lastStep).toBeInViewport();
+});

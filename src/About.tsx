@@ -1,7 +1,7 @@
 export function About() {
   return (
     <section id="sobre-mi" tabIndex={-1} aria-labelledby="nombre">
-      <span className="profile-photo">
+      <span className="profile-photo" data-entrance="image">
         <img
           loading="lazy"
           decoding="async"
@@ -13,7 +13,7 @@ export function About() {
       </span>
       <div>
         <small>Sobre mí · Lima, Perú</small>
-        <h2 id="nombre">
+        <h2 id="nombre" data-entrance="title">
           Marco Renato <em>Castilla Huanca</em>
         </h2>
         <p>
