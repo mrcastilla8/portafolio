@@ -59,10 +59,10 @@ export default function Guide({ project }: { project: Project }) {
       className="story"
     >
       <small>
-        Demostración guiada ·{" "}
+        Recorrido ilustrativo ·{" "}
         {slug === "bi-olist" || slug === "hm-fashion"
           ? "Datos ficticios"
-          : "Ejemplo ilustrativo"}
+          : "Paso a paso"}
       </small>
       <h2 id="guia" data-entrance="title">
         {story.title}

@@ -7,6 +7,9 @@
   position: relative;
   align-items: center;
 }
+[data-esculturas] .sculpture.preview {
+  grid-template-columns: minmax(0, 1fr);
+}
 [data-esculturas] .stage:has(.preview) > :not(.preview),
 [data-esculturas] .exhibit:has(.preview) > .stage-actions {
   display: none;

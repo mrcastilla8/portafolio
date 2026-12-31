@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   Mail,
+  Download,
   Copy,
   Check,
 } from "lucide-react";
@@ -19,6 +20,15 @@ import { About, WhatsApp } from "./About";
 import HeroPendant from "./HeroPendant";
 import { Projects, Study } from "./Projects";
 import { type Project, profile, projects } from "./content";
+
+function DownloadCV() {
+  return (
+    <a className="cv-download" href="/CV_Marco_Castilla_2027.pdf" download>
+      <Download aria-hidden="true" />
+      Descargar CV (PDF)
+    </a>
+  );
+}
 
 function CopyEmail() {
   const [state, setState] = useState("idle");
@@ -226,28 +236,24 @@ export default function App({ project }: { project?: Project }) {
                 <div>
                   <small>Hola, soy Marco Castilla</small>
                   <h1>
-                    <span>Construyo</span>
-                    <span>software que</span>
-                    <span>
-                      <u>resuelve</u>
-                    </span>
-                    <span>
-                      <em>problemas reales.</em>
-                    </span>
+                    <span>Desarrollo</span>
+                    <span><u>software</u> y</span>
+                    <span><em>soluciones de datos</em></span>
                   </h1>
                   <p>
-                    Soy estudiante de{" "}
-                    <strong>Ingeniería de Software en la UNMSM</strong>.
-                    Desarrollo aplicaciones web y sistemas que combinan datos e
-                    inteligencia artificial.
+                    Estudio <strong>Ingeniería de Software en la UNMSM</strong> y
+                    busco prácticas preprofesionales en desarrollo web, IA aplicada,
+                    inteligencia de negocios o análisis de datos.
+                  </p>
+                  <p>
+                    He liderado proyectos en estas áreas, con aportes en interfaces,
+                    integraciones y modelos de datos.
                   </p>
                   <div className="actions">
                     <a className="btn" href="#proyectos">
                       Explorar proyectos <ArrowDown />
                     </a>
-                    <a className="btn outline" href="#contacto">
-                      Contactar <Mail />
-                    </a>
+                    <DownloadCV />
                   </div>
                 </div>
                 <HeroPendant />
@@ -271,6 +277,7 @@ export default function App({ project }: { project?: Project }) {
                   </a>
                   <CopyEmail />
                   <WhatsApp />
+                  <DownloadCV />
                   <a href={profile.github}>
                     GitHub <ArrowUpRight />
                   </a>

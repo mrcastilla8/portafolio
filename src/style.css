@@ -231,6 +231,27 @@ strong {
   min-height: 54px;
   padding: 0 23px;
 }
+.cv-download {
+  min-height: 44px;
+  padding-inline: 4px;
+  gap: 8px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cv-download svg {
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 600px) {
+  .hero .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero .actions .cv-download {
+    justify-content: center;
+  }
+}
 aside {
   border: 1px solid var(--line);
   border-radius: 22px;
@@ -603,7 +624,7 @@ button:active {
   .hero .actions .btn {
     padding-inline: 9px;
   }
-  .hero .actions svg {
+  .hero .actions .btn svg {
     display: none;
   }
   .pipeline li {
@@ -1022,4 +1043,11 @@ button:active {
   .read-track {
     display: none;
   }
+}
+
+.hero p + p {
+  margin-block-start: 0;
+}
+.hero p:has(+ p) {
+  margin-block-end: 10px;
 }

@@ -55,6 +55,19 @@ test("La ficha acompaña al escenario sin solaparse en cinco anchos", async ({
     .toBeGreaterThanOrEqual(0);
 });
 
+test("La escultura de escritorio respeta el espacio de la ficha", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto("/#proyectos");
+  const sculpture = page.locator(".slides article:visible .sculpture.preview .art");
+  const links = page.locator(".slides article:visible .editorial");
+  await expect(sculpture).toBeVisible();
+  await expect(links).toBeVisible();
+  await expect.poll(async () => {
+    const [art, index] = await Promise.all([sculpture.boundingBox(), links.boundingBox()]);
+    return art && index ? index.x - (art.x + art.width) : -1;
+  }).toBeGreaterThanOrEqual(0);
+});
+
 test("Una escena persistente en la portada y en cada explorador", async ({
   baseURL,
 }) => {

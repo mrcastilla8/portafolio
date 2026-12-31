@@ -47,9 +47,7 @@ for (const [width, height, name] of [
         await page.locator(".pages button").nth(i).click();
         await expect(cards.locator("h3")).toHaveText(p.name);
         await expect(cards).toContainText(p.highlight);
-        await expect(cards.locator(".technology-list li")).toHaveText(
-          p.technologies,
-        );
+        await expect(cards.getByRole("link", { name: "Abrir caso " + p.name })).toHaveCount(1);
       }
       const shots = page.locator(".collection .art img:visible");
       await expect(shots).toHaveCount(1);
@@ -125,12 +123,35 @@ for (const [width, height, name] of [
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#proyectos$/);
     await page.locator("footer a").click();
-    await page.getByText("Contactar", { exact: true }).click();
+    if (mobile) await page.getByRole("button", { name: "Menú" }).tap();
+    await page.getByRole("navigation").getByRole("link", { name: "Contacto", exact: true }).click();
     await expect(page).toHaveURL(/#contacto$/);
     expect(errors).toEqual([]);
     await page.close();
   });
 }
+test("Descarga real del CV desde portada y contacto", async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    javaScriptEnabled: false,
+  });
+  try {
+    await page.goto("/");
+    const headingLink = page.locator(".hero").getByRole("link", { name: "Descargar CV (PDF)", exact: true });
+    const contactLink = page.locator("#contacto").getByRole("link", { name: "Descargar CV (PDF)", exact: true });
+    await expect(headingLink).toBeVisible();
+    await expect(contactLink).toHaveAttribute("href", "/CV_Marco_Castilla_2027.pdf");
+    const downloaded = page.waitForEvent("download");
+    await headingLink.tap();
+    const file = await downloaded;
+    expect(file.suggestedFilename()).toBe("CV_Marco_Castilla_2027.pdf");
+    expect(await file.failure()).toBeNull();
+  } finally {
+    await page.close();
+  }
+});
+
 test("contenido sin JavaScript", async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto("/");
@@ -140,18 +161,21 @@ test("contenido sin JavaScript", async ({ browser }) => {
   await expect(page.locator(".pendant img")).toBeVisible();
   for (const p of projects) {
     await page.goto("/");
-    await page.getByRole("radio", { name: p.name, exact: true }).check();
+    await page.getByRole("radio", {
+      name: p.selectorName ?? p.name,
+    }).check();
     await expect(page.locator(".collection article:visible h3")).toHaveText(
       p.name,
     );
-    await page.goto(casePath(p));
+    await page.getByRole("link", { name: "Abrir caso " + p.name }).click();
+    await expect(page).toHaveURL(new RegExp(casePath(p) + "$"));
     await expect(page.locator(".pipeline li")).toHaveCount(
       p.slug === "live-whisper" ? 4 : 0,
     );
     await expect(page.locator("h1")).toHaveText(p.name);
     await expect(
       page.locator(
-        ".study > h1 + .sculpture.detail + .lead + .study-technologies + .art-info",
+        ".study > h1 + .lead + .case-summary + .sculpture.detail + .art-info",
       ),
     ).toBeVisible();
     await expect(
@@ -186,7 +210,7 @@ for (const project of projects) {
     await page.goto("/");
     await page.locator(".pages button").nth(projects.indexOf(project)).click();
     const link = page.getByRole("link", {
-      name: "Explorar proyecto de " + project.name,
+      name: "Abrir caso " + project.name,
       exact: true,
     });
     await link.focus();

@@ -52,7 +52,12 @@ test("El relleno sigue el desplazamiento y llega al final en Contacto", async ({
     await expect(bar).toHaveAttribute("aria-valuenow", "0");
     await expect(bar.locator("i")).toHaveCount(0);
     if (path === "/") {
-      await page.locator('.hero a[href="#contacto"]').click();
+      const menu = page.getByRole("button", { name: "Menú" });
+      if (await menu.isVisible()) await menu.click();
+      await page
+        .getByRole("navigation")
+        .getByRole("link", { name: "Contacto", exact: true })
+        .click();
       await expect(bar).toHaveAttribute("aria-valuenow", "100");
       await expect(page.locator("#contacto h2")).toBeInViewport();
     }

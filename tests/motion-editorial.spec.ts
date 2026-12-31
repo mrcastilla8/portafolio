@@ -31,6 +31,14 @@ test("Portada, Enfoque y Live Whisper responden al desplazamiento", async ({
   await expect(
     page.getByRole("link", { name: "Explorar proyectos" }),
   ).toBeInViewport();
+  await expect(page.locator(".hero h1 u")).toHaveCSS(
+    "animation-name",
+    "draw-underline",
+  );
+  await expect(page.locator(".hero .cv-download")).toHaveCSS(
+    "animation-name",
+    "action-arrive",
+  );
   const hero = page.locator(".scene").first();
   await expect(hero).toHaveAttribute("data-pinned", "");
   await hero.evaluate((track) =>
@@ -106,6 +114,13 @@ test("Los casos abren con título, escultura y captura animados", async ({
     "animation-delay",
     "0.095s",
   );
+  const role = page.locator(".case-summary > div").first();
+  await center(role);
+  await expect(role).toHaveAttribute("data-entered", "");
+  await expect(role.getByRole("heading")).toHaveCSS(
+    "animation-name",
+    "editorial-title",
+  );
   const sculpture = page.locator(".study .detail .art");
   await expect
     .poll(() =>
@@ -121,9 +136,43 @@ test("Los casos abren con título, escultura y captura animados", async ({
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(title).toHaveCSS("animation-name", "none");
+  await expect(role).not.toHaveAttribute("data-entered", "");
+  await expect(role.getByRole("heading")).toHaveCSS("animation-name", "none");
   await expect(title.locator("span").first()).toHaveCSS(
     "animation-name",
     "none",
   );
   await expect(cover.locator("img")).toHaveCSS("animation-name", "none");
+});
+
+test("El explorador selecciona un proyecto y abre su caso en dos toques", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+    await page.getByRole("link", { name: "Explorar proyectos" }).tap();
+    const selectors = page.getByRole("group", { name: "Seleccionar proyecto" });
+    await expect(selectors.getByRole("button")).toHaveCount(6);
+    const bi = selectors.getByRole("button", { name: /BI-OLIST/ });
+    await bi.tap();
+    await expect(bi).toHaveAttribute("aria-current", "true");
+    await expect(page.locator(".collection h3")).toHaveText("BI-OLIST");
+    await expect(page).toHaveURL(/\/#proyectos$/);
+    await expect(selectors).toBeInViewport({ ratio: 1 });
+    const open = page.getByRole("link", { name: "Abrir caso BI-OLIST" });
+    await expect(open).toBeInViewport({ ratio: 1 });
+    await open.tap();
+    await expect(page).toHaveURL(/\/proyectos\/bi-olist\/$/);
+    await expect(page.getByRole("heading", { name: "Mi rol", exact: true })).toBeVisible();
+    await expect(page.locator(".case-summary .proof")).toHaveAttribute("href", /^https:\/\/github\.com\//);
+    await page.getByRole("link", { name: "Todos los proyectos" }).tap();
+    await expect(page.getByRole("button", { name: /BI-OLIST/ })).toHaveAttribute("aria-current", "true");
+  } finally {
+    await context.close();
+  }
 });

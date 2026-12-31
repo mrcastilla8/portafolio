@@ -11,11 +11,11 @@ const html = renderToStaticMarkup(<App />);
 test("seis proyectos con recursos locales y enlaces permanentes", () => {
   assert.equal(new Set(projects.map((p) => p.slug)).size, 6);
   for (const p of projects) {
-    assert.ok(html.includes('href="' + p.repo + '"'));
     assert.ok(html.includes('href="' + casePath(p) + '"'));
     for (const suffix of ["", "-800"])
       assert.ok(existsSync("public/proyectos/" + p.slug + suffix + ".webp"));
     const detail = renderToStaticMarkup(<App project={p} />);
+    assert.ok(detail.includes('href="' + p.repo + '"'));
     for (const node of p.diagram.flat()) {
       assert.ok(
         p.contributions.some((c) =>
@@ -48,7 +48,7 @@ test("cada ancla interna tiene destino", () => {
 test("la portada distingue los seis aportes y reserva los flujos para los casos", () => {
   assert.ok(!html.includes('class="blueprint"'));
   for (const p of projects) {
-    for (const text of [p.name, p.summary, p.highlight, ...p.technologies]) {
+    for (const text of [p.name, p.highlight, p.selectorArea ?? p.area]) {
       assert.ok(html.includes(text.replaceAll("&", "&amp;")), text);
     }
     for (const [text, min] of [

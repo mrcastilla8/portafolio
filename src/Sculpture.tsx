@@ -3,7 +3,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type ReactNode,
 } from "react";
 import { casePath, type Project } from "./content";
 
@@ -43,11 +42,9 @@ const areas: Record<string, [string, number][]> = {
 export function Sculpture({
   project,
   preview = false,
-  beforeContribution,
 }: {
   project: Project;
   preview?: boolean;
-  beforeContribution?: ReactNode;
 }) {
   const { slug } = project,
     items = areas[slug];
@@ -174,7 +171,6 @@ export function Sculpture({
           {!preview && <button onClick={reset}>Restablecer</button>}
         </div>
       </div>
-      {beforeContribution}
       {!preview && (
         <div
           className="art-info"

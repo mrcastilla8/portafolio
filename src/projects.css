@@ -670,28 +670,15 @@ html:has(.viewer[open]) {
   --accent: #92caff;
 }
 .deck-tools,
-.manual,
-.pages,
-.manual label,
 .progress {
   display: flex;
   align-items: center;
 }
-.deck-tools,
-.manual {
+.deck-tools {
   border-block: 1px solid var(--line);
-  padding: 10px 0;
+  padding: 8px 0;
   gap: 12px;
-  margin-bottom: 24px;
   flex-wrap: wrap;
-}
-.manual label {
-  cursor: pointer;
-  min-height: 44px;
-  gap: 5px;
-}
-.manual input {
-  accent-color: var(--rust);
 }
 .collection .meter {
   font-size: 17px;
@@ -711,37 +698,107 @@ html:has(.viewer[open]) {
   border: 0;
   border-radius: 50%;
 }
-.pages {
-  margin-left: auto;
+.pages,
+.manual {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.manual {
+  margin-bottom: 12px;
+}
+.pages button,
+.manual label {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+  min-height: 48px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-align: start;
+  white-space: normal;
 }
 .pages button {
-  display: grid;
-  place-items: center;
-  border: none;
+  grid-template-columns: minmax(0, 1fr);
+}
+.manual label {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  cursor: pointer;
+}
+.manual input {
+  grid-row: span 2;
+  align-self: center;
+  accent-color: var(--rust);
+}
+.selector-name {
   color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
 }
-.pages span {
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  width: 10px;
-  height: 10px;
-  background: var(--body);
+.selector-area {
+  color: var(--body);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.25;
 }
-.pages span:not(:empty),
-.pages [aria-current] span {
-  width: 23px;
-  height: 23px;
-  font-size: 15px;
-  background: transparent;
-  border: 1px solid var(--body);
+.pages button[aria-current],
+.manual label:has(:checked) {
+  border-color: var(--rust);
+  background: color-mix(in srgb, var(--rust) 16%, var(--surface));
 }
-.pages button[aria-current] span {
-  border-color: transparent;
-  background: var(--ink);
-  color: var(--page);
-  outline: 2px solid var(--highlight);
-  outline-offset: 2px;
+.pages button:hover {
+  border-color: var(--highlight);
+}
+#proyectos .collection .editorial {
+  display: block;
+}
+#proyectos .editorial p {
+  margin-block: 8px 14px;
+}
+#proyectos .editorial .actions {
+  margin-top: 0;
+}
+.project-scene {
+  min-width: 0;
+}
+.project-scene .sculpture.preview .art-tools {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-end: 0;
+}
+.project-scene .deck-tools {
+  min-height: 57px;
+}
+#proyectos .project-scene:has(.sculpture.preview .art.capture) .deck-tools {
+  justify-content: flex-start;
+}
+@media (min-width: 961px) {
+  .pages,
+  .manual {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  .collection:not(:has([data-inspect="true"])) .slides article {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    column-gap: clamp(20px, 3vw, 46px);
+    row-gap: 12px;
+    align-items: center;
+  }
+  .collection:not(:has([data-inspect="true"])) .slides .editorial {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .collection:not(:has([data-inspect="true"])) .slides .pages {
+    grid-column: 1 / -1;
+  }
 }
 .progress {
   font-size: 14px;
@@ -834,6 +891,24 @@ html:has(.viewer[open]) {
   display: none;
 }
 @media (max-width: 960px) {
+  #proyectos {
+    padding-block: 16px 32px;
+  }
+  #proyectos h2 {
+    margin-block: 0 10px;
+  }
+  #proyectos .project-scene .sculpture.preview .art {
+    aspect-ratio: 2.2;
+  }
+  #proyectos .editorial {
+    padding-block: 8px 0;
+  }
+  #proyectos .editorial h3 {
+    margin-block: 4px;
+  }
+  #proyectos .collection {
+    margin-top: 0;
+  }
   .slides article {
     gap: 4px;
   }
@@ -843,6 +918,9 @@ html:has(.viewer[open]) {
   }
   .collection .actions {
     gap: 12px;
+  }
+  #proyectos .editorial .btn {
+    width: 100%;
   }
 }
 @media (max-width: 960px) {
@@ -857,10 +935,6 @@ html:has(.viewer[open]) {
   .deck-tools {
     justify-content: center;
     gap: 4px;
-    margin-bottom: 12px;
-  }
-  .pages {
-    margin: 0;
   }
   .progress {
     width: 100%;
@@ -878,11 +952,6 @@ html:has(.viewer[open]) {
   }
 }
 @media (max-width: 380px) {
-  .pages {
-    order: 4;
-    width: 100%;
-    justify-content: center;
-  }
   .progress {
     width: auto;
     font-size: 12px;
@@ -897,15 +966,6 @@ html:has(.viewer[open]) {
     from {
       opacity: 0.4;
       transform: translateY(10px) scale(0.8);
-    }
-  }
-  .deck-tools:has([data-play="true"]) [aria-current] span {
-    animation: pop 0.45s;
-  }
-  @keyframes pop {
-    40% {
-      transform: scale(1.24);
-      box-shadow: 0 0 0 6px var(--accent);
     }
   }
   .spark {
@@ -1302,16 +1362,13 @@ html:has(.viewer[open]) {
     font-size: clamp(32px, 3.1vw, 48px);
   }
   #proyectos .deck-tools {
-    margin-bottom: 14px;
     padding-block: 6px;
-  }
-  #proyectos .collection:not(:has([data-inspect="true"])) .slides article {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: clamp(20px, 3vw, 46px);
-    align-items: center;
   }
   #proyectos .exhibit[data-inspect="false"] .capture {
     height: clamp(310px, calc(100dvh - 430px), 600px);
+  }
+  #proyectos .project-scene .sculpture.preview .art {
+    height: clamp(270px, calc(100dvh - 490px), 450px);
   }
   #proyectos .editorial {
     display: block;
@@ -1459,4 +1516,29 @@ html:has(.viewer[open]) {
   width: 28px;
   height: 28px;
   color: var(--highlight);
+}
+
+.case-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-block: 24px 32px;
+}
+.case-summary > div {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 12px;
+}
+.case-summary h2 {
+  font-size: clamp(20px, 2.4vw, 26px);
+  margin: 0 0 8px;
+}
+.case-summary p {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+@media (max-width: 700px) {
+  .case-summary {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
 }
