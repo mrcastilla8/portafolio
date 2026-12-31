@@ -1,7 +1,7 @@
 export function About() {
   return (
     <section id="sobre-mi" tabIndex={-1} aria-labelledby="nombre">
-      <span className="profile-photo">
+      <span className="profile-photo" data-entrance="image">
         <img
           loading="lazy"
           decoding="async"
@@ -11,7 +11,7 @@ export function About() {
           alt="Retrato de Marco Castilla"
         />
       </span>
-      <div>
+      <div data-entrance="block">
         <small>Sobre mí · Lima, Perú</small>
         <h2 id="nombre">
           Marco Renato <em>Castilla Huanca</em>

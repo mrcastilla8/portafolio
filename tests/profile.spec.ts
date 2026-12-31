@@ -133,7 +133,7 @@ test("Entradas en todos los casos y sus perspectivas", async ({ page }) => {
     await page.goto(casePath(project));
     await expect(page.locator(".study h1")).toHaveCSS(
       "animation-name",
-      "headline",
+      "case-headline",
     );
     for (const [i, name] of [
       [1, "architecture-in"],
