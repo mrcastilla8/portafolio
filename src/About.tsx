@@ -11,9 +11,9 @@ export function About() {
           alt="Retrato de Marco Castilla"
         />
       </span>
-      <div>
+      <div data-entrance="block">
         <small>Sobre mí · Lima, Perú</small>
-        <h2 id="nombre" data-entrance="title">
+        <h2 id="nombre">
           Marco Renato <em>Castilla Huanca</em>
         </h2>
         <p>

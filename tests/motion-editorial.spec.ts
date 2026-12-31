@@ -93,3 +93,28 @@ test("Revelado móvil con scroll libre y alternativa sin movimiento", async ({
   await expect(lastStep.locator("h3")).toHaveCSS("animation-name", "none");
   await expect(lastStep).toBeInViewport();
 });
+
+test("Los casos abren con título, escultura y captura animados", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/proyectos/marketing-crm/");
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toHaveCSS("animation-name", "case-headline");
+  const sculpture = page.locator(".study .detail .art");
+  await expect
+    .poll(() =>
+      sculpture.evaluate((el) => getComputedStyle(el, "::after").animationName),
+    )
+    .toBe("case-sweep");
+  const cover = page.locator(".case-cover");
+  await center(cover);
+  await expect(cover).toHaveAttribute("data-entered", "");
+  await expect(cover.locator("img")).toHaveCSS(
+    "animation-name",
+    "editorial-image",
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(title).toHaveCSS("animation-name", "none");
+  await expect(cover.locator("img")).toHaveCSS("animation-name", "none");
+});

@@ -68,7 +68,7 @@ export default function Guide({ project }: { project: Project }) {
         {story.title}
       </h2>
       <div className="narrative" data-guided={guided}>
-        <div className="stage-art">
+        <div className="stage-art" data-entrance="diagram">
           {slug === "live-whisper" ? (
             <Signal step={guided ? step : undefined} />
           ) : (

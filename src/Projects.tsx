@@ -473,11 +473,12 @@ export function Study({ project: p }: { project: Project }) {
         project={p}
         beforeContribution={
           <>
-            <p className="lead">
+            <p className="lead" data-entrance="copy">
               {p.problem} {p.solution}
             </p>
             <section
               className="study-technologies"
+              data-entrance="technology"
               aria-labelledby="tecnologias"
             >
               <h2 id="tecnologias" data-entrance="title">
@@ -491,7 +492,7 @@ export function Study({ project: p }: { project: Project }) {
           </>
         }
       />
-      <div className="case-cover">
+      <div className="case-cover" data-entrance="cover">
         <div>
           <a className="btn" href="#demostracion">
             Ver el recorrido <ArrowRight />
@@ -505,14 +506,14 @@ export function Study({ project: p }: { project: Project }) {
         />
       </div>
       <div className="case-pair">
-        <div>
+        <div data-entrance="block">
           <small>El problema</small>
-          <h2 data-entrance="title">Contexto</h2>
+          <h2>Contexto</h2>
           <p>{p.context}</p>
         </div>
-        <div>
+        <div data-entrance="block">
           <small>Mi contribución</small>
-          <h2 data-entrance="title">Mi rol y alcance</h2>
+          <h2>Mi rol y alcance</h2>
           <p>{p.role}</p>
           {p.team && <p>{p.team}</p>}
           <a className="proof" href={p.contributions[0].evidence[0][1]}>
@@ -543,7 +544,7 @@ export function Study({ project: p }: { project: Project }) {
         <h2 data-entrance="title">Código y referencias</h2>
         <References links={p.sources} project={p} />
       </div>
-      <a className="next" href={casePath(next)}>
+      <a className="next" href={casePath(next)} data-entrance="copy">
         <span>
           <small>Siguiente caso</small>
           {next.name}

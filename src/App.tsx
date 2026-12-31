@@ -264,7 +264,7 @@ export default function App({ project }: { project?: Project }) {
               <section tabIndex={-1} id="contacto">
                 <small>Contacto</small>
                 <h2 data-entrance="title">Hablemos</h2>
-                <div className="actions">
+                <div className="actions" data-entrance="actions">
                   <a className="btn" href={"mailto:" + profile.email}>
                     {profile.email}
                     <Mail />

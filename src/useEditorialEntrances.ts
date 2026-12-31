@@ -7,15 +7,18 @@ export function useEditorialEntrances(route: string | undefined) {
     const targets = document.querySelectorAll<HTMLElement>(
       "#contenido [data-entrance]",
     );
-    const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        observer.unobserve(target);
-        if (media.matches && !target.matches(":target, :focus-within")) {
-          target.setAttribute("data-entered", "");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue;
+          observer.unobserve(target);
+          if (media.matches && !target.matches(":target, :focus-within")) {
+            target.setAttribute("data-entered", "");
+          }
         }
-      }
-    });
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
     function sync() {
       observer.disconnect();
       if (!media.matches) {
