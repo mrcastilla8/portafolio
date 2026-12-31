@@ -47,6 +47,9 @@ for (const [width, height, name] of [
         await page.locator(".pages button").nth(i).click();
         await expect(cards.locator("h3")).toHaveText(p.name);
         await expect(cards).toContainText(p.highlight);
+        await expect(cards.locator(".technology-list li")).toHaveText(
+          p.technologies,
+        );
       }
       const shots = page.locator(".collection .art img:visible");
       await expect(shots).toHaveCount(1);
@@ -146,6 +149,11 @@ test("contenido sin JavaScript", async ({ browser }) => {
       p.slug === "live-whisper" ? 4 : 0,
     );
     await expect(page.locator("h1")).toHaveText(p.name);
+    await expect(
+      page
+        .getByRole("list", { name: "Tecnologías y herramientas" })
+        .locator("li"),
+    ).toHaveText(p.stack.split(" · "));
     await expect(page.locator(".study")).toContainText(p.role);
     await page.getByRole("radio").last().check();
     await expect(page.locator(".explanation:visible")).toContainText(
