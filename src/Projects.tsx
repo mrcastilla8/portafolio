@@ -3,6 +3,7 @@ import { DataEvidence } from "./DataStory";
 import Guide from "./Guide";
 import { useStage, type Motion } from "./useStage";
 import { Carousel } from "./Carousel";
+import { TechnologyList } from "./TechnologyList";
 import { Fragment, useRef, useState } from "react";
 import {
   X,
@@ -401,12 +402,12 @@ export function Projects() {
               <Fragment key={project.slug}>
                 <small>{project.category}</small>
                 <h3>{project.name}</h3>
+                <TechnologyList names={project.technologies} />
                 <p>{project.summary}</p>
                 <p>
                   <strong>Mi aporte. </strong>
                   {project.highlight}
                 </p>
-                <code>{project.technologies.join(" · ")}</code>
               </Fragment>
               <div className="actions">
                 <a
@@ -464,13 +465,28 @@ export function Study({ project: p }: { project: Project }) {
         Estudio 0{projects.indexOf(p) + 1} · {p.category}
       </small>
       <h1>{p.name}</h1>
-      <p className="lead">
-        {p.problem} {p.solution}
-      </p>
-      <Sculpture project={p} />
+      <Sculpture
+        project={p}
+        beforeContribution={
+          <>
+            <p className="lead">
+              {p.problem} {p.solution}
+            </p>
+            <section
+              className="study-technologies"
+              aria-labelledby="tecnologias"
+            >
+              <h2 id="tecnologias">Tecnologías y herramientas</h2>
+              <TechnologyList
+                names={p.stack.split(" · ")}
+                labelledBy="tecnologias"
+              />
+            </section>
+          </>
+        }
+      />
       <div className="case-cover">
         <div>
-          <code>{p.technologies.join(" · ")}</code>
           <a className="btn" href="#demostracion">
             Ver el recorrido <ArrowRight />
           </a>

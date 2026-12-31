@@ -126,11 +126,6 @@
   object-fit: contain;
   filter: drop-shadow(0 14px 20px #06162f70);
 }
-.case-cover code {
-  color: var(--cream);
-  line-height: 1.8;
-  display: block;
-}
 .case-cover .btn {
   margin-top: 24px;
   width: fit-content;

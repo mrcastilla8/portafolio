@@ -48,12 +48,7 @@ test("cada ancla interna tiene destino", () => {
 test("la portada distingue los seis aportes y reserva los flujos para los casos", () => {
   assert.ok(!html.includes('class="blueprint"'));
   for (const p of projects) {
-    for (const text of [
-      p.name,
-      p.summary,
-      p.highlight,
-      p.technologies.join(" · "),
-    ]) {
+    for (const text of [p.name, p.summary, p.highlight, ...p.technologies]) {
       assert.ok(html.includes(text.replaceAll("&", "&amp;")), text);
     }
     for (const [text, min] of [

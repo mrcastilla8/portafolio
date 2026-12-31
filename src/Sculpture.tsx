@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { casePath, type Project } from "./content";
 
 const areas: Record<string, [string, number][]> = {
@@ -37,9 +43,11 @@ const areas: Record<string, [string, number][]> = {
 export function Sculpture({
   project,
   preview = false,
+  beforeContribution,
 }: {
   project: Project;
   preview?: boolean;
+  beforeContribution?: ReactNode;
 }) {
   const { slug } = project,
     items = areas[slug];
@@ -58,20 +66,8 @@ export function Sculpture({
     function pick(e: Event) {
       select((e as CustomEvent<number>).detail);
     }
-    function follow() {
-      if (!preview)
-        el.parentElement?.classList.toggle(
-          "split",
-          el.parentElement.getBoundingClientRect().top < innerHeight * 0.26,
-        );
-    }
     el.addEventListener("piece", pick);
-    follow();
-    window.addEventListener("scroll", follow, { passive: true });
-    return () => {
-      el.removeEventListener("piece", pick);
-      window.removeEventListener("scroll", follow);
-    };
+    return () => el.removeEventListener("piece", pick);
   }, [preview, slug]);
 
   const entry = project.contributions[items[Math.max(choice, 0)][1]];
@@ -137,59 +133,69 @@ export function Sculpture({
     </div>
   );
   return (
-    <div
-      className={"sculpture " + (preview ? "preview" : "detail")}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") reset();
-      }}
-    >
-      {preview ? (
-        <a
-          href={casePath(project)}
-          className={active ? "photo" : undefined}
-          aria-label={"Abrir " + project.name}
-        >
-          {art}
-        </a>
-      ) : (
-        art
-      )}
+    <>
       <div
-        className="art-tools"
-        role="group"
-        aria-label={
-          preview
-            ? "Movimiento de la escultura"
-            : "Escultura. Usa las flechas izquierda y derecha para girar."
-        }
+        className={"sculpture " + (preview ? "preview" : "detail")}
         onKeyDown={(e) => {
-          if (preview || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)
-            return;
-          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-          e.preventDefault();
-          const step = e.key === "ArrowLeft" ? -0.35 : 0.35;
-          rotate((value) => value + step);
+          if (e.key === "Escape") reset();
         }}
       >
-        <button onClick={() => pause(!paused)}>
-          {paused ? "Reanudar" : "Pausar movimiento"}
-        </button>
-        {!preview && <button onClick={reset}>Restablecer</button>}
+        {preview ? (
+          <a
+            href={casePath(project)}
+            className={active ? "photo" : undefined}
+            aria-label={"Abrir " + project.name}
+          >
+            {art}
+          </a>
+        ) : (
+          art
+        )}
+        <div
+          className="art-tools"
+          role="group"
+          aria-label={
+            preview
+              ? "Movimiento de la escultura"
+              : "Escultura. Usa las flechas izquierda y derecha para girar."
+          }
+          onKeyDown={(e) => {
+            if (preview || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)
+              return;
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            e.preventDefault();
+            const step = e.key === "ArrowLeft" ? -0.35 : 0.35;
+            rotate((value) => value + step);
+          }}
+        >
+          <button onClick={() => pause(!paused)}>
+            {paused ? "Reanudar" : "Pausar movimiento"}
+          </button>
+          {!preview && <button onClick={reset}>Restablecer</button>}
+        </div>
       </div>
+      {beforeContribution}
       {!preview && (
-        <div className="art-info">
+        <div
+          className="art-info"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") reset();
+          }}
+        >
           <small>Mi aporte</small>
-          <div>
-            {items.map(([label], i) => (
-              <button
-                key={label}
-                aria-pressed={choice === i}
-                onClick={() => select(i)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          {active && (
+            <div className="art-areas">
+              {items.map(([label], i) => (
+                <button
+                  key={label}
+                  aria-pressed={choice === i}
+                  onClick={() => select(i)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           <div aria-live="polite">
             <h2>{choice < 0 ? "Vista general" : entry.title}</h2>
             <p>{choice < 0 ? project.highlight : entry.detail}</p>
@@ -218,6 +224,6 @@ export function Sculpture({
           )}
         </div>
       )}
-    </div>
+    </>
   );
 }
