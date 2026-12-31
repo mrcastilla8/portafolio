@@ -27,24 +27,27 @@ for (const { project, markup } of pages) {
   mkdirSync(dir, { recursive: true });
   const title = project
     ? project.name + " · Marco Castilla"
-    : "Marco Castilla · Portafolio de Ingeniería de Software";
+    : "Marco Castilla · Portafolio de software y datos";
   const description = project
     ? project.highlight
-    : "Proyectos de Marco Castilla, estudiante de Ingeniería de Software en la UNMSM y candidato a prácticas en desarrollo web, IA aplicada y datos.";
+    : "Proyectos de desarrollo web, IA aplicada y datos. Soy estudiante de Ingeniería de Software en la UNMSM y busco prácticas preprofesionales.";
   const url = site + (project ? casePath(project) : "/");
   const social = renderToStaticMarkup(
     <>
       <title>{title}</title>
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={url} />
+      <meta property="og:image" content={site + "/portafolio-social.jpg"} />
+      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content="Retrato y nombre de Marco Castilla" />
       <meta name="description" content={description} />
       <link rel="canonical" href={url} />
       <meta property="og:type" content="website" />
       <meta property="og:locale" content="es_PE" />
       <meta property="og:site_name" content="Portafolio de Marco Castilla" />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      <meta property="og:url" content={url} />
-      <meta property="og:image" content={site + "/portafolio-social.jpg"} />
-      <meta property="og:image:alt" content="Retrato y nombre de Marco Castilla" />
       <meta name="twitter:card" content="summary_large_image" />
     </>,
   );
