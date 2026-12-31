@@ -1237,13 +1237,9 @@ html:has(.viewer[open]) {
 
 @media (prefers-reduced-motion: no-preference) {
   .study > small,
-  .study > h1,
   .study > .lead,
   .study > .reading:first-of-type {
     animation: enter 600ms var(--ease) backwards;
-  }
-  .study > h1 {
-    animation: headline 700ms 70ms var(--ease) backwards;
   }
   .study > .lead {
     animation-delay: 180ms;
