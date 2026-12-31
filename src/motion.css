@@ -127,7 +127,7 @@
     animation: editorial-title 750ms var(--ease) backwards;
   }
 
-  [data-entrance="image"][data-entered]:not(:focus-within) {
+  [data-entrance="image"][data-entered]:not(:focus-within) > img {
     animation: portrait-reveal 1050ms var(--ease) backwards;
   }
 
