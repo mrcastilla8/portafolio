@@ -231,7 +231,7 @@ export function Carousel({ card }: { card: Card }) {
           e.altKey ||
           e.ctrlKey ||
           e.metaKey ||
-          (e.target as Element).closest("dialog, .case-links")
+          (e.target as Element).closest("dialog")
         )
           return;
         const keys: Record<string, number> = {
@@ -293,7 +293,7 @@ export function Carousel({ card }: { card: Card }) {
       }}
       onClickCapture={(e) => {
         const a = (e.target as Element).closest("a");
-        if (!a || a.closest(".case-links")) return;
+        if (!a) return;
         if (moved.current && e.detail && a.matches(".photo")) {
           e.preventDefault();
           e.stopPropagation();

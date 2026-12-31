@@ -112,12 +112,6 @@ for (const reduced of [false, true]) {
       await page.mouse.move(1, 1);
       await page.mouse.up();
       await photo.focus();
-      const cases = await page.getByRole("list", { name: "Casos por área" }).getByRole("link").all();
-      expect(cases).toHaveLength(6);
-      for (const link of cases) {
-        await page.keyboard.press("Tab");
-        await expect(link).toBeFocused();
-      }
       await page.keyboard.press("Tab");
       const button = page.locator(".collection .btn").first();
       await expect(button).toBeFocused();

@@ -139,7 +139,9 @@ test("El carrusel permite abrir un caso por área sin cambiar la selección", as
     const page = await context.newPage();
     await page.goto("/");
     await page.getByRole("link", { name: "Ver proyectos por área" }).tap();
-    const links = page.locator(".case-links");
+    await page.getByRole("link", { name: "Ir a todos los casos" }).tap();
+    const links = page.getByRole("navigation", { name: "Casos por área" });
+    await expect(links.getByRole("heading")).toHaveCount(4);
     await expect(links.getByRole("link")).toHaveCount(6);
     await links.getByRole("link", { name: /BI-OLIST/ }).tap();
     await expect(page).toHaveURL(/\/proyectos\/bi-olist\/$/);

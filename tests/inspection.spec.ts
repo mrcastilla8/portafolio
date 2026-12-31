@@ -55,11 +55,11 @@ test("La ficha acompaña al escenario sin solaparse en cinco anchos", async ({
     .toBeGreaterThanOrEqual(0);
 });
 
-test("La escultura de escritorio respeta el espacio del índice", async ({ page }) => {
+test("La escultura de escritorio respeta el espacio de la ficha", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto("/#proyectos");
   const sculpture = page.locator(".slides article:visible .sculpture.preview .art");
-  const links = page.locator(".slides article:visible .case-links");
+  const links = page.locator(".slides article:visible .editorial");
   await expect(sculpture).toBeVisible();
   await expect(links).toBeVisible();
   await expect.poll(async () => {

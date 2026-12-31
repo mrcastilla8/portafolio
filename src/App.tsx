@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { About, WhatsApp } from "./About";
 import HeroPendant from "./HeroPendant";
-import { Projects, Study } from "./Projects";
+import { ProjectIndex, Projects, Study } from "./Projects";
 import { type Project, profile, projects } from "./content";
 
 function CopyEmail() {
@@ -254,6 +254,7 @@ export default function App({ project }: { project?: Project }) {
             <Scene steps={projects.length}>
               <Projects />
             </Scene>
+            <ProjectIndex />
             <Approach />
             <Scene>
               <About />

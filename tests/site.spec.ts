@@ -144,7 +144,7 @@ test("contenido sin JavaScript", async ({ browser }) => {
     await expect(page.locator(".collection article:visible h3")).toHaveText(
       p.name,
     );
-    await page.locator(".collection article:visible .case-links")
+    await page.getByRole("navigation", { name: "Casos por área" })
       .getByRole("link", { name: p.name, exact: false }).click();
     await expect(page).toHaveURL(new RegExp(casePath(p) + "$"));
     await expect(page.locator(".pipeline li")).toHaveCount(

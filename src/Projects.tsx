@@ -8,6 +8,7 @@ import { Fragment, useRef, useState } from "react";
 import {
   X,
   ArrowLeft,
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Maximize2,
@@ -396,50 +397,73 @@ function CodeLink({ project }: { project: Project }) {
 export function Projects() {
   return (
     <section tabIndex={-1} id="proyectos">
-      <small>Trabajo seleccionado</small>
-      <h2 data-entrance="title">Proyectos por área</h2>
+      <div className="project-heading">
+        <h2 data-entrance="title">Proyectos destacados</h2>
+        <a className="proof" href="#todos-los-casos">
+          Ir a todos los casos <ArrowDown aria-hidden="true" />
+        </a>
+      </div>
       <Carousel
         card={(project, motion, tick) => (
           <>
             <Capture project={project} motion={motion} tick={tick} />
-            <div>
-              <ul className="case-links" aria-label="Casos por área">
-                {projects.map((item) => (
-                  <li key={item.slug}>
-                    <a href={casePath(item)}>
-                      <span className="case-link-name">{item.name}</span>
-                      <span className="case-link-area">{item.area}</span>
-                      <ArrowUpRight aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <div className="editorial">
-                <Fragment key={project.slug}>
-                  <small>{project.category}</small>
-                  <h3>{project.name}</h3>
-                  <TechnologyList names={project.technologies} />
-                  <p>{project.summary}</p>
-                  <p>
-                    <strong>Mi aporte. </strong>
-                    {project.highlight}
-                  </p>
-                </Fragment>
-                <div className="actions">
-                  <a
-                    className="btn"
-                    href={casePath(project)}
-                    aria-label={"Explorar proyecto de " + project.name}
-                  >
-                    Explorar proyecto <ArrowRight />
-                  </a>
-                  <CodeLink project={project} />
-                </div>
+            <div className="editorial">
+              <Fragment key={project.slug}>
+                <small>{project.category}</small>
+                <h3>{project.name}</h3>
+                <TechnologyList names={project.technologies} />
+                <p>{project.summary}</p>
+                <p>
+                  <strong>Mi aporte. </strong>
+                  {project.highlight}
+                </p>
+              </Fragment>
+              <div className="actions">
+                <a
+                  className="btn"
+                  href={casePath(project)}
+                  aria-label={"Explorar proyecto de " + project.name}
+                >
+                  Explorar proyecto <ArrowRight />
+                </a>
+                <CodeLink project={project} />
               </div>
             </div>
           </>
         )}
       />
+    </section>
+  );
+}
+const caseGroups = [
+  { title: "Desarrollo web", slugs: ["productos-ofertas", "marketing-crm"] },
+  { title: "Ingeniería de datos e integración", slugs: ["sgpi"] },
+  { title: "BI y análisis de datos", slugs: ["bi-olist", "hm-fashion"] },
+  { title: "IA aplicada", slugs: ["live-whisper"] },
+];
+
+export function ProjectIndex() {
+  return (
+    <section id="todos-los-casos" tabIndex={-1} aria-labelledby="titulo-casos">
+      <h2 id="titulo-casos">Todos los casos</h2>
+      <div role="navigation" className="case-groups" aria-label="Casos por área">
+        {caseGroups.map(({ title, slugs }) => (
+          <div className="case-group" key={title}>
+            <h3>{title}</h3>
+            <ul className="case-links">
+              {projects.filter((project) => slugs.includes(project.slug)).map((project) => (
+                <li key={project.slug}>
+                  <a href={casePath(project)}>
+                    <span className="case-link-name">{project.name}</span>
+                    <span className="case-link-area">{project.area}</span>
+                    <ArrowUpRight aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

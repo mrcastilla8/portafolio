@@ -677,7 +677,7 @@ export const projects: Project[] = [
     slug: "sgpi",
     name: "SGPI · Investigación FISI-UNMSM",
     category: "Integración de datos",
-    area: "Backend e integración",
+    area: "Búsqueda y extracción de fuentes",
     repo: sgpi,
     stack: "Next.js · FastAPI · Python · PostgreSQL · Redis",
     problem:
