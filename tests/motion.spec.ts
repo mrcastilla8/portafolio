@@ -112,6 +112,12 @@ for (const reduced of [false, true]) {
       await page.mouse.move(1, 1);
       await page.mouse.up();
       await photo.focus();
+      const controls = await page.locator(".collection :is(.deck-tools, .pages) button").all();
+      expect(controls).toHaveLength(8);
+      for (const control of controls) {
+        await page.keyboard.press("Tab");
+        await expect(control).toBeFocused();
+      }
       await page.keyboard.press("Tab");
       const button = page.locator(".collection .btn").first();
       await expect(button).toBeFocused();
@@ -125,9 +131,6 @@ for (const reduced of [false, true]) {
       await expect(icon).toHaveCSS("transform", "none");
       await page.mouse.move(1, 1);
       await page.mouse.up();
-      const source = page.locator(".source").first();
-      await source.hover();
-      await expect(source).toHaveCSS("text-decoration-line", "underline");
       if (reduced)
         expect(await page.evaluate(() => document.getAnimations().length)).toBe(
           0,

@@ -29,7 +29,7 @@ test("Portada, Enfoque y Live Whisper responden al desplazamiento", async ({
   );
   await expect(page.locator(".hero h1 span").first()).toHaveCSS("opacity", "1");
   await expect(
-    page.getByRole("link", { name: "Ver proyectos por área" }),
+    page.getByRole("link", { name: "Explorar proyectos" }),
   ).toBeInViewport();
   const hero = page.locator(".scene").first();
   await expect(hero).toHaveAttribute("data-pinned", "");
@@ -128,7 +128,7 @@ test("Los casos abren con título, escultura y captura animados", async ({
   await expect(cover.locator("img")).toHaveCSS("animation-name", "none");
 });
 
-test("El carrusel permite abrir un caso por área sin cambiar la selección", async ({ browser }) => {
+test("El explorador selecciona un proyecto y abre su caso en dos toques", async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -138,17 +138,23 @@ test("El carrusel permite abrir un caso por área sin cambiar la selección", as
   try {
     const page = await context.newPage();
     await page.goto("/");
-    await page.getByRole("link", { name: "Ver proyectos por área" }).tap();
-    await page.getByRole("link", { name: "Ir a todos los casos" }).tap();
-    const links = page.getByRole("navigation", { name: "Casos por área" });
-    await expect(links.getByRole("heading")).toHaveCount(4);
-    await expect(links.getByRole("link")).toHaveCount(6);
-    await links.getByRole("link", { name: /BI-OLIST/ }).tap();
+    await page.getByRole("link", { name: "Explorar proyectos" }).tap();
+    const selectors = page.getByRole("group", { name: "Seleccionar proyecto" });
+    await expect(selectors.getByRole("button")).toHaveCount(6);
+    const bi = selectors.getByRole("button", { name: /BI-OLIST/ });
+    await bi.tap();
+    await expect(bi).toHaveAttribute("aria-current", "true");
+    await expect(page.locator(".collection h3")).toHaveText("BI-OLIST");
+    await expect(page).toHaveURL(/\/#proyectos$/);
+    await expect(selectors).toBeInViewport({ ratio: 1 });
+    const open = page.getByRole("link", { name: "Abrir caso BI-OLIST" });
+    await expect(open).toBeInViewport({ ratio: 1 });
+    await open.tap();
     await expect(page).toHaveURL(/\/proyectos\/bi-olist\/$/);
     await expect(page.getByRole("heading", { name: "Mi rol", exact: true })).toBeVisible();
     await expect(page.locator(".case-summary .proof")).toHaveAttribute("href", /^https:\/\/github\.com\//);
     await page.getByRole("link", { name: "Todos los proyectos" }).tap();
-    await expect(page.getByRole("button", { name: /Mostrar BI-OLIST/ })).toHaveAttribute("aria-current", "true");
+    await expect(page.getByRole("button", { name: /BI-OLIST/ })).toHaveAttribute("aria-current", "true");
   } finally {
     await context.close();
   }

@@ -9,7 +9,7 @@ import {
   type PointerEvent,
 } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { projects, type Project } from "./content";
+import { casePath, projects, type Project } from "./content";
 
 const accents = [
   "#92caff",
@@ -22,7 +22,13 @@ const accents = [
 const count = projects.length;
 const wrap = (n: number) => ((n % count) + count) % count;
 
-type Card = (project: Project, motion: Motion, tick: number) => ReactNode;
+type Card = (
+  project: Project,
+  motion: Motion,
+  tick: number,
+  controls: ReactNode,
+  selectors: ReactNode,
+) => ReactNode;
 export function Carousel({ card }: { card: Card }) {
   const root = useRef<HTMLDivElement>(null);
   const motion = useRef<Motion>(createMotion());
@@ -216,6 +222,52 @@ export function Carousel({ card }: { card: Card }) {
       m.wake();
     }
   }
+  const controls = ready && (
+    <div className="deck-tools">
+      <button aria-label="Proyecto anterior" onClick={() => move(-1)}>
+        <ArrowLeft />
+      </button>
+      <code className="meter spoken" aria-hidden="true">
+        <b key={tick} data-play={!!tick}>
+          0{index + 1}
+        </b>
+        /{String(projects.length).padStart(2, "0")}
+      </code>
+      <button aria-label="Proyecto siguiente" onClick={() => move(1)}>
+        <ArrowRight />
+      </button>
+      {paused && pinned && (
+        <button className="resume" onClick={resume}>
+          Reanudar recorrido
+        </button>
+      )}
+      <span role="status" className="progress" data-reward={reward}>
+        <span className="spoken">
+          {paused && pinned ? "Recorrido pausado. " : ""}
+          {projects[index].name}.{" "}
+        </span>
+        {reward
+          ? "¡Exploraste todos los proyectos!"
+          : visits.length + " de " + projects.length + " explorados"}
+      </span>
+    </div>
+  );
+  const selectors = ready && (
+    <div className="pages" role="group" aria-label="Seleccionar proyecto">
+      {projects.map((p, i) => (
+        <button
+          key={p.slug}
+          title={p.name}
+          aria-description={visits.includes(i) ? "Explorado" : undefined}
+          aria-current={i === index ? "true" : undefined}
+          onClick={() => choose(i)}
+        >
+          <span className="selector-name">{p.selectorName ?? p.name}</span>
+          <span className="selector-area">{p.selectorArea ?? p.area}</span>
+        </button>
+      ))}
+    </div>
+  );
   return (
     <div
       ref={root}
@@ -292,7 +344,7 @@ export function Carousel({ card }: { card: Card }) {
           move(dx < 0 ? 1 : -1);
       }}
       onClickCapture={(e) => {
-        const a = (e.target as Element).closest("a");
+        const a = (e.target as Element).closest<HTMLAnchorElement>("a");
         if (!a) return;
         if (moved.current && e.detail && a.matches(".photo")) {
           e.preventDefault();
@@ -300,75 +352,39 @@ export function Carousel({ card }: { card: Card }) {
           moved.current = false;
           return;
         }
+        if (
+          a.pathname === casePath(projects[index]) &&
+          !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey
+        ) {
+          history.replaceState(
+            { ...history.state, proyecto: index, pausa: true },
+            "",
+          );
+        }
         visit(index);
       }}
     >
-      {ready ? (
-        <div className="deck-tools">
-          <button aria-label="Proyecto anterior" onClick={() => move(-1)}>
-            <ArrowLeft />
-          </button>
-          <code className="meter">
-            <b key={tick} data-play={!!tick}>
-              0{index + 1}
-            </b>
-            /{String(projects.length).padStart(2, "0")}
-          </code>
-          <button aria-label="Proyecto siguiente" onClick={() => move(1)}>
-            <ArrowRight />
-          </button>
-          <div className="pages">
-            {projects.map((p, i) => (
-              <button
-                key={p.slug}
-                title={p.name}
-                aria-label={
-                  "Mostrar " +
-                  p.name +
-                  (visits.includes(i) ? ", explorado" : "")
-                }
-                aria-current={i === index ? "true" : undefined}
-                onClick={() => choose(i)}
-              >
-                <span aria-hidden="true" key={i === index ? tick : -1}>
-                  {visits.includes(i) ? "✓" : null}
-                </span>
-              </button>
-            ))}
-          </div>
-          {paused && pinned && (
-            <button className="resume" onClick={resume}>
-              Reanudar recorrido
-            </button>
-          )}
-          <span role="status" className="progress" data-reward={reward}>
-            <span className="spoken">
-              {paused && pinned ? "Recorrido pausado. " : ""}
-              {projects[index].name}.{" "}
-            </span>
-            {reward
-              ? "¡Exploraste todos los proyectos!"
-              : visits.length + " de " + projects.length + " explorados"}
-          </span>
-        </div>
-      ) : (
+      {!ready && (
         <div className="manual">
           {projects.map((p, i) => (
             <label key={p.slug}>
               <input
                 type="radio"
                 name="proyecto"
+                autoComplete="off"
                 defaultChecked={!i}
-                aria-label={p.name}
               />
-              {i + 1}
+              <span className="selector-name">{p.selectorName ?? p.name}</span>
+              <span className="selector-area">{p.selectorArea ?? p.area}</span>
             </label>
           ))}
         </div>
       )}
       <div className="slides">
         {(ready ? [projects[index]] : projects).map((p, i) => (
-          <article key={i}>{card(p, motion.current, tick)} </article>
+          <article key={i}>
+            {card(p, motion.current, tick, controls, selectors)}
+          </article>
         ))}
         {tick > 0 && (
           <span className="spark" aria-hidden key={"spark" + tick}>

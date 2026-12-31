@@ -19,6 +19,8 @@ export interface Project {
   name: string;
   category: string;
   area: string;
+  selectorName?: string;
+  selectorArea?: string;
   repo: string;
   stack: string;
   problem: string;
@@ -85,7 +87,7 @@ const dataProjects: Project[] = [
     summary:
       "Convierte nueve archivos de comercio electrónico en un panel de ventas y entregas con informes de gerencia y auditoría.",
     highlight:
-      "Diseñé el Data Mart en SQL Server y concilié las medidas DAX con mis informes de SSRS y el panel de Power BI.",
+      "Diseñé el Data Mart y concilié las medidas DAX con consultas SQL independientes.",
     problem:
       "Si un pedido contiene tres artículos, ¿cómo sumar sus precios sin contar tres entregas?",
     solution:
@@ -214,6 +216,7 @@ const dataProjects: Project[] = [
   {
     slug: "hm-fashion",
     name: "H&M Fashion Intelligence",
+    selectorName: "H&M Fashion",
     category: "Minería de datos",
     area: "Análisis de datos",
     repo: hm,
@@ -343,6 +346,7 @@ export const projects: Project[] = [
   {
     slug: "live-whisper",
     name: "Live Whisper Assistant",
+    selectorName: "Live Whisper",
     category: "Audio e IA local",
     area: "IA aplicada",
     repo: live,
@@ -472,6 +476,7 @@ export const projects: Project[] = [
     name: "Marketing CRM",
     category: "Gestión comercial",
     area: "Frontend e integración de API",
+    selectorArea: "Frontend",
     repo: crm,
     stack: "React · TypeScript · Spring Boot · MySQL",
     problem:
@@ -676,8 +681,10 @@ export const projects: Project[] = [
   {
     slug: "sgpi",
     name: "SGPI · Investigación FISI-UNMSM",
+    selectorName: "SGPI",
     category: "Integración de datos",
-    area: "Búsqueda y extracción de fuentes",
+    area: "Ingeniería de datos e integración",
+    selectorArea: "Ingeniería de datos",
     repo: sgpi,
     stack: "Next.js · FastAPI · Python · PostgreSQL · Redis",
     problem:
@@ -871,8 +878,10 @@ export const projects: Project[] = [
   {
     slug: "productos-ofertas",
     name: "Productos y Ofertas — G6",
+    selectorName: "Productos y Ofertas",
     category: "Sistemas distribuidos",
     area: "Backend e integración",
+    selectorArea: "Backend",
     repo: g6 + "frontend",
     stack: "React · NestJS · Azure Service Bus · KQL",
     problem:

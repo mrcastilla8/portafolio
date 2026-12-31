@@ -8,7 +8,6 @@ import { Fragment, useRef, useState } from "react";
 import {
   X,
   ArrowLeft,
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Maximize2,
@@ -397,73 +396,32 @@ function CodeLink({ project }: { project: Project }) {
 export function Projects() {
   return (
     <section tabIndex={-1} id="proyectos">
-      <div className="project-heading">
-        <h2 data-entrance="title">Proyectos destacados</h2>
-        <a className="proof" href="#todos-los-casos">
-          Ir a todos los casos <ArrowDown aria-hidden="true" />
-        </a>
-      </div>
+      <h2 data-entrance="title">Proyectos</h2>
       <Carousel
-        card={(project, motion, tick) => (
+        card={(project, motion, tick, controls, selectors) => (
           <>
-            <Capture project={project} motion={motion} tick={tick} />
+            <div className="project-scene">
+              <Capture project={project} motion={motion} tick={tick} />
+              {controls}
+            </div>
+            {selectors}
             <div className="editorial">
-              <Fragment key={project.slug}>
-                <small>{project.category}</small>
-                <h3>{project.name}</h3>
-                <TechnologyList names={project.technologies} />
-                <p>{project.summary}</p>
-                <p>
-                  <strong>Mi aporte. </strong>
-                  {project.highlight}
-                </p>
-              </Fragment>
+              <small>{project.area}</small>
+              <h3>{project.name}</h3>
+              <p>{project.highlight}</p>
               <div className="actions">
                 <a
                   className="btn"
                   href={casePath(project)}
-                  aria-label={"Explorar proyecto de " + project.name}
+                  aria-label={"Abrir caso " + project.name}
                 >
-                  Explorar proyecto <ArrowRight />
+                  Abrir caso {project.selectorName ?? project.name} <ArrowRight />
                 </a>
-                <CodeLink project={project} />
               </div>
             </div>
           </>
         )}
       />
-    </section>
-  );
-}
-const caseGroups = [
-  { title: "Desarrollo web", slugs: ["productos-ofertas", "marketing-crm"] },
-  { title: "Ingeniería de datos e integración", slugs: ["sgpi"] },
-  { title: "BI y análisis de datos", slugs: ["bi-olist", "hm-fashion"] },
-  { title: "IA aplicada", slugs: ["live-whisper"] },
-];
-
-export function ProjectIndex() {
-  return (
-    <section id="todos-los-casos" tabIndex={-1} aria-labelledby="titulo-casos">
-      <h2 id="titulo-casos">Todos los casos</h2>
-      <div role="navigation" className="case-groups" aria-label="Casos por área">
-        {caseGroups.map(({ title, slugs }) => (
-          <div className="case-group" key={title}>
-            <h3>{title}</h3>
-            <ul className="case-links">
-              {projects.filter((project) => slugs.includes(project.slug)).map((project) => (
-                <li key={project.slug}>
-                  <a href={casePath(project)}>
-                    <span className="case-link-name">{project.name}</span>
-                    <span className="case-link-area">{project.area}</span>
-                    <ArrowUpRight aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
     </section>
   );
 }

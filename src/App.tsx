@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { About, WhatsApp } from "./About";
 import HeroPendant from "./HeroPendant";
-import { ProjectIndex, Projects, Study } from "./Projects";
+import { Projects, Study } from "./Projects";
 import { type Project, profile, projects } from "./content";
 
 function CopyEmail() {
@@ -241,7 +241,7 @@ export default function App({ project }: { project?: Project }) {
                   </p>
                   <div className="actions">
                     <a className="btn" href="#proyectos">
-                      Ver proyectos por área <ArrowDown />
+                      Explorar proyectos <ArrowDown />
                     </a>
                     <a className="btn outline" href="#contacto">
                       Contactar <Mail />
@@ -254,7 +254,6 @@ export default function App({ project }: { project?: Project }) {
             <Scene steps={projects.length}>
               <Projects />
             </Scene>
-            <ProjectIndex />
             <Approach />
             <Scene>
               <About />

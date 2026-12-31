@@ -47,9 +47,7 @@ for (const [width, height, name] of [
         await page.locator(".pages button").nth(i).click();
         await expect(cards.locator("h3")).toHaveText(p.name);
         await expect(cards).toContainText(p.highlight);
-        await expect(cards.locator(".technology-list li")).toHaveText(
-          p.technologies,
-        );
+        await expect(cards.getByRole("link", { name: "Abrir caso " + p.name })).toHaveCount(1);
       }
       const shots = page.locator(".collection .art img:visible");
       await expect(shots).toHaveCount(1);
@@ -112,7 +110,7 @@ for (const [width, height, name] of [
       await expect(page.locator("nav")).toBeHidden();
       await page.locator("footer a").click();
     }
-    const cta = page.getByText("Ver proyectos por área");
+    const cta = page.getByText("Explorar proyectos");
     await cta.hover();
     if (reduced) {
       await page.mouse.down();
@@ -140,12 +138,13 @@ test("contenido sin JavaScript", async ({ browser }) => {
   await expect(page.locator(".pendant img")).toBeVisible();
   for (const p of projects) {
     await page.goto("/");
-    await page.getByRole("radio", { name: p.name, exact: true }).check();
+    await page.getByRole("radio", {
+      name: p.selectorName ?? p.name,
+    }).check();
     await expect(page.locator(".collection article:visible h3")).toHaveText(
       p.name,
     );
-    await page.getByRole("navigation", { name: "Casos por área" })
-      .getByRole("link", { name: p.name, exact: false }).click();
+    await page.getByRole("link", { name: "Abrir caso " + p.name }).click();
     await expect(page).toHaveURL(new RegExp(casePath(p) + "$"));
     await expect(page.locator(".pipeline li")).toHaveCount(
       p.slug === "live-whisper" ? 4 : 0,
@@ -188,7 +187,7 @@ for (const project of projects) {
     await page.goto("/");
     await page.locator(".pages button").nth(projects.indexOf(project)).click();
     const link = page.getByRole("link", {
-      name: "Explorar proyecto de " + project.name,
+      name: "Abrir caso " + project.name,
       exact: true,
     });
     await link.focus();

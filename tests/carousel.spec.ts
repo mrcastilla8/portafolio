@@ -22,7 +22,7 @@ test("Carrusel 2D circular, teclado, sesión y arrastre", async ({ page }) => {
   await next.press("Home");
   await next.press("ArrowLeft");
   await expect(page.locator(".meter")).toHaveText("06/06");
-  await expect(page.locator(".pages")).not.toHaveText(/\d/);
+  await expect(page.locator(".pages button")).toHaveCount(6);
   await expect(page.locator(".progress")).toHaveCSS("clip-path", "inset(50%)");
   await next.press("ArrowRight");
   await drag(page, 0.07);
@@ -39,10 +39,6 @@ test("Carrusel 2D circular, teclado, sesión y arrastre", async ({ page }) => {
   await next.press("ArrowLeft");
   await next.press("ArrowLeft");
   await page.getByRole("button", { name: "Proyecto anterior" }).click();
-  await expect(page.locator(".source")).toHaveAttribute(
-    "href",
-    projects[2].repo,
-  );
   await expect(page.locator(".collection .btn")).toHaveAttribute(
     "href",
     casePath(projects[2]),
@@ -58,6 +54,7 @@ test("Carrusel 2D circular, teclado, sesión y arrastre", async ({ page }) => {
     }),
   );
   await page.locator(".collection .btn").click();
+  await expect(page.locator(".study .source")).toHaveAttribute("href", projects[2].repo);
   await expect(page.locator("html")).toHaveAttribute("data-shot", "foto-sgpi");
   await page.goBack();
   await expect(page.locator("html")).toHaveAttribute("data-shot", "foto-sgpi");
