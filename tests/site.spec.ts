@@ -150,6 +150,9 @@ test("contenido sin JavaScript", async ({ browser }) => {
     );
     await expect(page.locator("h1")).toHaveText(p.name);
     await expect(
+      page.locator(".study > h1 + .sculpture.detail + .lead"),
+    ).toBeVisible();
+    await expect(
       page
         .getByRole("list", { name: "Tecnologías y herramientas" })
         .locator("li"),
