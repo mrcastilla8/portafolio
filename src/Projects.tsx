@@ -468,7 +468,14 @@ export function Study({ project: p }: { project: Project }) {
       <small>
         Estudio 0{projects.indexOf(p) + 1} · {p.category}
       </small>
-      <h1>{p.name}</h1>
+      <h1>
+        {p.name.split(" ").map((word, index) => (
+          <Fragment key={index}>
+            {index > 0 && " "}
+            <span>{word}</span>
+          </Fragment>
+        ))}
+      </h1>
       <Sculpture
         project={p}
         beforeContribution={

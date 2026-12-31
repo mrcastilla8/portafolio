@@ -1,13 +1,13 @@
 @media (prefers-reduced-motion: no-preference) {
   /* Las líneas se mueven con contraste completo desde el primer cuadro. */
   [data-esculturas] .hero h1 > span {
-    --line-shift: -0.34em;
+    --line-shift: -0.48em;
     animation: hero-line-settle 850ms var(--ease) backwards;
     animation-delay: calc(var(--line-index) * 95ms);
   }
 
   [data-esculturas] .hero h1 > span:nth-child(even) {
-    --line-shift: 0.34em;
+    --line-shift: 0.48em;
   }
 
   [data-esculturas] .hero h1 u {
@@ -33,12 +33,78 @@
     animation: none;
   }
 
+  .hero .pendant {
+    isolation: isolate;
+  }
+
+  .hero .pendant::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 25% 0 9%;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        ellipse,
+        transparent 58%,
+        var(--line) 59%,
+        transparent 60%
+      ),
+      conic-gradient(
+        from 110deg,
+        transparent 52%,
+        var(--rust) 70%,
+        transparent 87%
+      );
+    mask-image: radial-gradient(
+      ellipse,
+      transparent 53%,
+      black 57% 68%,
+      transparent 71%
+    );
+    opacity: 0.78;
+    transform: scale(1.05) rotate(15deg);
+    animation: pendant-orbit 1250ms var(--ease) backwards;
+  }
+
   .study > h1 {
+    position: relative;
     animation: case-headline 940ms var(--ease) backwards;
   }
 
+  .study > h1 > span {
+    display: inline-block;
+    --word-delay: 0ms;
+    animation: case-word 850ms var(--word-delay) var(--ease) backwards;
+  }
+
+  .study > h1 > span:nth-child(2) {
+    --word-delay: 95ms;
+  }
+
+  .study > h1 > span:nth-child(n + 3) {
+    --word-delay: 175ms;
+  }
+
+  .study > h1::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -8px;
+    height: 3px;
+    background: linear-gradient(
+      90deg,
+      var(--rust) 18%,
+      var(--highlight) 38%,
+      transparent 78%
+    );
+    transform-origin: left;
+    animation: signal-line 1250ms 150ms var(--ease) both;
+    pointer-events: none;
+  }
+
   .study .detail .art {
-    animation: case-art 1050ms var(--ease) backwards;
+    animation: case-art 1250ms var(--ease) backwards;
   }
 
   .study .detail .art::after {
@@ -62,7 +128,27 @@
   }
 
   [data-entrance="image"][data-entered]:not(:focus-within) {
-    animation: editorial-image 900ms var(--ease) backwards;
+    animation: portrait-reveal 1050ms var(--ease) backwards;
+  }
+
+  #contacto h2[data-entered] {
+    position: relative;
+  }
+
+  #contacto h2[data-entered]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -4px;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      var(--rust),
+      var(--highlight),
+      transparent 85%
+    );
+    transform-origin: left;
+    animation: signal-line 1150ms 160ms var(--ease) both;
+    pointer-events: none;
   }
 
   [data-entrance="block"][data-entered]:not(:focus-within) > :is(small, p),
@@ -121,7 +207,7 @@
 
   @keyframes hero-line-settle {
     from {
-      transform: translateX(var(--line-shift)) translateY(0.16em) scale(0.95);
+      transform: translateX(var(--line-shift)) translateY(0.23em) scale(0.91);
       transform-origin: left;
     }
   }
@@ -142,13 +228,45 @@
     }
   }
 
-  @keyframes case-art {
+  @keyframes case-word {
+    0% {
+      opacity: 0;
+      transform: translateY(0.75em) rotate(-5deg);
+      transform-origin: left;
+    }
+    65% {
+      transform: translateY(-0.06em) rotate(0);
+    }
+  }
+
+  @keyframes pendant-orbit {
     from {
-      clip-path: inset(0 32% 0 32%);
-      opacity: 0.72;
+      opacity: 0;
+      transform: scale(0.72) rotate(-40deg);
+    }
+  }
+
+  @keyframes signal-line {
+    from {
+      transform: scaleX(0);
+    }
+    64% {
+      opacity: 1;
+      transform: scaleX(1);
     }
     to {
-      clip-path: inset(0);
+      opacity: 0.6;
+      transform: scaleX(0.65);
+    }
+  }
+
+  @keyframes case-art {
+    from {
+      clip-path: polygon(49% 17%, 51% 17%, 57% 83%, 43% 83%);
+      opacity: 0.65;
+    }
+    to {
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
     }
   }
 
@@ -183,6 +301,16 @@
   @keyframes action-arrive {
     from {
       transform: translateY(16px) scale(0.91);
+    }
+  }
+
+  @keyframes portrait-reveal {
+    from {
+      clip-path: inset(42% 0 34% 0 round 18px);
+      transform: scale(1.06);
+    }
+    to {
+      clip-path: inset(0 round 18px);
     }
   }
 
@@ -245,6 +373,17 @@
     animation-delay: 180ms;
   }
 
+  #enfoque article[data-current="true"] small::before {
+    animation: method-line 600ms var(--ease) both;
+    transform-origin: left;
+  }
+
+  @keyframes method-line {
+    from {
+      transform: scaleX(0.1);
+    }
+  }
+
   #enfoque article[data-current="true"] h3 {
     color: var(--highlight);
   }
@@ -287,6 +426,21 @@
   .narrative[data-guided="true"] .grid i {
     transition: left 420ms var(--ease);
     box-shadow: 0 0 18px 3px color-mix(in srgb, var(--yellow) 40%, transparent);
+  }
+
+  .signal-note > span {
+    animation: signal-caption 450ms var(--ease) backwards;
+  }
+
+  @keyframes signal-caption {
+    from {
+      opacity: 0;
+      transform: translateX(-14px);
+      clip-path: inset(0 70% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
   }
 
   .narrative[data-guided="true"] .grid [data-zone] {

@@ -101,6 +101,11 @@ test("Los casos abren con título, escultura y captura animados", async ({
   await page.goto("/proyectos/marketing-crm/");
   const title = page.getByRole("heading", { level: 1 });
   await expect(title).toHaveCSS("animation-name", "case-headline");
+  await expect(title).toHaveAccessibleName("Marketing CRM");
+  await expect(title.locator("span").nth(1)).toHaveCSS(
+    "animation-delay",
+    "0.095s",
+  );
   const sculpture = page.locator(".study .detail .art");
   await expect
     .poll(() =>
@@ -116,5 +121,9 @@ test("Los casos abren con título, escultura y captura animados", async ({
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(title).toHaveCSS("animation-name", "none");
+  await expect(title.locator("span").first()).toHaveCSS(
+    "animation-name",
+    "none",
+  );
   await expect(cover.locator("img")).toHaveCSS("animation-name", "none");
 });
