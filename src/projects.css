@@ -1473,12 +1473,15 @@ html:has(.viewer[open]) {
   align-items: center;
 }
 #todos-los-casos {
-  scroll-margin-top: 86px;
+  padding-block: clamp(32px, 5vw, 64px);
+}
+#todos-los-casos h2 {
+  margin-block: 0 24px;
 }
 .case-groups {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  gap: 20px 24px;
 }
 .case-group h3 {
   margin: 0 0 10px;
@@ -1488,7 +1491,7 @@ html:has(.viewer[open]) {
   display: grid;
   gap: 6px;
   padding: 0;
-  margin: 0 0 16px;
+  margin: 0;
   list-style: none;
 }
 .case-links a {
