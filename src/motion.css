@@ -33,6 +33,20 @@
     animation: none;
   }
 
+  .pages button {
+    transition:
+      background-color 180ms var(--ease),
+      border-color 180ms var(--ease);
+  }
+
+  .cv-download svg {
+    transition: transform 180ms var(--ease);
+  }
+
+  .cv-download:is(:hover, :focus-visible) svg {
+    transform: translateY(2px);
+  }
+
   .hero .pendant {
     isolation: isolate;
   }

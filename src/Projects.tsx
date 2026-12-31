@@ -475,12 +475,12 @@ export function Study({ project: p }: { project: Project }) {
         {p.problem} {p.solution}
       </p>
       <div className="case-summary">
-        <div>
+        <div data-entrance="block">
           <h2>Mi rol</h2>
           <p>{p.role}</p>
           {p.team && <p>{p.team}</p>}
         </div>
-        <div>
+        <div data-entrance="block">
           <h2>Mi aporte</h2>
           <p>{p.highlight}</p>
           <a className="proof" href={p.contributions[0].evidence[0][1]}>
@@ -489,7 +489,7 @@ export function Study({ project: p }: { project: Project }) {
           </a>
         </div>
         {p.result && (
-          <div>
+          <div data-entrance="block">
             <h2>Resultados comprobables</h2>
             <p>{p.result}</p>
           </div>

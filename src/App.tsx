@@ -237,7 +237,7 @@ export default function App({ project }: { project?: Project }) {
                   <small>Hola, soy Marco Castilla</small>
                   <h1>
                     <span>Desarrollo</span>
-                    <span>software y</span>
+                    <span><u>software</u> y</span>
                     <span><em>soluciones de datos</em></span>
                   </h1>
                   <p>

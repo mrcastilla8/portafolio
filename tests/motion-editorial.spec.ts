@@ -31,6 +31,14 @@ test("Portada, Enfoque y Live Whisper responden al desplazamiento", async ({
   await expect(
     page.getByRole("link", { name: "Explorar proyectos" }),
   ).toBeInViewport();
+  await expect(page.locator(".hero h1 u")).toHaveCSS(
+    "animation-name",
+    "draw-underline",
+  );
+  await expect(page.locator(".hero .cv-download")).toHaveCSS(
+    "animation-name",
+    "action-arrive",
+  );
   const hero = page.locator(".scene").first();
   await expect(hero).toHaveAttribute("data-pinned", "");
   await hero.evaluate((track) =>
@@ -106,6 +114,13 @@ test("Los casos abren con título, escultura y captura animados", async ({
     "animation-delay",
     "0.095s",
   );
+  const role = page.locator(".case-summary > div").first();
+  await center(role);
+  await expect(role).toHaveAttribute("data-entered", "");
+  await expect(role.getByRole("heading")).toHaveCSS(
+    "animation-name",
+    "editorial-title",
+  );
   const sculpture = page.locator(".study .detail .art");
   await expect
     .poll(() =>
@@ -121,6 +136,8 @@ test("Los casos abren con título, escultura y captura animados", async ({
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(title).toHaveCSS("animation-name", "none");
+  await expect(role).not.toHaveAttribute("data-entered", "");
+  await expect(role.getByRole("heading")).toHaveCSS("animation-name", "none");
   await expect(title.locator("span").first()).toHaveCSS(
     "animation-name",
     "none",
