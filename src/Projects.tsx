@@ -407,8 +407,9 @@ export function Projects() {
                 {projects.map((item) => (
                   <li key={item.slug}>
                     <a href={casePath(item)}>
-                      <span>{item.area}</span>
-                      {item.name}
+                      <span className="case-link-name">{item.name}</span>
+                      <span className="case-link-area">{item.area}</span>
+                      <ArrowUpRight aria-hidden="true" />
                     </a>
                   </li>
                 ))}

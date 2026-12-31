@@ -34,7 +34,7 @@ for (const reduced of [false, true]) {
       });
       await page.goto("/?esculturas=0");
       const blocks = page.locator(".hero > div > *, .hero > figure");
-      await expect(blocks).toHaveCount(5);
+      await expect(blocks).toHaveCount(6);
       await page.evaluate(async () => {
         await Promise.all(document.getAnimations().map((a) => a.finished));
       });
@@ -49,8 +49,8 @@ for (const reduced of [false, true]) {
       );
       expect(states.map((s) => s.delay)).toEqual(
         reduced
-          ? Array(5).fill(null)
-          : ["0s", "0.06s", "0.35s", "0.43s", "0.1s"],
+          ? Array(6).fill(null)
+          : ["0s", "0.06s", "0.35s", "0.35s", "0.43s", "0.1s"],
       );
       for (const state of states) {
         if (!reduced) expect(state.initial).toBeLessThan(1);
@@ -112,6 +112,12 @@ for (const reduced of [false, true]) {
       await page.mouse.move(1, 1);
       await page.mouse.up();
       await photo.focus();
+      const cases = await page.getByRole("list", { name: "Casos por área" }).getByRole("link").all();
+      expect(cases).toHaveLength(6);
+      for (const link of cases) {
+        await page.keyboard.press("Tab");
+        await expect(link).toBeFocused();
+      }
       await page.keyboard.press("Tab");
       const button = page.locator(".collection .btn").first();
       await expect(button).toBeFocused();
