@@ -178,7 +178,7 @@ const dataProjects: Project[] = [
       ],
     ],
     decision:
-      "El ticket medio divide las ventas de artículos entregados entre los pedidos distintos que contienen esos artículos. Los pedidos cancelados o sin líneas están en el total general, pero usarlos como denominador reduciría artificialmente el ticket.",
+      "Separé los pedidos de sus líneas de venta para que un pedido con varios artículos cuente una sola vez. El ticket medio divide las ventas de artículos entregados entre los pedidos distintos que contienen esos artículos. Los pedidos cancelados o sin líneas están en el total general, pero usarlos como denominador reduciría artificialmente el ticket.",
     challenge:
       "Para medir puntualidad hay que excluir las entregas sin fechas válidas. La medida compara la fecha real y la estimada solo en los pedidos elegibles. Cuando el filtro deja el conjunto vacío, el panel debe distinguir la ausencia de datos de una tasa del cero por ciento.",
     result:
@@ -311,7 +311,7 @@ const dataProjects: Project[] = [
       ],
     ],
     decision:
-      "Separé la preparación de modelos de la consulta. Al elegir dos categorías, la API filtra reglas ya calculadas con Apriori y FP-Growth. No necesita volver a recorrer el historial de compras en cada interacción.",
+      "Definí contratos de API comunes para que cada módulo pudiera desarrollar su servicio y su vista con la misma estructura de respuesta. Separé la preparación de modelos de la consulta. Al elegir dos categorías, la API filtra reglas ya calculadas con Apriori y FP-Growth. No necesita volver a recorrer el historial de compras en cada interacción.",
     challenge:
       "Una regla con mucha confianza puede describir una categoría que ya era frecuente. Por eso la interfaz presenta también el soporte y el lift. Una asociación describe compras observadas y no demuestra causalidad.",
     result:
@@ -401,7 +401,7 @@ export const projects: Project[] = [
       },
     ],
     result:
-      "Las pruebas de interfaz verifican el historial, la copia y el cambio de tema con un motor simulado. En otra prueba local, CUDA transcribió voz sintética. La captura de esta página usa texto ficticio y la captura completa por proceso sigue pendiente de verificación.",
+      "En una prueba controlada en Windows 11, WASAPI capturó voz sintética por PID. Faster-whisper small transcribió el audio en inglés en la CPU y el texto apareció en el historial de PyQt6. Las pruebas automatizadas de copia y tema usan un motor simulado.",
     diagram: [
       {
         name: "Captura",
@@ -459,6 +459,7 @@ export const projects: Project[] = [
         "Entrega inicial",
         live + "/commit/f3e88474362a042268488e07fbb05d311fb09b1c",
       ],
+      ["Prueba de captura por proceso y transcripción", "/proyectos/live-whisper-validacion.txt"],
       ["Guía de instalación", live + "#readme"],
       ["Pruebas de interfaz", live + "/actions/runs/51069929465"],
     ],
@@ -990,7 +991,7 @@ export const projects: Project[] = [
     architecture:
       "El API Gateway recibe peticiones HTTP del panel y reúne lecturas de los microservicios. Los contratos OpenAPI describen las operaciones y AsyncAPI documenta los mensajes internos. Azure Service Bus comunica servicios de G6 durante las importaciones. La integración con otros módulos, como Ventas (G5), usa HTTP y la identidad corresponde a G7.",
     decision:
-      "Cada fila de una carga masiva se vincula a su código de producto (SKU) y a un identificador de correlación. Así, cuando Inventario confirma el alta, el servicio de carga puede identificar la fila pendiente incluso si los mensajes llegan en otro orden. Un alta con stock positivo requiere además la confirmación del ajuste.",
+      "Separé el resultado por fila para conservar los registros procesados y reintentar los fallidos. Cada fila de una carga masiva se vincula a su código de producto (SKU) y a un identificador de correlación. Así, cuando Inventario confirma el alta, el servicio de carga puede identificar la fila pendiente incluso si los mensajes llegan en otro orden. Un alta con stock positivo requiere además la confirmación del ajuste.",
     challenge:
       "Un error en el panel podía originarse en otro servicio. Propagué el contexto de trazas W3C y ajusté consultas KQL para seguir las operaciones. En Precios corregí transacciones que retenían conexiones a PostgreSQL y en Promociones agrupé consultas de precios para las recomendaciones.",
     sources: [

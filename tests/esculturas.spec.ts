@@ -85,76 +85,109 @@ test("las seis obras conservan el panel sin movimiento ni WebGL", async ({
     ).toBeTruthy();
   }
 });
-test("esculturas con WebGL, pausa, selección y regreso", async ({
-  baseURL,
-}) => {
-  test.setTimeout(120000);
-  const browser = await chromium.launch({
-    channel: process.env.CI ? "chromium" : "chrome",
-    args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+test.describe("Esculturas con WebGL", () => {
+  let browser: Awaited<ReturnType<typeof chromium.launch>>;
+
+  test.beforeAll(async () => {
+    browser = await chromium.launch({
+      channel: process.env.CI ? "chromium" : "chrome",
+      args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+    });
   });
-  try {
-    const page = await browser.newPage({
-      baseURL,
-      viewport: { width: 1440, height: 900 },
-      colorScheme: "dark",
-    });
-    const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto("/#proyectos");
-    const art = page.locator(".art");
-    const canvas = art.locator("canvas[data-ready]");
-    await expect(canvas).toBeVisible({ timeout: 15000 });
-    await page.locator(".art-tools button").first().click();
-    await expect(art).toHaveAttribute("data-paused", "true");
-    await page.locator(".sculpture.preview a").click();
-    await expect(page).toHaveURL(/live-whisper/);
-    await expect(canvas).toHaveAttribute("data-entry", "reposo", {
-      timeout: 15000,
-    });
-    for (const p of projects) {
-      await page.goto(casePath(p));
-      await art.evaluate((el) =>
-        el.scrollIntoView({ block: "start", behavior: "instant" }),
-      );
+
+  test.afterAll(async () => {
+    await browser?.close();
+  });
+
+  test("Pausa en portada y continuidad al abrir el caso", async ({ baseURL }) => {
+    test.setTimeout(60000);
+    const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+    try {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      const art = page.locator(".art");
+      const canvas = art.locator("canvas[data-ready]");
+      await page.goto("/#proyectos");
       await expect(canvas).toBeVisible({ timeout: 15000 });
-      await expect(canvas).toHaveAttribute("data-finish", "studio", {
-        timeout: 12000,
+      await page.locator(".art-tools button").first().click();
+      await expect(art).toHaveAttribute("data-paused", "true");
+      await page.locator(".sculpture.preview a").click();
+      await expect(page).toHaveURL(/live-whisper/);
+      await expect(canvas).toHaveAttribute("data-entry", "reposo", {
+        timeout: 15000,
       });
-      await expect(page.locator("canvas")).toHaveCount(1);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  });
+
+  for (const p of projects) {
+    test(p.name + " · materiales, teclado y arquitectura", async ({ baseURL }) => {
+      test.setTimeout(60000);
+      const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+      try {
+        const errors: string[] = [];
+        page.on("pageerror", (error) => errors.push(error.message));
+        const art = page.locator(".art");
+        const canvas = art.locator("canvas[data-ready]");
+        await page.goto(casePath(p));
+        await art.evaluate((el) =>
+          el.scrollIntoView({ block: "start", behavior: "instant" }),
+        );
+        await expect(canvas).toBeVisible({ timeout: 15000 });
+        await expect(canvas).toHaveAttribute("data-finish", "studio", {
+          timeout: 12000,
+        });
+        await expect(page.locator("canvas")).toHaveCount(1);
+        await page.locator(".art-info button").last().click();
+        await expect(page.locator(".art-info a").first()).toBeVisible();
+        await expect(page.getByRole("button", { name: /^Girar/ })).toHaveCount(0);
+        const reset = page.locator(".art-tools").getByText("Restablecer");
+        await reset.press("ArrowLeft");
+        await expect(art).toHaveAttribute("data-angle", "-0.35");
+        await reset.press("ArrowRight");
+        await reset.press("ArrowRight");
+        await expect(art).toHaveAttribute("data-angle", "0.35");
+        await reset.click();
+        await expect(art).toHaveAttribute("data-angle", "0");
+        await expect(art).toHaveAttribute("data-choice", "-1");
+        await page.locator('.art-info a[href="#arquitectura"]').click();
+        const diagram = page.locator(".stage-slot canvas[data-diagram]");
+        await expect(diagram).toBeVisible({ timeout: 15000 });
+        await expect(page.locator(".model-slot img").first()).toBeHidden();
+        await page.locator(".perspectives button").last().click();
+        await expect(diagram).toBeVisible();
+        expect(errors).toEqual([]);
+      } finally {
+        await page.close();
+      }
+    });
+  }
+
+  test("Conserva la escultura al fallar una textura", async ({ baseURL }) => {
+    test.setTimeout(60000);
+    const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+    try {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      const art = page.locator(".art");
+      const canvas = art.locator("canvas[data-ready]");
+      await page.route("**/algodon-normal.ktx2", (route) => route.abort());
+      await page.goto("/proyectos/hm-fashion/");
+      await art.evaluate((el) =>
+        el.scrollIntoView({ block: "center", behavior: "instant" }),
+      );
+      await expect(canvas).toHaveAttribute("data-finish", "base", {
+        timeout: 15000,
+      });
       await page.locator(".art-info button").last().click();
       await expect(page.locator(".art-info a").first()).toBeVisible();
-      await expect(page.getByRole("button", { name: /^Girar/ })).toHaveCount(0);
-      const reset = page.locator(".art-tools").getByText("Restablecer");
-      await reset.press("ArrowLeft");
-      await expect(art).toHaveAttribute("data-angle", "-0.35");
-      await reset.press("ArrowRight");
-      await reset.press("ArrowRight");
-      await expect(art).toHaveAttribute("data-angle", "0.35");
-      await reset.click();
-      await expect(art).toHaveAttribute("data-angle", "0");
-      await expect(art).toHaveAttribute("data-choice", "-1");
-      await page.locator('.art-info a[href="#arquitectura"]').click();
-      const diagram = page.locator(".stage-slot canvas[data-diagram]");
-      await expect(diagram).toBeVisible({ timeout: 15000 });
-      await expect(page.locator(".model-slot img").first()).toBeHidden();
-      await page.locator(".perspectives button").last().click();
-      await expect(diagram).toBeVisible();
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
     }
-    await page.route("**/algodon-normal.ktx2", (route) => route.abort());
-    await page.goto("/proyectos/hm-fashion/");
-    await art.evaluate((el) =>
-      el.scrollIntoView({ block: "center", behavior: "instant" }),
-    );
-    await expect(canvas).toHaveAttribute("data-finish", "base", {
-      timeout: 15000,
-    });
-    await page.locator(".art-info button").last().click();
-    await expect(page.locator(".art-info a").first()).toBeVisible();
-    expect(errors).toEqual([]);
-  } finally {
-    await browser.close();
-  }
+  });
 });
 
 test("tacto directo, giro y pérdida del contexto en móvil", async ({
